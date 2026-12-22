@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Detects which app is in the foreground so your time limits apply. Does not read screen content, text, or input, and sends nothing over any network.</string>
+</resources>

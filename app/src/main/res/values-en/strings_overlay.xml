@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="overlay_blocked_by">Currently unavailable due to</string>
+    <string name="overlay_go_home">Go to home screen</string>
+    <string name="overlay_available_today">Available again at %1$s</string>
+    <string name="overlay_available_tomorrow">Available again tomorrow at %1$s</string>
+    <string name="overlay_available_on_date">Available again on %1$s at %2$s</string>
+    <string name="overlay_available_in_less_than_minute">Available again in less than a minute</string>
+    <string name="overlay_available_in_hours_minutes">Available again in %1$d h %2$d min</string>
+    <string name="overlay_available_unknown">This plan does not allow usage right now.</string>
+    <plurals name="overlay_available_in_minutes">
+        <item quantity="one">Available again in %d minute</item>
+        <item quantity="other">Available again in %d minutes</item>
+    </plurals>
+    <plurals name="overlay_available_in_hours">
+        <item quantity="one">Available again in %d hour</item>
+        <item quantity="other">Available again in %d hours</item>
+    </plurals>
+    <plurals name="overlay_warning_minutes">
+        <item quantity="one">%d minute remaining</item>
+        <item quantity="other">%d minutes remaining</item>
+    </plurals>
+    <plurals name="overlay_warning_seconds">
+        <item quantity="one">%d second remaining</item>
+        <item quantity="other">%d seconds remaining</item>
+    </plurals>
+</resources>

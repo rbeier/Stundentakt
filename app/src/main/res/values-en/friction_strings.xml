@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="friction_choose_hint">Choose a way to continue.</string>
+    <string name="friction_wait_title">Wait</string>
+    <string name="friction_wait_body">Wait %1$d seconds</string>
+    <string name="friction_justify_title">Explain</string>
+    <string name="friction_justify_body">Write at least %1$d characters and %2$d words</string>
+    <string name="friction_cancel">Cancel</string>
+    <string name="friction_countdown_description">%1$d seconds left</string>
+    <string name="friction_confirm">Allow change</string>
+    <string name="friction_justify_label">Reason</string>
+    <string name="friction_counter">%1$d / %2$d characters</string>
+    <string name="friction_word_counter">%1$d / %2$d words</string>
+    <string name="friction_unlock_remaining">Unlocked, %1$s left</string>
+</resources>

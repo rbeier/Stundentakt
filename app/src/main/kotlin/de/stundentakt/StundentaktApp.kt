@@ -20,5 +20,7 @@ open class StundentaktApp : Application() {
         appScope.launch { container.retentionCleaner.runPeriodically() }
         // ENF-06: Abschalten des Dienstes in den Systemeinstellungen soll sofort sichtbar werden.
         container.statusMonitor.observeSystemSettings(this)
+        // FRI-32: Freigabefenster enden bei Hintergrund und Bildschirm aus.
+        container.gateRevocation.attach(this)
     }
 }

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="de">
     <string name="overlay_blocked_by">Gerade nicht verfügbar durch</string>
     <string name="overlay_go_home">Zum Startbildschirm</string>
     <string name="overlay_available_today">Wieder verfügbar um %1$s</string>

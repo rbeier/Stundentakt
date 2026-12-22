@@ -10,6 +10,7 @@ import de.stundentakt.data.PlanRepository
 import de.stundentakt.data.RetentionCleaner
 import de.stundentakt.data.RoomPlanRepository
 import de.stundentakt.data.RoomUsageRepository
+import de.stundentakt.data.Settings
 import de.stundentakt.data.SettingsRepository
 import de.stundentakt.data.SystemClock
 import de.stundentakt.data.UsageRepository
@@ -23,7 +24,14 @@ import de.stundentakt.system.EnforcementRuntime
 import de.stundentakt.system.EnforcementStatusMonitor
 import de.stundentakt.system.StundentaktAccessibilityService
 import de.stundentakt.system.SystemActions
+import de.stundentakt.ui.friction.FrictionCoordinator
+import de.stundentakt.ui.friction.GateRevocation
+import de.stundentakt.ui.friction.GatedPlanRepository
+import de.stundentakt.ui.friction.GatedSettingsRepository
+import de.stundentakt.ui.friction.TimedFrictionGate
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 
 /**
  * Ort der manuellen Verdrahtung (ARC-17, kein DI-Framework). Spätere Pläne hängen hier
@@ -45,6 +53,25 @@ open class AppContainer(context: Context, private val scope: CoroutineScope) {
     val settingsRepository: SettingsRepository by lazy { DataStoreSettingsRepository(settingsStore) }
     open val retentionCleaner: RetentionCleaner by lazy { RetentionCleaner(usageRepository, clock) }
     val dataWiper: DataWiper by lazy { DataWiper(database, settingsStore) }
+
+    // --- Plan 07: Reibungstor ------------------------------------------------------------
+
+    private val settingsSnapshot by lazy { settingsRepository.observe().stateIn(scope, SharingStarted.Eagerly, Settings()) }
+
+    /** Freigabefenster je Plan (nur im Speicher). Dauer: `Settings.unlockWindowSeconds` beim `grant`. */
+    val frictionGate: TimedFrictionGate by lazy { TimedFrictionGate(clock) { settingsSnapshot.value.unlockWindowSeconds } }
+
+    /** Beendet Freigabefenster bei Hintergrund und Bildschirm aus; `StundentaktApp` hängt es ein. */
+    val gateRevocation: GateRevocation by lazy { GateRevocation(frictionGate) }
+
+    /** Für ViewModels von Plan 08/09: holt bei Bedarf das Tor und wiederholt den Schreibzugriff. */
+    val frictionCoordinator: FrictionCoordinator = FrictionCoordinator()
+
+    /** **Alle** Schreibzugriffe der Oberfläche auf Pläne laufen hierüber (FRI-01); `planRepository` nur lesend. */
+    val gatedPlanRepository: PlanRepository by lazy { GatedPlanRepository(planRepository, frictionGate) }
+
+    /** Einstellungen mit Tor (FRI-04/05); Plan 09 schreibt hierüber. */
+    val gatedSettingsRepository: SettingsRepository by lazy { GatedSettingsRepository(settingsRepository, frictionGate) }
 
     // --- Plan 05: Systemanbindung --------------------------------------------------------
 

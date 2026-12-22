@@ -66,13 +66,53 @@ Compose-UI-Tests und Robolectric:
 
 ## Erfolgskriterien
 
-- [ ] Alle Schreibpfade auf bestehende Pläne laufen nachweislich durch `FrictionGate`.
-- [ ] Der Begründungstext ist nach dem Vorgang nirgends auffindbar.
-- [ ] Der Countdown lässt sich nicht durch App-Wechsel absitzen.
-- [ ] Die beiden Wege sind in der Oberfläche gleichwertig dargestellt, keiner ist
+- [x] Alle Schreibpfade auf bestehende Pläne laufen nachweislich durch `FrictionGate`.
+      (`GatedPlanRepository` und `GatedSettingsRepository` in `AppContainer` verdrahtet;
+      `GatedRepositoriesTest`, `FrictionCoordinatorTest`, `FrictionHostTest`.)
+- [x] Der Begründungstext ist nach dem Vorgang nirgends auffindbar.
+      (Nur in `remember`, nie `rememberSaveable`/ViewModel/Log; nachweislich geprüft in
+      `JustificationNotPersistedTest` über alle Room-Tabellen inkl. `-wal`/`-shm`,
+      DataStore-Schlüssel & -Bytes, `shared_prefs/`, `filesDir/` und `cacheDir/`.)
+- [x] Der Countdown lässt sich nicht durch App-Wechsel absitzen.
+      (`FrictionSession` setzt bei Hintergrund und Bildschirm aus auf die volle Wartezeit
+      zurück; `FrictionSessionTest` und `FrictionScreenTest`.)
+- [x] Die beiden Wege sind in der Oberfläche gleichwertig dargestellt, keiner ist
       hervorgehoben.
+      (`WayButton` in `FrictionScreen` mit identischer Breite, Höhe und Farbrolle;
+      geprüft in `FrictionScreenTest` inkl. 200 %-Schriftgröße.)
 
 ## Offene Punkte
 
 - Wie „15 Wörter" genau gezählt werden.
 - Ob das Freigabefenster über eine Uhrzeit oder einen Countdown im Zustand gehalten wird.
+
+### Entscheidungen (Umsetzung)
+
+- **Wortzählung (`JustificationRules`).** Wörter = durch beliebigen Leerraum (`\s+`)
+  getrennte, nicht leere Abschnitte ohne inhaltliche Bewertung (FRI-23). Zeichen =
+  Unicode-Codepoints nach `trim()`.
+- **Freigabefenster (`TimedFrictionGate`).** Gespeichert als monotoner Ablaufzeitpunkt
+  (`clock.monotonicMillis() + unlockWindowSeconds * 1000L`) ausschließlich im Speicher —
+  robust gegen Wanduhr-Manipulation (ADR-0008). `GateRevocation` (eingehängt in
+  `StundentaktApp.onCreate()`) ruft `revokeAll()` bei `startedActivities == 0`
+  (ohne `isChangingConfigurations`) sowie bei `ACTION_SCREEN_OFF` auf (FRI-32).
+- **Einstellungs-Richtlinie (`SettingsChangePolicy`).** Wörtliche Lesart von FRI-04/FRI-05:
+  frei sind nur das Erhöhen von `frictionWaitSeconds` und Felder außerhalb der Reibung
+  (`warningsEnabled`); Verringern von `frictionWaitSeconds` sowie jede Änderung an
+  `minJustificationChars` oder `unlockWindowSeconds` laufen durch `FrictionGate` mit
+  `planId == null`.
+- **Einfüge- und Vorschlagssperre (`FrictionScreen`, `PasteGuard`).** Mehrstufig ohne
+  Zwischenablagezugriff (`PRIV-17`): `NoMenuTextToolbar` blendet das Textmenü aus,
+  `isPasteShortcut` blockiert `Strg/Meta+V` und `Umschalt+Einfg`,
+  `NoSuggestionsInterceptor` setzt `TYPE_TEXT_FLAG_NO_SUGGESTIONS` und
+  `IME_FLAG_NO_PERSONALIZED_LEARNING`, `PasteGuard` verwirft einzelne Änderungen über
+  30 Zeichen.
+- **Koordination und Overlay-Einsprung (`FrictionCoordinator`, `EditPlanEntry`).**
+  `guarded(request, block)` wiederholt Schreibzugriffe gegen die gesperrten Repositories
+  nach bestandener Reibung; `ensureUnlocked(request, gate)` unterstützt den direkten
+  Einsprung aus dem Blockier-Overlay (FRI-07, Plan 08). Der Schnittstellenvertrag
+  `FrictionGate` aus `docs/plans/README.md` bleibt unverändert.
+- **Zweisprachigkeit (UI-05, Lint).** Ressourcen in `res/values/` (`tools:locale="de"`)
+  und `res/values-en/` ergänzt (`strings.xml`, `strings_overlay.xml`,
+  `friction_strings.xml`); ungenutztes `friction_title` entfernt und `app_name` als
+  `translatable="false"` markiert.
