@@ -1,22 +1,22 @@
-# Geruest fuer F-Droid (ARC-41). Wird mit Plan 10 vervollstaendigt (Release-Tag, Commit, Changelogs).
+# F-Droid-Metadaten (ARC-41, ADR-0001). Commit/Tag und ggf. Changelogs nach Release-Tag v0.1.0 ergänzen.
 Categories:
   - Time
 License: GPL-3.0-or-later
 AuthorName: Robin Beier
-SourceCode: https://github.com/TODO/stundentakt
-IssueTracker: https://github.com/TODO/stundentakt/issues
+SourceCode: https://github.com/rbeier/stundentakt
+IssueTracker: https://github.com/rbeier/stundentakt/issues
 
 AutoName: Stundentakt
 
 RepoType: git
-Repo: https://github.com/TODO/stundentakt.git
+Repo: https://github.com/rbeier/stundentakt.git
 
 AntiFeatures: {}
 
 Builds:
   - versionName: 0.1.0
     versionCode: 1
-    commit: TODO
+    commit: TODO # Bei Release-Tag v0.1.0 durch Tag/Commit-Hash ersetzen
     subdir: app
     gradle:
       - yes

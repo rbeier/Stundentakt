@@ -56,10 +56,27 @@ Der gesamte Plan ist Prüfung. Zusätzlich:
 
 - [ ] Alle sechs Erfolgskriterien aus [00-vision-und-scope.md](../requirements/00-vision-und-scope.md)
       sind nachweislich erfüllt, jedes mit Beleg im Protokoll.
+      *(E4 und E5 sind belegt; E1 ist UI-seitig grün, die Stoppuhr-Messung am Gerät sowie
+      E2, E3 und E6 benötigen das Zielgerät bzw. einen 24-h-Lauf — siehe
+      [pruefprotokoll.md](../pruefprotokoll.md).)*
 - [ ] Das manuelle Protokoll ist einmal vollständig auf dem Zielgerät durchlaufen.
-- [ ] Keine Anforderung ist unbearbeitet und unvermerkt.
+      *(Offen, Zielgerät erforderlich: 21 nummerierte Prüfschritte M01–M21 sind in
+      [pruefprotokoll.md](../pruefprotokoll.md) vorbereitet.)*
+- [x] Keine Anforderung ist unbearbeitet und unvermerkt.
+      *(Alle 227 eindeutigen IDs aus `docs/requirements/00..10*.md` sind in
+      [pruefprotokoll.md](../pruefprotokoll.md) Abschnitt 4 zugeordnet; offene,
+      verschobene und bewusste Abweichungen sind als Befunde B01–B14 dokumentiert.)*
 - [ ] Der Release-Build ist reproduzierbar und die F-Droid-Metadaten sind vollständig.
+      *(Reproduzierbarer Build bewiesen: zwei aufeinanderfolgende
+      `./gradlew clean assembleRelease`-Läufe liefern identisches SHA-256
+      `3c21a4e0c73e4ae94a584caa1827b79f10e53741658879f1c39ee06e6238c7a9`. `metadata/de-DE/*`,
+      `metadata/en-US/*`, `LICENSE` und Repository-URLs sind vollständig. **Offen:**
+      `commit: TODO` in `metadata/de.stundentakt.yml` bis zum Release-Tag `v0.1.0`
+      sowie Befund B05 (fehlendes App-Icon) und B06 (`version-control-info.textproto`).)*
 - [ ] Netzwerkmitschnitt zeigt keine ausgehende Verbindung.
+      *(Offen, Zielgerät erforderlich: 24-h-Mitschnitt M13 in
+      [pruefprotokoll.md](../pruefprotokoll.md); technisch ist `INTERNET` im
+      Release-Manifest per `tools:node="remove"` ausgeschlossen und durch `aapt` belegt.)*
 
 ## Offene Punkte
 
@@ -68,3 +85,18 @@ Der gesamte Plan ist Prüfung. Zusätzlich:
   nicht: ausdrücklich als verschoben vermerken, statt es stillschweigend offen zu lassen.
 - Signaturstrategie für F-Droid.
 - Ob die erste Fassung veröffentlicht oder zunächst nur selbst gebaut genutzt wird.
+
+### Entscheidungen (Umsetzung)
+
+- **`OPEN-02` (App-Klone und Arbeitsprofile).** Für v1.0 ausdrücklich auf **nach v1.0
+  verschoben**; als bekannte Umgehung bereits im Datenschutz-Bildschirm (`PrivacyScreen`,
+  ROB-30) aufgeführt.
+- **Signaturstrategie für F-Droid.** F-Droid baut aus den Quellen und signiert eigene
+  Builds selbst; im Repository liegt der unsignierte, bit-für-bit reproduzierbare
+  Release-Build (`app-release-unsigned.apk`, ARC-40). Für Direktinstallation/Sideloading
+  wird ein separater Signaturschlüssel **außerhalb** des Repositories verwendet.
+- **Erstnutzung / Veröffentlichung.** Fassung `0.1.0` wird zunächst selbst gebaut und auf
+  dem Zielgerät vollständig nach [pruefprotokoll.md](../pruefprotokoll.md) (M01–M21)
+  abgenommen; Veröffentlichung über F-Droid (inkl. Tag `v0.1.0`, Befüllen von `commit:`
+  in `metadata/de.stundentakt.yml` und Behebung von Befund B05 App-Icon) erfolgt erst
+  nach abgeschlossenem Protokolldurchlauf.

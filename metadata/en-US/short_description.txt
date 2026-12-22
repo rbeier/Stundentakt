@@ -1,0 +1,1 @@
+Limits apps to an hourly quota — no network, no account.
