@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="overlay_blocked_by">Gerade nicht verfügbar durch</string>
+    <string name="overlay_go_home">Zum Startbildschirm</string>
+    <string name="overlay_available_today">Wieder verfügbar um %1$s</string>
+    <string name="overlay_available_tomorrow">Wieder verfügbar morgen um %1$s</string>
+    <string name="overlay_available_on_date">Wieder verfügbar am %1$s um %2$s</string>
+    <string name="overlay_available_in_less_than_minute">Wieder verfügbar in weniger als einer Minute</string>
+    <string name="overlay_available_in_hours_minutes">Wieder verfügbar in %1$d Std. %2$d Min.</string>
+    <string name="overlay_available_unknown">Dieser Plan lässt gerade keine Nutzung zu.</string>
+    <plurals name="overlay_available_in_minutes">
+        <item quantity="one">Wieder verfügbar in %d Minute</item>
+        <item quantity="other">Wieder verfügbar in %d Minuten</item>
+    </plurals>
+    <plurals name="overlay_available_in_hours">
+        <item quantity="one">Wieder verfügbar in %d Stunde</item>
+        <item quantity="other">Wieder verfügbar in %d Stunden</item>
+    </plurals>
+    <plurals name="overlay_warning_minutes">
+        <item quantity="one">Noch %d Minute Zeit</item>
+        <item quantity="other">Noch %d Minuten Zeit</item>
+    </plurals>
+    <plurals name="overlay_warning_seconds">
+        <item quantity="one">Noch %d Sekunde Zeit</item>
+        <item quantity="other">Noch %d Sekunden Zeit</item>
+    </plurals>
+</resources>

@@ -17,10 +17,10 @@ import de.stundentakt.data.db.AppDatabase
 import de.stundentakt.domain.Clock
 import de.stundentakt.enforcement.DefaultEnforcementEngine
 import de.stundentakt.enforcement.EnforcementEngine
+import de.stundentakt.enforcement.overlay.OverlayBlockPresenter
 import de.stundentakt.system.BlockPresenter
 import de.stundentakt.system.EnforcementRuntime
 import de.stundentakt.system.EnforcementStatusMonitor
-import de.stundentakt.system.NoopBlockPresenter
 import de.stundentakt.system.StundentaktAccessibilityService
 import de.stundentakt.system.SystemActions
 import kotlinx.coroutines.CoroutineScope
@@ -55,10 +55,10 @@ open class AppContainer(context: Context, private val scope: CoroutineScope) {
     val systemActions: SystemActions = SystemActions()
 
     /**
-     * Überlagerung (Plan 06). **Austauschpunkt:** Plan 06 überschreibt dies bzw. ersetzt
-     * `NoopBlockPresenter` durch seine Implementierung.
+     * Überlagerung (Plan 06): Blockier-Overlay und Vorwarnung. **Austauschpunkt:** Tests überschreiben dies.
      */
-    protected open fun createBlockPresenter(): BlockPresenter = NoopBlockPresenter
+    protected open fun createBlockPresenter(): BlockPresenter =
+        OverlayBlockPresenter.create(appContext, clock, systemActions::goHome)
 
     /**
      * Engine (Plan 04), aus Plänen und den Segmenten der letzten 24 h der Datenbank wiederhergestellt

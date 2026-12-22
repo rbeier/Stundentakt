@@ -63,13 +63,29 @@ Berechtigungs-Positivliste um `SYSTEM_ALERT_WINDOW`.
 ## Erfolgskriterien
 
 - [ ] Das Overlay erscheint auf dem Zielgerät in unter 1 s und verdeckt die App vollständig.
-- [ ] Ein eingehender Anruf ist jederzeit annehmbar.
-- [ ] Mehrfaches Öffnen und Schließen hinterlässt kein Fenster am `WindowManager` — über
-      einen Zähler im Test geprüft.
-- [ ] Das Overlay enthält kein Bedienelement, das einen Plan verändert.
-- [ ] `enforcement` greift nirgends auf `ui` zu ([ARC-22](../requirements/10-architektur-und-stack.md));
+      *Offen:* braucht ein echtes Gerät mit Fremd-App (Plan 10). Gemessen ist nur das Anlegen des
+      Fensters auf dem Emulator (Gerätetest, 21 ms bis Fenster angehängt und Compose-Inhalt
+      aufgebaut); das sagt nichts über die Erkennungslatenz des Dienstes (ENF-05) und nichts über
+      das Verdecken einer echten App.
+- [ ] Ein eingehender Anruf ist jederzeit annehmbar. *Offen:* braucht einen echten Anruf (Plan 10).
+      Verifiziert ist nur die Logik: wechselt der Audiomodus auf Klingeln/Gespräch, wird das
+      Fenster entfernt und danach wieder angezeigt, falls es noch gewollt ist (Robolectric,
+      Fake-Anrufquelle). Vollbild-Intent-Benachrichtigungen sind nur über den
+      Vordergrundwechsel abgedeckt (siehe Entscheidungen) und ebenfalls ungeprüft.
+- [x] Mehrfaches Öffnen und Schließen hinterlässt kein Fenster am `WindowManager` — über
+      einen Zähler im Test geprüft. (`OverlayBlockPresenterTest` mit zählendem `WindowHost`:
+      50 Zyklen, Hinzufügen = Entfernen; `RealWindowManagerTest` am Robolectric-`WindowManager`;
+      `OverlayWindowDeviceTest`: 30 Zyklen am echten `WindowManager`, danach zeigt
+      `dumpsys window` kein Overlay-Fenster mehr.)
+- [x] Das Overlay enthält kein Bedienelement, das einen Plan verändert. (`BlockScreenTest`:
+      genau ein klickbares Element, keine Eingabefelder, keine Schalter;
+      `OverlayPresenterContractTest`: kein Konstruktorparameter aus `de.stundentakt.data`.)
+- [x] `enforcement` greift nirgends auf `ui` zu ([ARC-22](../requirements/10-architektur-und-stack.md));
       der Overlay-Inhalt liegt in `enforcement` und bringt seine Compose-Bestandteile selbst mit.
-- [ ] Ohne Overlay-Berechtigung funktioniert die Rückfallebene.
+      (`enforcementNeverReferencesUi` durchsucht die Quellen; eigenes `OverlayTheme`.)
+- [x] Ohne Overlay-Berechtigung funktioniert die Rückfallebene. (Robolectric und Gerätetest:
+      Berechtigung per `appops` entzogen, kein Fenster, genau ein Startbildschirm-Wechsel.)
+      *Nicht Teil davon:* der Hinweis in der Übersicht (Plan 09).
 
 ## Offene Punkte
 
@@ -78,3 +94,119 @@ Berechtigungs-Positivliste um `SYSTEM_ALERT_WINDOW`.
   Kombination ist hier zu dokumentieren.
 - Ob die Schaltfläche „In Stundentakt öffnen" in der ersten Fassung mitkommt. Sie ist als
   KANN markiert; im Zweifel weglassen und später ergänzen.
+
+### Entscheidungen (Umsetzung)
+
+**Paket und Aufbau.** Alles liegt in `de.stundentakt.enforcement.overlay` (ARC-22: das Overlay ist Teil
+von `enforcement`). `OverlayBlockPresenter` implementiert `de.stundentakt.system.BlockPresenter` aus
+Plan 05; `enforcement.overlay` hängt damit von diesem einen Interface in `system` ab (umgekehrt
+nutzt `system` schon `enforcement`: ein Paketzyklus auf Schnittstellenebene, den der Vertrag aus Plan 05
+vorgibt, `BlockPresenter` liegt dort). Ressourcen: `res/values/strings_overlay.xml`, Präfix `overlay_`.
+`AppContainer.createBlockPresenter()` liefert jetzt `OverlayBlockPresenter.create(...)`
+(statt `NoopBlockPresenter`, der unverändert bleibt).
+
+**Was ein „Overlay" in Android ist (für Einsteiger).** Eine App kann über den `WindowManager` ein eigenes
+Fenster direkt auf den Bildschirm legen, ohne Activity, über allen anderen Apps. Das braucht die
+Berechtigung `SYSTEM_ALERT_WINDOW` (steht schon im Manifest und in der Positivliste; hier kommt nichts
+hinzu). Der Inhalt ist ein `ComposeView`. Compose erwartet eigentlich eine Activity, die Lebenszyklus,
+Zustandsspeicher und ViewModel-Speicher stellt; ohne sie stürzt es beim Anhängen ab. Deshalb hängt an der
+Wurzel jedes Overlay-Fensters ein eigener `OverlayLifecycleOwner`, der beim Anzeigen auf „resumed" geht
+und beim Entfernen zerstört wird (Komposition wird vorher abgebaut, damit nichts hängen bleibt).
+
+**Fenster-Flags (offener Punkt).**
+
+| Fenster | Typ | Flags / Format | Wirkung |
+|---|---|---|---|
+| Blockade | `TYPE_APPLICATION_OVERLAY`, `MATCH_PARENT` × `MATCH_PARENT` | nur `FLAG_HARDWARE_ACCELERATED`; `PixelFormat.OPAQUE`; `fitInsetsTypes = systemBars | displayCutout` | berührbar und fokussierbar |
+| Vorwarnung | `TYPE_APPLICATION_OVERLAY`, `MATCH_PARENT` × `WRAP_CONTENT`, `Gravity.TOP` | `NOT_FOCUSABLE | NOT_TOUCHABLE | NOT_TOUCH_MODAL | HARDWARE_ACCELERATED`; `TRANSLUCENT`; gleiche Insets | fängt nichts ab |
+
+Begründung Blockade: *kein* `FLAG_NOT_TOUCHABLE` (sonst gingen Berührungen zur App durch, ENF-11);
+*kein* `FLAG_NOT_FOCUSABLE` (sonst bekäme das Fenster die Zurück-Taste nicht, ENF-15);
+*kein* `FLAG_LAYOUT_IN_SCREEN`/`FLAG_LAYOUT_NO_LIMITS` (das Fenster füllt nur den Bereich innerhalb der
+Systemleisten, Statusleiste und Navigationsleiste bleiben frei, ENF-17). Die Navigationsleiste
+bleibt bewusst auch frei: Startbildschirm- und Übersichtstaste/-geste funktionieren immer, das Overlay
+sperrt den Nutzer nie ein. `OPAQUE`, weil nichts durchscheinen darf (ENF-11, Abnahme „Inhalt nicht
+lesbar"). Die Flags sind als Unit-Test festgehalten (`OverlayPresenterContractTest`).
+**Ungeprüft:** das tatsächliche Verhalten der Insets auf einem Gerät mit Statusleiste. Das ATD-Emulator-Image
+hat keine (Inset 0); der Gerätetest prüft die Position nur, wenn eine Statusleiste gemeldet wird.
+Das gehört ins Protokoll von Plan 10, ebenso Verhalten bei Gesten-Navigation, Splitscreen und
+Hersteller-ROMs.
+
+**Name des Overlay-Fensters (ENF-16).** Wurzelansicht `OverlayRootView`, Fenstertitel
+„Stundentakt-Blockade"/„Stundentakt-Vorwarnung"; keiner endet auf `Activity`. Ein Test schickt alle Klassen
+des Pakets und die Titel durch den echten `ForegroundEventFilter`: Ergebnis immer `Ignore`. Was das
+Android-System als Klassenname ins Ereignis schreibt, ist dadurch nicht bewiesen (Plan 10, Messprotokoll).
+
+**Zurück-Taste und Schaltfläche (ENF-15).** Beide rufen dieselbe Funktion: erst Startbildschirm-Wechsel
+(`systemActions.goHome()`), dann Fenster entfernen, genau einmal (zweites Ereignis derselben Geste
+wird ignoriert, weil das Overlay dann nicht mehr „gewollt" ist). Die Taste wird als Tastenereignis
+(beim Loslassen, nicht bei abgebrochenem) *und*, ab Android 13, als Rückruf am `OnBackInvokedDispatcher`
+angenommen, weil die Zurück-Geste je nach App-Einstellung nur noch dort ankommt. Ob die Geste bei
+dieser Konstellation wirklich beim Fenster ankommt, ist ungeprüft (Gerät). Schlägt `goHome()` fehl (Dienst
+getrennt), wird das Overlay trotzdem entfernt, sonst bliebe es ohne Dienst für immer stehen.
+Mögliche Schwäche: zwischen Entfernen und Startbildschirm kann die gesperrte App für einen Moment
+sichtbar sein; auf dem Gerät beobachten.
+
+**Anrufe und Vollbild-Intents (ENF-17).** Ohne `READ_PHONE_STATE` (nicht erlaubt) nutzt das Overlay den
+Audiomodus (`AudioManager.OnModeChangedListener`, ab API 31, keine Berechtigung): Klingeln,
+Gespräch und Anrufprüfung entfernen das Fenster; endet der Anruf und das Overlay ist noch gewollt,
+erscheint es wieder. Während eines Anrufs wird kein neues Overlay gezeigt. `MODE_IN_COMMUNICATION`
+(Internet-Telefonie, Sprachchat) zählt **nicht**, sonst ließe sich die Sperre mit einem Sprachchat
+umgehen. Der Listener läuft nur, solange ein Overlay gewollt ist. Vollbild-Intent-Benachrichtigungen
+(Wecker, Messenger-Anruf) lassen sich ohne Benachrichtigungszugriff nicht beobachten; sie starten eine
+Activity, und das ist ein Vordergrundwechsel, auf den die Engine mit `HideBlock` antwortet. Das ist
+eine Annahme und ungemessen. Folge für Nutzer: während eines laufenden Anrufs sind gesperrte Apps
+nutzbar.
+
+**„In Stundentakt öffnen" (offener Punkt, ENF-14, KANN).** Weggelassen. Der Editor (Plan 08) und das
+Reibungstor (Plan 07) existieren zum Zeitpunkt dieses Plans noch nicht, und die Schaltfläche liefe ohne
+sie ins Leere. Nachrüsten ist klein: `BlockScreen` um einen optionalen zweiten Rückruf erweitern und im
+Presenter ein `openEditor(planId)` einhängen, das die `MainActivity` mit der Plan-ID startet. Das
+Overlay selbst ändert dadurch nie einen Plan. Keine Abhängigkeit zu `FrictionGate`.
+
+**Inhalt.** Kleine Überschrift „Gerade nicht verfügbar durch", Planname, Verfügbarkeitstext,
+Schaltfläche „Zum Startbildschirm". Texte: fest „Wieder verfügbar um HH:MM"; liegt der Zeitpunkt nicht
+am heutigen Tag, „… morgen um HH:MM" bzw. „… am TT.MM. um HH:MM" (die Anforderung nennt nur die Uhrzeit;
+bei einem Tagesfenster um Mitternacht wäre „um 00:00" sonst missverständlich; nach der `Clock`-Zone
+gerechnet). Gleitend: „in N Minuten" (aufgerundet), „in weniger als einer Minute", ab 60 Minuten
+„in H Std. M Min.". Liefert die Engine weder Zeit noch Dauer (z. B. Kontingent 0), steht „Dieser
+Plan lässt gerade keine Nutzung zu." **Das ist ein Text, den die Anforderungen nicht vorgeben**; bitte
+bestätigen oder ändern. Die Texte der Vorwarnung nennen keinen Plannamen, weil `ShowWarning` ihn nicht
+trägt (Vertrag, nicht verändert); ein Namensverweis bräuchte eine lesende Plan-Abhängigkeit im Presenter.
+Der Text lautet „Noch N Minute(n)/Sekunde(n) Zeit".
+
+**Live-Aktualisierung (UI-53).** Bei gleitendem Fenster rechnet die Oberfläche jede Sekunde aus der
+`Clock` neu (Anker: monotone Zeit beim Eintreffen von `showBlock`). Bei festem Fenster ändert sich
+der Text nicht. `delay` taktet nur die Anzeige; der Test steuert sie über die Compose-Testuhr.
+
+**Vorwarnung (ENF-20, ENF-21).** Ein zweites Fenster, 4 s sichtbar (`delay` im Hauptthread-Scope, im Test
+mit virtueller Zeit). Eine weitere Warnung währenddessen aktualisiert den Text und startet die Frist
+neu, ohne neues Fenster. Hinter einem sichtbaren Overlay wird keine Vorwarnung gezeigt. Ob die
+Warnung eingeschaltet ist, filtert die Laufzeit (Plan 05), nicht der Presenter.
+
+**Thema.** `OverlayTheme` mit Material-3-Farben des Systems (dynamisch, ab Android 12; sonst
+Standardfarben), Hell/Dunkel nach Systemeinstellung. `enforcement` darf das App-Theme aus Plan 08
+nicht nutzen (ARC-22). Wenn Plan 08 eine eigene Farbwelt festlegt, muss `OverlayTheme` angeglichen
+werden (UI-50 verlangt „aus dem Material-Schema").
+
+**Keine Animation (UI-07, ENF-19).** Weder Compose noch das Fenster animieren etwas; damit ist ENF-19
+(kein Flackern bei Wiederöffnen) ohne Sonderregel erfüllt. Die System-Standardanimation des Fensters
+bleibt unverändert und ist nicht abschaltbar; auf dem Gerät zu beobachten.
+
+**Sonstiges.** Der Kontext der Fenster ist der Application-Kontext (Hell/Dunkel und Schriftgröße folgen
+dem System); ein eigener Fensterkontext wäre für Mehrbildschirmgeräte genauer, ist hier nicht nötig.
+
+### Grenzen / nicht ausgeführt
+
+- Messungen am Zielgerät: Latenz bis Overlay, Verdecken einer echten Fremd-App, eingehender Anruf,
+  Notruf, geteilter Bildschirm, Gesten-Navigation, Dunkelmodus, Schriftgröße 200 % am echten Gerät
+  (Plan 10). Compose-seitig ist 200 % Schrift in einem Test geprüft (Schaltfläche erreichbar), Dunkelmodus nicht.
+- Statusleisten-Insets (siehe oben): Emulator-Image ohne Statusleiste.
+
+### Nach dem Zusammenführen zu verdrahten
+
+- Plan 09: `container.statusMonitor.refresh()` bei `onResume` und der Hinweis „Overlay-Berechtigung fehlt"
+  (ENF-18, zweiter Halbsatz). Der Presenter selbst zeigt nichts in der App an.
+- Plan 07/08: Falls „In Stundentakt öffnen" nachgerüstet wird, braucht der Editor einen Einstieg per
+  Plan-ID, der das Reibungstor sofort startet (FRI-07). Bis dahin ist keine Verdrahtung nötig.
+- Plan 08: Farbwelt von `OverlayTheme` abgleichen.
