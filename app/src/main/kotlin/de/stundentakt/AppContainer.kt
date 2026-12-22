@@ -15,13 +15,22 @@ import de.stundentakt.data.SystemClock
 import de.stundentakt.data.UsageRepository
 import de.stundentakt.data.db.AppDatabase
 import de.stundentakt.domain.Clock
+import de.stundentakt.enforcement.DefaultEnforcementEngine
+import de.stundentakt.enforcement.EnforcementEngine
+import de.stundentakt.system.BlockPresenter
+import de.stundentakt.system.EnforcementRuntime
+import de.stundentakt.system.EnforcementStatusMonitor
+import de.stundentakt.system.NoopBlockPresenter
+import de.stundentakt.system.StundentaktAccessibilityService
+import de.stundentakt.system.SystemActions
 import kotlinx.coroutines.CoroutineScope
 
 /**
  * Ort der manuellen Verdrahtung (ARC-17, kein DI-Framework). Spätere Pläne hängen hier
  * ihre langlebigen Objekte ein.
  */
-class AppContainer(context: Context, scope: CoroutineScope) {
+open class AppContainer(context: Context, private val scope: CoroutineScope) {
+    private val appContext: Context = context.applicationContext
     val clock: Clock = SystemClock(context)
 
     private val database: AppDatabase by lazy { AppDatabase.open(context) }
@@ -32,8 +41,57 @@ class AppContainer(context: Context, scope: CoroutineScope) {
     }
 
     val planRepository: PlanRepository by lazy { RoomPlanRepository(database.planDao()) }
-    val usageRepository: UsageRepository by lazy { RoomUsageRepository(database.usageSegmentDao(), clock) }
+    open val usageRepository: UsageRepository by lazy { RoomUsageRepository(database.usageSegmentDao(), clock) }
     val settingsRepository: SettingsRepository by lazy { DataStoreSettingsRepository(settingsStore) }
-    val retentionCleaner: RetentionCleaner by lazy { RetentionCleaner(usageRepository, clock) }
+    open val retentionCleaner: RetentionCleaner by lazy { RetentionCleaner(usageRepository, clock) }
     val dataWiper: DataWiper by lazy { DataWiper(database, settingsStore) }
+
+    // --- Plan 05: Systemanbindung --------------------------------------------------------
+
+    /** Quelle für `EnforcementStatus` (Plan 09): `container.statusMonitor.status`. */
+    val statusMonitor: EnforcementStatusMonitor by lazy { EnforcementStatusMonitor.forContext(appContext) }
+
+    /** Aktionen, die nur der Bedienungshilfen-Dienst kann (zum Startbildschirm); für Plan 06. */
+    val systemActions: SystemActions = SystemActions()
+
+    /**
+     * Überlagerung (Plan 06). **Austauschpunkt:** Plan 06 überschreibt dies bzw. ersetzt
+     * `NoopBlockPresenter` durch seine Implementierung.
+     */
+    protected open fun createBlockPresenter(): BlockPresenter = NoopBlockPresenter
+
+    /**
+     * Engine (Plan 04), aus Plänen und den Segmenten der letzten 24 h der Datenbank wiederhergestellt
+     * (ROB-20). **Austauschpunkt:** Tests und Plan 04 überschreiben dies. Wird beim Start und nach
+     * jedem `enforcement.reset()` aufgerufen. `ShowWarning` filtert die Laufzeit nach
+     * `Settings.warningsEnabled`, die Engine bekommt deshalb keinen eigenen Schalter.
+     */
+    protected open suspend fun createEngine(): EnforcementEngine =
+        DefaultEnforcementEngine.restore(clock, planRepository, usageRepository, screenUnlocked())
+
+    /**
+     * "Alle Daten löschen" (PRIV-24) samt Neuaufbau der Engine. Plan 09 ruft dies statt
+     * `dataWiper.wipeAll()` direkt auf. (Die gelöschten Pläne erreichen die Engine zusätzlich
+     * über `observePlans()` als `PlansChanged`; der Neuaufbau verwirft auch Verbrauch und Ticks.)
+     */
+    suspend fun wipeAllData() {
+        dataWiper.wipeAll()
+        enforcement.reset()
+    }
+
+    protected open fun screenUnlocked(): Boolean = StundentaktAccessibilityService.isScreenUnlocked(appContext)
+
+    /** Verbindet Engine und System; gestartet vom Dienst und vom `BootReceiver`. */
+    open val enforcement: EnforcementRuntime by lazy {
+        EnforcementRuntime(
+            scope = scope,
+            engineFactory = ::createEngine,
+            plans = planRepository,
+            usage = usageRepository,
+            settings = settingsRepository,
+            clock = clock,
+            presenter = createBlockPresenter(),
+            screenUnlocked = ::screenUnlocked,
+        )
+    }
 }

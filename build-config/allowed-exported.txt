@@ -1,3 +1,10 @@
 # Positivliste exportierter Komponenten im gemergten Release-Manifest (ARC-15, PRIV-16).
-# Vollqualifizierter Klassenname je Zeile. Der Boot-Receiver kommt mit Plan 05 dazu.
+# Vollqualifizierter Klassenname je Zeile.
 de.stundentakt.ui.MainActivity
+# Bedienungshilfen-Dienst (Plan 05): das System bindet von aussen, geschuetzt durch
+# BIND_ACCESSIBILITY_SERVICE.
+de.stundentakt.system.StundentaktAccessibilityService
+# Der Boot-Empfaenger (Plan 05) ist bewusst NICHT exportiert und steht deshalb nicht hier:
+# BOOT_COMPLETED erreicht auch nicht exportierte Empfaenger. Ein versehentlicher Export
+# faellt so im Build auf. Falls ein ROM das anders handhabt:
+# de.stundentakt.system.BootReceiver

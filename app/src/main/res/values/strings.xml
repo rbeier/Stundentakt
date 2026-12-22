@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Stundentakt</string>
+    <string name="accessibility_service_description">Erkennt, welche App im Vordergrund ist, damit deine Zeitkontingente gelten. Liest keine Bildschirminhalte, Texte oder Eingaben und sendet nichts über ein Netzwerk.</string>
 </resources>

@@ -72,11 +72,11 @@ Instrumentierte Tests gegen echtes SQLite:
   (`app/schemas/`). *Einschränkung:* es gibt erst Version 1, also keine echte Migration; der
   Test prüft Schema 1 samt echten Daten gegen den echten Builder und läuft ohne Änderung
   über alle künftigen Migrationen.
-- [ ] Die 24-Stunden-Löschung ist an allen drei Auslösern verdrahtet und getestet.
-  *Offen:* App-Start und stündlich sind verdrahtet (`StundentaktApp`) und getestet (virtuelle
-  Zeit). Der Boot-Auslöser ist `RetentionCleaner.run()`, aufzurufen vom `BootReceiver`, den
-  Plan 05 anlegt (Plan 05, Artefaktliste) - der Receiver ist eine neue exportierte Komponente
-  und darf hier nicht entstehen.
+- [x] Die 24-Stunden-Löschung ist an allen drei Auslösern verdrahtet und getestet.
+  App-Start und stündlich: `StundentaktApp` (virtuelle Zeit getestet). Systemstart: der
+  `BootReceiver` aus Plan 05 ruft `RetentionCleaner.run()` auf; Robolectric-Test
+  (`BootReceiverTest`) und Gerätetest (`SystemBindingDeviceTest`, löscht ein 48 h altes Segment
+  in der echten Datenbank) belegen es.
 - [x] Datenbankzugriffe sind durchgehend `suspend` oder `Flow`, keine Hauptthread-Zugriffe.
   (DAO-Durchsicht; `allowMainThreadQueries` wird nicht verwendet; das blockierende
   `clearAllTables()` läuft auf `Dispatchers.IO`.)
