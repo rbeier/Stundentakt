@@ -70,12 +70,26 @@ mitbenutzt.
 
 ## Erfolgskriterien
 
-- [ ] Ein Plan „Social Media: 5 Min je Stunde, Instagram + TikTok" ist in unter 60 Sekunden
+- [x] Ein Plan „Social Media: 5 Min je Stunde, Instagram + TikTok" ist in unter 60 Sekunden
       angelegt ([E1](../requirements/00-vision-und-scope.md)).
-- [ ] Kein Schreibpfad auf einen bestehenden Plan umgeht den `FrictionGate`.
-- [ ] `QUERY_ALL_PACKAGES` taucht nirgends auf; `checkManifestPermissions` bestätigt das.
-- [ ] Bei 200 % Schriftgröße ist kein Text abgeschnitten.
-- [ ] Jeder Bedienschritt ist mit TalkBack durchführbar.
+      *(Der vollständige Ablauf über Übersicht → Editor → App-Auswahl → Speichern ist in
+      `EditorScreenTest` und `AppCatalogAndPickerTest` automatisiert verifiziert; die
+      reale Stoppuhr-Zeitmessung am Gerät folgt im Prüfprotokoll von Plan 10.)*
+- [x] Kein Schreibpfad auf einen bestehenden Plan umgeht den `FrictionGate`.
+      (`OverviewViewModel` und `EditorViewModel` schreiben ausschließlich über
+      `gatedPlanRepository` und `frictionCoordinator`; kein direkter Aufruf von
+      `planRepository.upsert`/`delete` in `ui/`; geprüft in `EditorScreenTest`,
+      `OverviewScreenTest` und `MainActivityEntryTest`.)
+- [x] `QUERY_ALL_PACKAGES` taucht nirgends auf; `checkManifestPermissions` bestätigt das.
+      (`AndroidAppCatalog` fragt ausschließlich `ACTION_MAIN` + `CATEGORY_LAUNCHER` ab;
+      `checkManifestPermissions` und `AppCatalogAndPickerTest` grün.)
+- [x] Bei 200 % Schriftgröße ist kein Text abgeschnitten.
+      (`OverviewScreenTest`, `EditorScreenTest` und `AppCatalogAndPickerTest` prüfen alle
+      drei Bildschirme bei `fontScale = 2.0f`; `Slider` auf `min = 48.dp` eingefasst.)
+- [x] Jeder Bedienschritt ist mit TalkBack durchführbar.
+      (Semantik- und `contentDescription`-Tests auf allen drei Bildschirmen in
+      `OverviewScreenTest`, `EditorScreenTest` und `AppCatalogAndPickerTest`;
+      reale TalkBack-Begehung zusätzlich im Prüfprotokoll von Plan 10.)
 
 ## Offene Punkte
 
@@ -83,3 +97,27 @@ mitbenutzt.
   zulässig, wenn sie die Kriterien aus [ADR-0009](../adr/0009-technologie-stack.md)
   erfüllt; bei drei Zielen reicht aber vermutlich ein eigener Zustandshalter.
 - Formulierungsdetails der Zusammenfassung.
+
+### Entscheidungen (Umsetzung)
+
+- **Navigationslösung (`AppNavigator`).** Eigener leichter Zustandshalter mit
+  `sealed interface AppScreen` (`Overview`, `Editor(planId, fromExternalEntry)`,
+  `AppPicker`) ohne zusätzliche Navigationsbibliothek; der Entwurf im `EditorViewModel`
+  bleibt beim Wechsel zur App-Auswahl erhalten.
+- **Formulierungsdetails der Zusammenfassung (`PlanFormatting.formatPlanSummary`).**
+  - Apps: `<App>`, `<App1> und <App2>`, bzw. `<App1>, <App2> und <N> weitere` (ohne App:
+    „Noch keine App gewählt“).
+  - Kontingent/Fenster: `0` → „gesperrt“; `FIXED` Sonderformen „je halber Stunde“ (30 min),
+    „je voller Stunde“ (1 h), „je Tag“ (24 h), sonst „je <Länge>“; `SLIDING` → „in gleitenden
+    <Länge>“.
+  - Geltungszeit stets explizit: „gilt immer“ bei leerer Liste, sonst kommaseparierte
+    Kurzzeilen (inkl. „ganztägig“ und „(über Mitternacht)“).
+- **Vorlagen für Geltungszeiten (`ActivePeriodPreset`).** `WEEKDAYS` = Mo–Fr ganztägig
+  (`0/0`), `WEEKEND` = Sa–So ganztägig (`0/0`), `DAILY_7_20` = täglich 07:00–20:00,
+  `NIGHTLY` = täglich 22:00–07:00 (über Mitternacht).
+- **Schieberegler bei langen Fenstern (> 60 min).** Weiterhin exakte 1-Min-Schritte über
+  `roundToInt()`, visuelle Teilstriche über 60 min auf `steps = 0` reduziert.
+- **Erweiterungspunkte für Plan 09.** `OverviewScreen` bietet `onOpenSettings`,
+  `headerContent` (Warnkarten-Slot) und `enforcementReady` („Nicht durchgesetzt“-Markierung).
+- **Eigene Vektor-Icons.** `res/drawable/ic_*.xml` ohne zusätzliche Icon-Abhängigkeit und
+  ohne `?attr/colorControlNormal`.

@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.stateIn
  */
 open class AppContainer(context: Context, private val scope: CoroutineScope) {
     private val appContext: Context = context.applicationContext
-    val clock: Clock = SystemClock(context)
+    open val clock: Clock = SystemClock(context)
 
     private val database: AppDatabase by lazy { AppDatabase.open(context) }
     private val settingsStore: DataStore<Preferences> by lazy {
@@ -48,9 +48,9 @@ open class AppContainer(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    val planRepository: PlanRepository by lazy { RoomPlanRepository(database.planDao()) }
+    open val planRepository: PlanRepository by lazy { RoomPlanRepository(database.planDao()) }
     open val usageRepository: UsageRepository by lazy { RoomUsageRepository(database.usageSegmentDao(), clock) }
-    val settingsRepository: SettingsRepository by lazy { DataStoreSettingsRepository(settingsStore) }
+    open val settingsRepository: SettingsRepository by lazy { DataStoreSettingsRepository(settingsStore) }
     open val retentionCleaner: RetentionCleaner by lazy { RetentionCleaner(usageRepository, clock) }
     val dataWiper: DataWiper by lazy { DataWiper(database, settingsStore) }
 
@@ -59,16 +59,16 @@ open class AppContainer(context: Context, private val scope: CoroutineScope) {
     private val settingsSnapshot by lazy { settingsRepository.observe().stateIn(scope, SharingStarted.Eagerly, Settings()) }
 
     /** Freigabefenster je Plan (nur im Speicher). Dauer: `Settings.unlockWindowSeconds` beim `grant`. */
-    val frictionGate: TimedFrictionGate by lazy { TimedFrictionGate(clock) { settingsSnapshot.value.unlockWindowSeconds } }
+    open val frictionGate: TimedFrictionGate by lazy { TimedFrictionGate(clock) { settingsSnapshot.value.unlockWindowSeconds } }
 
     /** Beendet Freigabefenster bei Hintergrund und Bildschirm aus; `StundentaktApp` hängt es ein. */
     val gateRevocation: GateRevocation by lazy { GateRevocation(frictionGate) }
 
     /** Für ViewModels von Plan 08/09: holt bei Bedarf das Tor und wiederholt den Schreibzugriff. */
-    val frictionCoordinator: FrictionCoordinator = FrictionCoordinator()
+    open val frictionCoordinator: FrictionCoordinator = FrictionCoordinator()
 
     /** **Alle** Schreibzugriffe der Oberfläche auf Pläne laufen hierüber (FRI-01); `planRepository` nur lesend. */
-    val gatedPlanRepository: PlanRepository by lazy { GatedPlanRepository(planRepository, frictionGate) }
+    open val gatedPlanRepository: PlanRepository by lazy { GatedPlanRepository(planRepository, frictionGate) }
 
     /** Einstellungen mit Tor (FRI-04/05); Plan 09 schreibt hierüber. */
     val gatedSettingsRepository: SettingsRepository by lazy { GatedSettingsRepository(settingsRepository, frictionGate) }

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="de">
+    <!-- Allgemein / Navigation -->
+    <string name="action_back">Zurück</string>
+    <string name="action_settings">Einstellungen</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_done">Fertig</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_pause">Pausieren</string>
+    <string name="action_resume">Fortsetzen</string>
+    <string name="action_more_options">Weitere Optionen für %1$s</string>
+    <string name="action_clear_search">Suche leeren</string>
+    <string name="action_info">Info</string>
+
+    <!-- Übersicht (UI-10 bis UI-18) -->
+    <string name="overview_title">Stundentakt</string>
+    <string name="overview_add_plan">Plan hinzufügen</string>
+    <string name="overview_empty_message">Du hast noch keinen Plan. Lege deinen ersten Plan an, um App-Zeiten zu begrenzen.</string>
+    <string name="overview_empty_action">Ersten Plan anlegen</string>
+    <string name="overview_status_paused">Pausiert</string>
+    <string name="overview_status_not_enforced">Nicht durchgesetzt</string>
+    <string name="overview_status_blocked">Gesperrt</string>
+    <string name="overview_status_exhausted">Kontingent erschöpft</string>
+    <string name="overview_status_remaining">%1$s übrig</string>
+    <string name="overview_reset_fixed_at">wieder ab %1$s</string>
+    <string name="overview_reset_fixed_next">zurückgesetzt um %1$s</string>
+    <string name="overview_reset_sliding_less_minute">in weniger als 1 Min. wieder 1 Min. verfügbar</string>
+    <string name="overview_reset_sliding_minutes">in %1$d Min. wieder 1 Min. verfügbar</string>
+    <string name="overview_reset_sliding_hours">in %1$d Std. wieder 1 Min. verfügbar</string>
+    <string name="overview_reset_sliding_hours_minutes">in %1$d Std. %2$d Min. wieder 1 Min. verfügbar</string>
+    <string name="overview_reset_sliding_idle">gleitendes Fenster (%1$s)</string>
+    <string name="overview_applicable_from">gilt ab %1$s</string>
+    <string name="overview_consumed_today">Heute: %1$s</string>
+    <string name="overview_app_uninstalled_cd">%1$s (deinstalliert)</string>
+    <string name="overview_apps_summary_cd">Apps: %1$s</string>
+    <string name="overview_plan_card_open_cd">Plan %1$s bearbeiten</string>
+
+    <!-- Reibungstor-Beschreibungen (UI-41) -->
+    <string name="friction_desc_edit_open">Plan „%1$s“ wird bearbeitet</string>
+    <string name="friction_desc_save">Plan „%1$s“ wird geändert</string>
+    <string name="friction_desc_pause">Plan „%1$s“ wird pausiert</string>
+    <string name="friction_desc_resume">Plan „%1$s“ wird fortgesetzt</string>
+    <string name="friction_desc_delete">Plan „%1$s“ wird gelöscht</string>
+
+    <!-- Plan-Editor (UI-20 bis UI-26) -->
+    <string name="editor_title_new">Neuer Plan</string>
+    <string name="editor_title_edit">Plan bearbeiten</string>
+    <string name="editor_field_name_label">Name</string>
+    <string name="editor_field_name_hint">Leer lassen für den Namen der ersten App</string>
+    <string name="editor_field_apps_label">Apps</string>
+    <string name="editor_select_apps">Apps auswählen</string>
+    <string name="editor_change_apps">Apps ändern</string>
+    <string name="editor_app_uninstalled">%1$s (deinstalliert)</string>
+    <string name="editor_remove_app_cd">%1$s entfernen</string>
+    <string name="editor_field_window_mode_label">Fenstermodus</string>
+    <string name="editor_window_mode_fixed">Feste Uhrzeiten</string>
+    <string name="editor_window_mode_sliding">Gleitend</string>
+    <string name="editor_window_mode_fixed_hint">Richtet sich an der Uhr aus (z. B. jede volle Stunde). An der Grenze lassen sich zwei Kontingente direkt hintereinander nutzen.</string>
+    <string name="editor_window_mode_sliding_hint">Zählt immer die letzten N Minuten vor jetzt. Verbrauchte Zeit wird erst nach der vollen Fensterlänge wieder frei.</string>
+    <string name="editor_field_window_length_label">Fensterlänge</string>
+    <string name="editor_field_quota_label">Kontingent</string>
+    <string name="editor_quota_blocked">gesperrt</string>
+    <string name="editor_quota_slider_cd">Kontingent in Minuten</string>
+    <string name="editor_quota_minutes">%1$d Min.</string>
+    <string name="editor_field_periods_label">Geltungszeiten</string>
+    <string name="editor_preset_always">Immer</string>
+    <string name="editor_preset_daily_7_20">Täglich 07–20</string>
+    <string name="editor_preset_weekdays">Werktags</string>
+    <string name="editor_preset_weekend">Wochenende</string>
+    <string name="editor_preset_nightly">Nachts</string>
+    <string name="editor_preset_custom">Benutzerdefiniert</string>
+    <string name="editor_period_add">Zeitraum hinzufügen</string>
+    <string name="editor_period_remove_cd">Zeitraum %1$s entfernen</string>
+    <string name="editor_period_start_label">Von (HH:MM)</string>
+    <string name="editor_period_end_label">Bis (HH:MM)</string>
+    <string name="editor_period_time_invalid">Bitte Uhrzeit als HH:MM eingeben (00:00–23:59).</string>
+    <string name="editor_period_overnight_hint">Endzeit liegt vor Startzeit — gilt über Mitternacht bis zum nächsten Tag.</string>
+    <string name="editor_period_days_label">Wochentage (Starttag)</string>
+    <string name="editor_period_full_day">ganztägig</string>
+    <string name="editor_period_overnight_suffix">(über Mitternacht)</string>
+    <string name="editor_delete_plan">Plan löschen</string>
+    <string name="editor_delete_confirm_title">Plan löschen?</string>
+    <string name="editor_delete_confirm_body">„%1$s“ wird dauerhaft entfernt. Vorher erscheint das Reibungstor.</string>
+    <string name="editor_summary_label">Zusammenfassung</string>
+
+    <!-- Validierung (PlanValidator) -->
+    <string name="validation_no_apps">Bitte mindestens eine App auswählen.</string>
+    <string name="validation_window_length_not_allowed">Diese Fensterlänge ist nicht zulässig.</string>
+    <string name="validation_quota_negative">Das Kontingent darf nicht negativ sein.</string>
+    <string name="validation_quota_exceeds_window">Das Kontingent darf nicht größer als die Fensterlänge sein.</string>
+    <string name="validation_sliding_too_long">Ein gleitendes Fenster darf höchstens 24 Stunden lang sein.</string>
+    <string name="validation_period_minute_out_of_range">Die Uhrzeit einer Geltungszeit liegt außerhalb von 00:00–23:59.</string>
+    <string name="validation_period_without_days">Bitte für jede Geltungszeit mindestens einen Wochentag wählen.</string>
+
+    <!-- App-Auswahl (UI-30 bis UI-32) -->
+    <string name="picker_title">Apps auswählen</string>
+    <string name="picker_title_count">Apps (%1$d)</string>
+    <string name="picker_search_hint">App suchen</string>
+    <string name="picker_empty_search">Keine passenden Apps gefunden.</string>
+    <string name="picker_empty_list">Keine auswählbaren Apps gefunden.</string>
+    <string name="picker_used_in_other_plans">Auch in: %1$s</string>
+    <string name="picker_protected_info_cd">Information zu ausgeblendeten Apps</string>
+    <string name="picker_protected_info_title">Ausgeblendete Apps</string>
+    <string name="picker_protected_info_body">Standard-Telefon, Standard-SMS, Systemeinstellungen, der aktive Launcher und Stundentakt selbst werden nicht angezeigt, damit du dich nicht aus wichtigen Funktionen aussperren kannst. Es werden außerdem nur Apps mit Startbildschirm-Symbol aufgelistet.</string>
+    <string name="picker_protected_info_ok">Verstanden</string>
+    <string name="picker_selected_uninstalled_section">Deinstallierte Apps in diesem Plan</string>
+
+    <!-- Wochentage & Zeitformat -->
+    <string name="day_mon">Mo</string>
+    <string name="day_tue">Di</string>
+    <string name="day_wed">Mi</string>
+    <string name="day_thu">Do</string>
+    <string name="day_fri">Fr</string>
+    <string name="day_sat">Sa</string>
+    <string name="day_sun">So</string>
+    <string name="days_daily">Täglich</string>
+    <string name="days_weekdays">Mo–Fr</string>
+    <string name="days_weekend">Sa–So</string>
+    <string name="duration_min_short">%1$d min</string>
+    <string name="duration_hour_short">%1$d h</string>
+    <string name="duration_seconds_short">%1$d s</string>
+    <string name="duration_min_sec_short">%1$d:%2$02d min</string>
+    <string name="duration_hour_min_short">%1$d h %2$d min</string>
+
+    <!-- Zusammenfassung in Alltagssprache (UI-23, PLAN-38) -->
+    <string name="summary_no_apps">Noch keine App gewählt</string>
+    <string name="summary_apps_two">%1$s und %2$s</string>
+    <string name="summary_apps_more">%1$s, %2$s und %3$d weitere</string>
+    <string name="summary_always">gilt immer</string>
+    <string name="summary_template">%1$s: %2$s, %3$s.</string>
+    <string name="summary_quota_blocked">gesperrt</string>
+    <string name="summary_quota_fixed_half_hour">zusammen %1$s je halber Stunde</string>
+    <string name="summary_quota_fixed_hour">zusammen %1$s je voller Stunde</string>
+    <string name="summary_quota_fixed_day">zusammen %1$s je Tag</string>
+    <string name="summary_quota_fixed_other">zusammen %1$s je %2$s</string>
+    <string name="summary_quota_sliding">zusammen %1$s in gleitenden %2$s</string>
+    <plurals name="summary_minutes">
+        <item quantity="one">%d Minute</item>
+        <item quantity="other">%d Minuten</item>
+    </plurals>
+    <plurals name="summary_hours">
+        <item quantity="one">%d Stunde</item>
+        <item quantity="other">%d Stunden</item>
+    </plurals>
+</resources>
