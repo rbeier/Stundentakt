@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.room)
     id("jacoco")
     id("stundentakt.manifest-guard")
 }
@@ -69,6 +70,11 @@ android {
     }
 }
 
+// ARC-55: Room exportiert seine Schemata ins Repository (app/schemas, eingecheckt).
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
@@ -81,6 +87,10 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.datastore.preferences)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -93,9 +103,15 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.room.testing)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.turbine)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    // room-testing (MigrationTestHelper) braucht kotlinx-serialization >= 1.8; die Instrumentierungs-
+    // Klassenpfade spiegeln den Debug-Laufzeit-Klassenpfad (konsistente Auflösung), sonst bliebe 1.7.3.
+    // Nur Debug: gelangt nicht in den Release-Build.
+    debugImplementation(libs.kotlinx.serialization.core)
 }
 
 // --- Build-Wächter (ARC-14, ARC-15, ARC-43) ---------------------------------------------
