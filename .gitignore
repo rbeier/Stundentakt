@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# IntelliJ / Android Studio
+.idea/
+*.iml
+.kotlin/
+
+# Gradle / Build
+.gradle/
+build/
+local.properties
+captures/
+.cxx/
+
+# Keystores und Signaturmaterial — gehören nie ins Repository
+*.jks
+*.keystore
+keystore.properties
+
+# Spike-Messungen aus Plan 00 enthalten die eigene Nutzungshistorie
+docs/messungen/*.log
+docs/messungen/*.csv
