@@ -1,0 +1,71 @@
+# Stundentakt
+
+Android-App, die ausgewählte Apps auf ein Kontingent **pro Stunde** begrenzt — dort, wo
+Androids eingebautes Digital Wellbeing nur Tageslimits kennt.
+
+Ein Tageslimit von 30 Minuten Instagram lässt sich in einer einzigen Sitzung verbrauchen,
+und es ist mit zwei Taps abgeschaltet. Stundentakt rechnet auf kurzen Fenstern ab und macht
+das Abschalten einer Regel bewusst unbequem.
+
+## Was die App tut
+
+- **Zeitpläne** aus 1..n Apps mit gemeinsamem Kontingent, z. B. „Instagram und TikTok:
+  zusammen 5 Minuten je voller Stunde".
+- **Feste oder gleitende Fenster**, pro Plan wählbar. Fest ist vorhersehbar, gleitend
+  verhindert das Aneinanderhängen zweier Kontingente an der Fenstergrenze.
+- **Geltungszeiten** nach Wochentag und Uhrzeit. Kontingent 0 ergibt eine Totalsperre,
+  etwa für die Nacht.
+- **Reibung vor jeder Planänderung**: 90 Sekunden warten oder eine Begründung tippen.
+  Der Text wird nirgends gespeichert — er soll zum Innehalten zwingen, nicht protokollieren.
+- **Sperre per Vollbild-Overlay**, ohne „noch 5 Minuten"-Knopf.
+
+## Datenschutz ist Bauart, nicht Zusage
+
+Die App braucht mit Bedienungshilfen- und Overlay-Zugriff zwei der mächtigsten Privilegien,
+die Android kennt. Das Gegengewicht ist, dass ein Datenabfluss technisch ausgeschlossen ist
+statt nur versprochen:
+
+- **Keine `INTERNET`-Berechtigung.** Sie wird nicht deklariert, aktiv aus dem gemergten
+  Manifest entfernt, und der Build bricht ab, wenn sie doch auftaucht.
+- `allowBackup="false"` — sonst landen die Daten im Cloud-Backup des Systems.
+- Der Bedienungshilfen-Dienst läuft mit `canRetrieveWindowContent="false"` und abonniert
+  nur Fensterwechsel. Bildschirminhalte liefert das System gar nicht erst aus.
+- Nutzungsdaten werden nach **24 Stunden** gelöscht. Keine Langzeitstatistik, kein Export,
+  keine Konten, keine Analytik.
+- Verbrauchssegmente speichern die Plan-ID, nicht den Paketnamen.
+
+Was sich **nicht** verhindern lässt, steht offen in
+[docs/requirements/08-robustheit.md](docs/requirements/08-robustheit.md): Deinstallation,
+Entzug der Berechtigung, Nutzung derselben Inhalte im Browser. Es gibt bewusst keinen
+Deinstallationsschutz — Stundentakt ist ein Werkzeug zur Selbstbindung, kein
+Kontrollinstrument.
+
+## Stand
+
+**Spezifikation fertig, Implementierung noch nicht begonnen.** Im Repository liegen
+aktuell nur Dokumente.
+
+| Ordner | Inhalt |
+|---|---|
+| [docs/requirements/](docs/requirements/) | 183 nummerierte Anforderungen mit Abnahmekriterien |
+| [docs/adr/](docs/adr/README.md) | 13 Entscheidungen mit Kontext und verworfenen Alternativen |
+| [docs/plans/](docs/plans/README.md) | 11 Arbeitspakete mit Schnittstellenverträgen und Testfällen |
+| [docs/messungen/](docs/messungen/) | Messberichte, derzeit der ausstehende Spike-Bericht |
+
+Nächster Schritt ist [Plan 00](docs/plans/00-spike-vordergrunderkennung.md): eine Messung
+auf echtem Gerät, ob Androids Fensterwechsel-Ereignisse zuverlässig genug sind. Davon hängt
+das Design der Durchsetzung ab, deshalb kommt sie vor Plan 04.
+
+## Technik
+
+Kotlin, Jetpack Compose mit Material 3 (Material You), Room, minSdk 31. Kein
+Dependency-Injection-Framework, keine Google Play Services. Fremdbibliotheken sind erlaubt,
+solange sie dem Manifest keine Berechtigung hinzufügen — durchgesetzt durch eine
+Positivliste, gegen die der Build prüft.
+
+Vertrieb über F-Droid, quelloffen, reproduzierbarer Build.
+
+## Mitarbeit
+
+Konventionen und Leitplanken stehen in [AGENTS.md](AGENTS.md) — kurz genug, um sie vor dem
+ersten Commit zu lesen.

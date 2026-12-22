@@ -21,3 +21,6 @@ keystore.properties
 # Spike-Messungen aus Plan 00 enthalten die eigene Nutzungshistorie
 docs/messungen/*.log
 docs/messungen/*.csv
+
+# Wegwerf-Prototyp aus Plan 00 — wird nach der Messung geloescht, nie gemergt
+/spike-00-vordergrunderkennung/
