@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Onboarding (ONB-01 to ONB-06) -->
+    <string name="onboarding_step_indicator">Step %1$d of %2$d</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_finish">Done</string>
+    <string name="onboarding_finish_create_plan">Create first plan</string>
+    <string name="onboarding_open_settings">Open in settings</string>
+
+    <!-- Step 1: at most 3 sentences (ONB-01) -->
+    <string name="onboarding_intro_title">Welcome to Stundentakt</string>
+    <string name="onboarding_intro_body">Stundentakt helps you stick to time limits for individual or grouped apps on your device. To do that, the app needs two system permissions: Accessibility to detect which app is open, and Display over other apps for the blocking screen. Everything stays local on your device — no account and no network access.</string>
+
+    <!-- Step 2: each permission individually (ONB-02, ONB-03) -->
+    <string name="onboarding_permissions_title">Which permissions are needed</string>
+    <string name="onboarding_perm_accessibility_title">Accessibility (BIND_ACCESSIBILITY_SERVICE)</string>
+    <string name="onboarding_perm_accessibility_without">Without this permission, Stundentakt cannot tell which app is open, and no plan will be enforced.</string>
+    <string name="onboarding_perm_accessibility_honest">Honest note: The Accessibility permission is powerful on Android and could theoretically read screen content, text, and input. Stundentakt explicitly disabled that capability (canRetrieveWindowContent=\"false\"), only receives app switches, and has no network access at all.</string>
+
+    <string name="onboarding_perm_overlay_title">Display over other apps (SYSTEM_ALERT_WINDOW)</string>
+    <string name="onboarding_perm_overlay_without">Without this permission, Stundentakt cannot show the blocking screen over a blocked app and only switches back to the home screen instead.</string>
+
+    <string name="onboarding_perm_boot_title">Start after reboot (RECEIVE_BOOT_COMPLETED)</string>
+    <string name="onboarding_perm_boot_without">Without this permission, your plan state is not restored automatically after restarting the device.</string>
+
+    <string name="onboarding_perm_notifications_title">Notifications (POST_NOTIFICATIONS, optional)</string>
+    <string name="onboarding_perm_notifications_without">Without this permission, optional status notifications cannot appear; enforcement itself still works.</string>
+
+    <!-- Step 3: set up permissions (ONB-04) -->
+    <string name="onboarding_setup_title">Set up permissions</string>
+    <string name="onboarding_setup_body">Tap each entry to open the corresponding system setting. When you return, the status updates automatically.</string>
+
+    <!-- Permission status (ONB-04, ONB-10, ONB-11) -->
+    <string name="status_accessibility_label">Accessibility</string>
+    <string name="status_overlay_label">Display over other apps</string>
+    <string name="status_active">Active</string>
+    <string name="status_connecting">Enabled, not yet connected</string>
+    <string name="status_missing">Missing</string>
+    <string name="status_granted">Granted</string>
+
+    <!-- Warning card & battery hint in overview (ONB-10, ONB-12, ROB-21) -->
+    <string name="warning_accessibility_disabled_title">Enforcement not active</string>
+    <string name="warning_accessibility_disabled_body">The Accessibility permission is turned off. While it is missing, no plan is enforced.</string>
+    <string name="warning_accessibility_disconnected_title">Accessibility service not connected</string>
+    <string name="warning_accessibility_disconnected_body">The service is enabled, but currently not connected to the system. Check the system setting if this persists.</string>
+    <string name="warning_accessibility_action">Open Accessibility</string>
+
+    <string name="warning_overlay_missing_title">Overlay permission missing</string>
+    <string name="warning_overlay_missing_body">Without Display over other apps, the blocking screen cannot be shown; when a quota runs out, Stundentakt returns to the home screen.</string>
+    <string name="warning_overlay_action">Open overlay setting</string>
+
+    <string name="battery_hint_title">Battery optimization note</string>
+    <string name="battery_hint_body">Devices from %1$s sometimes stop background and Accessibility services on their own. If Stundentakt stops blocking unexpectedly, set battery usage to unrestricted in system settings.</string>
+    <string name="battery_hint_open">Open battery settings</string>
+    <string name="battery_hint_dismiss">Dismiss</string>
+
+    <!-- Settings (UI-60, UI-61, FRI-04, FRI-05, FRI-15, FRI-20, PRIV-24) -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_friction">Friction gate</string>
+    <string name="settings_friction_hint">Increasing the wait time applies immediately. All other changes to these three values go through the friction gate.</string>
+
+    <string name="settings_wait_title">Wait time</string>
+    <string name="settings_wait_value_seconds">%1$d s</string>
+    <string name="settings_wait_value_minutes_seconds">%1$d min %2$d s</string>
+    <string name="settings_wait_value_minutes">%1$d min</string>
+    <string name="settings_wait_range">30 s – 10 min</string>
+    <string name="settings_wait_decrease_cd">Decrease wait time</string>
+    <string name="settings_wait_increase_cd">Increase wait time</string>
+    <string name="settings_wait_slider_cd">Friction gate wait time</string>
+
+    <string name="settings_min_chars_title">Minimum justification length</string>
+    <string name="settings_min_chars_value">%1$d characters</string>
+    <string name="settings_min_chars_range">60 – 500 characters</string>
+    <string name="settings_min_chars_decrease_cd">Decrease minimum length</string>
+    <string name="settings_min_chars_increase_cd">Increase minimum length</string>
+    <string name="settings_min_chars_slider_cd">Minimum justification character count</string>
+
+    <string name="settings_unlock_window_title">Unlock window duration</string>
+    <string name="settings_unlock_window_value">%1$d min</string>
+    <string name="settings_unlock_window_range">1 – 15 min</string>
+    <string name="settings_unlock_window_decrease_cd">Shorten unlock window</string>
+    <string name="settings_unlock_window_increase_cd">Extend unlock window</string>
+    <string name="settings_unlock_window_slider_cd">Unlock window duration in minutes</string>
+
+    <string name="settings_section_general">General</string>
+    <string name="settings_warnings_title">Warning before blocking</string>
+    <string name="settings_warnings_body">Shows a brief banner at the top of the screen 60 seconds before a quota runs out.</string>
+
+    <string name="settings_section_permissions">Permissions &amp; setup</string>
+    <string name="settings_replay_onboarding">Show onboarding again</string>
+
+    <string name="settings_section_privacy">Privacy &amp; transparency</string>
+    <string name="settings_open_privacy">Privacy and known limits</string>
+    <string name="settings_open_privacy_body">Permissions, technical safeguards, and consciously unsecured bypasses.</string>
+
+    <string name="settings_section_data">Data</string>
+    <string name="settings_wipe_all_title">Delete all data</string>
+    <string name="settings_wipe_all_body">Removes all plans, usage data, and settings immediately — without friction gate.</string>
+    <string name="settings_wipe_confirm_title">Delete all data?</string>
+    <string name="settings_wipe_confirm_body">All plans, usage data from the last 24 hours, settings, and onboarding status will be permanently removed. This step needs no friction gate and cannot be undone.</string>
+    <string name="settings_wipe_confirm_action">Delete everything</string>
+
+    <string name="settings_section_info">About</string>
+    <string name="settings_version_label">Version</string>
+
+    <!-- Friction descriptions for settings (UI-41) -->
+    <string name="friction_desc_settings_wait">Changing the friction wait time</string>
+    <string name="friction_desc_settings_min_chars">Changing the minimum justification length</string>
+    <string name="friction_desc_settings_unlock_window">Changing the unlock window duration</string>
+
+    <!-- Privacy screen (PRIV-40, PRIV-41, ROB-30) -->
+    <string name="privacy_title">Privacy &amp; limits</string>
+    <string name="privacy_intro">Stundentakt is built so data technically cannot leave your device. You do not have to take that on faith: the source code is public and the build is reproducible.</string>
+
+    <string name="privacy_section_cannot">What Stundentakt technically cannot do</string>
+    <string name="privacy_cannot_network">Send or receive any data: the app has no network permissions and removes them via build rules if a library tries to add them.</string>
+    <string name="privacy_cannot_content">Read screen content, text, or input: the Accessibility service only receives app switches.</string>
+    <string name="privacy_cannot_history">Build long-term statistics: usage segments store only the plan ID (no package names) and are deleted after at most 24 hours.</string>
+    <string name="privacy_cannot_justifications">Store justification text: text typed in the friction gate exists only in volatile screen memory. Cancellations and completions are not counted.</string>
+    <string name="privacy_cannot_backup">Back up to the cloud or transfer device-to-device: backups are completely disabled.</string>
+    <string name="privacy_cannot_sensors">Access camera, microphone, location, contacts, or clipboard — neither declared nor present in code.</string>
+
+    <string name="privacy_section_permissions">Declared permissions</string>
+    <string name="privacy_perm_label_possible">What it could do</string>
+    <string name="privacy_perm_label_actual">What Stundentakt actually does</string>
+    <string name="privacy_perm_label_blocked">Technical boundary</string>
+
+    <string name="privacy_perm_accessibility_name">BIND_ACCESSIBILITY_SERVICE</string>
+    <string name="privacy_perm_accessibility_title">Accessibility service</string>
+    <string name="privacy_perm_accessibility_possible">Could read screen content, typed text, and UI elements from other apps or perform gestures.</string>
+    <string name="privacy_perm_accessibility_actual">Reacts only to foreground app switches and checks the package name to count the matching time quota.</string>
+    <string name="privacy_perm_accessibility_blocked">Set only on the service itself (only the system may bind it). Window content retrieval is disabled (canRetrieveWindowContent=\"false\"), and there is no network access.</string>
+
+    <string name="privacy_perm_overlay_name">SYSTEM_ALERT_WINDOW</string>
+    <string name="privacy_perm_overlay_title">Display over other apps</string>
+    <string name="privacy_perm_overlay_possible">Could draw windows over any app and intercept touches.</string>
+    <string name="privacy_perm_overlay_actual">Shows the calm blocking screen over a blocked app and briefly shows a small, non-clickable warning banner shortly before a quota ends.</string>
+    <string name="privacy_perm_overlay_blocked">The app does not read anything from the app underneath and yields to incoming calls.</string>
+
+    <string name="privacy_perm_boot_name">RECEIVE_BOOT_COMPLETED</string>
+    <string name="privacy_perm_boot_title">Start after reboot</string>
+    <string name="privacy_perm_boot_possible">Lets the app run code once after the device finishes booting.</string>
+    <string name="privacy_perm_boot_actual">Restores the stored quota state and deletes expired usage segments (older than 24 hours).</string>
+    <string name="privacy_perm_boot_blocked">The receiver is not exported and does not modify other apps or data.</string>
+
+    <string name="privacy_perm_notifications_name">POST_NOTIFICATIONS</string>
+    <string name="privacy_perm_notifications_title">Notifications</string>
+    <string name="privacy_perm_notifications_possible">Allows the app to show notifications in the status bar.</string>
+    <string name="privacy_perm_notifications_actual">Reserved only for optional status notices; the app works fully without this permission.</string>
+    <string name="privacy_perm_notifications_blocked">No push service, no server, no ads.</string>
+
+    <string name="privacy_section_bypasses">Consciously unsecured bypasses</string>
+    <string name="privacy_bypasses_intro">Stundentakt is a self-commitment tool, not protection against an attacker. These gaps are known and intentionally left open:</string>
+
+    <string name="privacy_bypass_uninstall_title">Uninstalling the app</string>
+    <string name="privacy_bypass_uninstall_reason">Would require Device Admin rights; intentionally excluded.</string>
+
+    <string name="privacy_bypass_accessibility_title">Revoking Accessibility permission</string>
+    <string name="privacy_bypass_accessibility_reason">Cannot be prevented; the app only displays the outage visibly in the overview.</string>
+
+    <string name="privacy_bypass_profiles_title">Safe mode / secondary profile / guest mode</string>
+    <string name="privacy_bypass_profiles_reason">Android system features that cannot be blocked.</string>
+
+    <string name="privacy_bypass_browser_title">Same content in a browser (e.g. instagram.com)</string>
+    <string name="privacy_bypass_browser_reason">Would require browser integration or a VPN; both contradict scope and privacy.</string>
+
+    <string name="privacy_bypass_clone_title">Second instance of the same app (app clones, work profile)</string>
+    <string name="privacy_bypass_clone_reason">Different package name or profile; currently not covered.</string>
+
+    <string name="privacy_bypass_other_app_title">Content in another, uncovered app</string>
+    <string name="privacy_bypass_other_app_reason">Fundamental limit of any blocking solution.</string>
+
+    <string name="privacy_bypass_reset_title">Factory resetting the device</string>
+    <string name="privacy_bypass_reset_reason">Obvious.</string>
+</resources>

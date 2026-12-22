@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import de.stundentakt.data.AppFlagsRepository
+import de.stundentakt.data.DataStoreAppFlagsRepository
 import de.stundentakt.data.DataStoreSettingsRepository
 import de.stundentakt.data.DataWiper
 import de.stundentakt.data.PlanRepository
@@ -51,6 +53,7 @@ open class AppContainer(context: Context, private val scope: CoroutineScope) {
     open val planRepository: PlanRepository by lazy { RoomPlanRepository(database.planDao()) }
     open val usageRepository: UsageRepository by lazy { RoomUsageRepository(database.usageSegmentDao(), clock) }
     open val settingsRepository: SettingsRepository by lazy { DataStoreSettingsRepository(settingsStore) }
+    open val appFlagsRepository: AppFlagsRepository by lazy { DataStoreAppFlagsRepository(settingsStore) }
     open val retentionCleaner: RetentionCleaner by lazy { RetentionCleaner(usageRepository, clock) }
     val dataWiper: DataWiper by lazy { DataWiper(database, settingsStore) }
 
@@ -71,12 +74,12 @@ open class AppContainer(context: Context, private val scope: CoroutineScope) {
     open val gatedPlanRepository: PlanRepository by lazy { GatedPlanRepository(planRepository, frictionGate) }
 
     /** Einstellungen mit Tor (FRI-04/05); Plan 09 schreibt hierüber. */
-    val gatedSettingsRepository: SettingsRepository by lazy { GatedSettingsRepository(settingsRepository, frictionGate) }
+    open val gatedSettingsRepository: SettingsRepository by lazy { GatedSettingsRepository(settingsRepository, frictionGate) }
 
     // --- Plan 05: Systemanbindung --------------------------------------------------------
 
     /** Quelle für `EnforcementStatus` (Plan 09): `container.statusMonitor.status`. */
-    val statusMonitor: EnforcementStatusMonitor by lazy { EnforcementStatusMonitor.forContext(appContext) }
+    open val statusMonitor: EnforcementStatusMonitor by lazy { EnforcementStatusMonitor.forContext(appContext) }
 
     /** Aktionen, die nur der Bedienungshilfen-Dienst kann (zum Startbildschirm); für Plan 06. */
     val systemActions: SystemActions = SystemActions()
@@ -101,7 +104,7 @@ open class AppContainer(context: Context, private val scope: CoroutineScope) {
      * `dataWiper.wipeAll()` direkt auf. (Die gelöschten Pläne erreichen die Engine zusätzlich
      * über `observePlans()` als `PlansChanged`; der Neuaufbau verwirft auch Verbrauch und Ticks.)
      */
-    suspend fun wipeAllData() {
+    open suspend fun wipeAllData() {
         dataWiper.wipeAll()
         enforcement.reset()
     }

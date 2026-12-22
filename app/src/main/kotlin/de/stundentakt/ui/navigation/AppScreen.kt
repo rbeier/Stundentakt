@@ -7,19 +7,21 @@ import androidx.compose.runtime.setValue
 import de.stundentakt.domain.PlanId
 
 /**
- * Die drei Bildschirme von Plan 08 (UI-03: keine untere Navigationsleiste).
- * Plan 09 kann denselben Zustandshalter für Onboarding / Einstellungen erweitern.
+ * Die Bildschirme der App (UI-03: keine untere Navigationsleiste).
  */
 sealed interface AppScreen {
     data object Overview : AppScreen
     data class Editor(val planId: PlanId?, val fromExternalEntry: Boolean = false) : AppScreen
     data object AppPicker : AppScreen
+    data class Onboarding(val fromSettings: Boolean = false) : AppScreen
+    data object Settings : AppScreen
+    data object Privacy : AppScreen
 }
 
 /**
  * Bewusst leichter Zustandshalter statt einer Navigationsbibliothek (siehe offene Punkte in
- * docs/plans/08-planverwaltung-ui.md): bei drei Zielen spart das eine Abhängigkeit und hält
- * den Editor-Zustand beim Öffnen/Schließen der App-Auswahl stabil.
+ * docs/plans/08-planverwaltung-ui.md): hält den Editor-Zustand beim Öffnen/Schließen der
+ * App-Auswahl stabil und unterstützt Onboarding, Einstellungen und Datenschutz (Plan 09).
  */
 @Stable
 class AppNavigator(initial: AppScreen = AppScreen.Overview) {
@@ -54,8 +56,23 @@ class AppNavigator(initial: AppScreen = AppScreen.Overview) {
         editorBeforePicker = null
     }
 
+    fun openOnboarding(fromSettings: Boolean = false) {
+        editorBeforePicker = null
+        current = AppScreen.Onboarding(fromSettings = fromSettings)
+    }
+
+    fun openSettings() {
+        editorBeforePicker = null
+        current = AppScreen.Settings
+    }
+
+    fun openPrivacy() {
+        editorBeforePicker = null
+        current = AppScreen.Privacy
+    }
+
     /** Liefert true, wenn die Zurück-Taste innerhalb der App verarbeitet wurde. */
-    fun navigateBack(): Boolean = when (current) {
+    fun navigateBack(): Boolean = when (val screen = current) {
         AppScreen.Overview -> false
         is AppScreen.Editor -> {
             openOverview()
@@ -64,6 +81,22 @@ class AppNavigator(initial: AppScreen = AppScreen.Overview) {
         AppScreen.AppPicker -> {
             closeAppPicker()
             true
+        }
+        AppScreen.Settings -> {
+            openOverview()
+            true
+        }
+        AppScreen.Privacy -> {
+            openSettings()
+            true
+        }
+        is AppScreen.Onboarding -> {
+            if (screen.fromSettings) {
+                openSettings()
+                true
+            } else {
+                false
+            }
         }
     }
 }

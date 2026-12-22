@@ -11,6 +11,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.stundentakt.AppContainer
 import de.stundentakt.StundentaktApp
+import de.stundentakt.data.AppFlags
+import de.stundentakt.data.AppFlagsRepository
 import de.stundentakt.data.PlanRepository
 import de.stundentakt.data.SettingsRepository
 import de.stundentakt.data.UsageRepository
@@ -65,6 +67,7 @@ class MainActivityEntryTest {
         override val planRepository: PlanRepository = fakePlans
         override val usageRepository: UsageRepository = FakeUsageRepository()
         override val settingsRepository: SettingsRepository = FakeSettingsRepository()
+        override val appFlagsRepository: AppFlagsRepository = FakeAppFlagsRepository(AppFlags(onboardingCompleted = true))
         override val frictionGate: TimedFrictionGate = TimedFrictionGate(clock) { 300 }
         override val frictionCoordinator: FrictionCoordinator = FrictionCoordinator()
         override val gatedPlanRepository: PlanRepository = GatedPlanRepository(fakePlans, frictionGate)

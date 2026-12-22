@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="de">
+    <!-- Onboarding (ONB-01 bis ONB-06) -->
+    <string name="onboarding_step_indicator">Schritt %1$d von %2$d</string>
+    <string name="onboarding_next">Weiter</string>
+    <string name="onboarding_skip">Überspringen</string>
+    <string name="onboarding_finish">Fertig</string>
+    <string name="onboarding_finish_create_plan">Ersten Plan anlegen</string>
+    <string name="onboarding_open_settings">In Einstellungen öffnen</string>
+
+    <!-- Schritt 1: höchstens 3 Sätze (ONB-01) -->
+    <string name="onboarding_intro_title">Willkommen bei Stundentakt</string>
+    <string name="onboarding_intro_body">Stundentakt hilft dir, Zeitkontingente für einzelne oder gruppierte Apps auf deinem Gerät einzuhalten. Dafür braucht die App zwei Systemberechtigungen: Bedienungshilfen zum Erkennen der offenen App und Einblendungen über anderen Apps für den Sperrbildschirm. Alles bleibt lokal auf deinem Gerät — ohne Konto und ohne Netzwerkzugriff.</string>
+
+    <!-- Schritt 2: jede Berechtigung einzeln (ONB-02, ONB-03) -->
+    <string name="onboarding_permissions_title">Welche Berechtigungen gebraucht werden</string>
+    <string name="onboarding_perm_accessibility_title">Bedienungshilfen (BIND_ACCESSIBILITY_SERVICE)</string>
+    <string name="onboarding_perm_accessibility_without">Ohne diese Berechtigung kann Stundentakt nicht erkennen, welche App gerade geöffnet ist, und kein einziger Plan wird durchgesetzt.</string>
+    <string name="onboarding_perm_accessibility_honest">Ehrlicher Hinweis: Die Bedienungshilfen-Berechtigung ist auf Android mächtig und könnte theoretisch Bildschirminhalte, Texte und Eingaben mitlesen. Stundentakt hat diese Fähigkeit ausdrücklich abgeschaltet (canRetrieveWindowContent=\"false\"), empfängt ausschließlich App-Wechsel und besitzt keinerlei Netzwerkzugriff.</string>
+
+    <string name="onboarding_perm_overlay_title">Über anderen Apps einblenden (SYSTEM_ALERT_WINDOW)</string>
+    <string name="onboarding_perm_overlay_without">Ohne diese Berechtigung kann Stundentakt keinen Sperrbildschirm über einer blockierten App anzeigen und wechselt stattdessen nur zum Startbildschirm zurück.</string>
+
+    <string name="onboarding_perm_boot_title">Nach Neustart starten (RECEIVE_BOOT_COMPLETED)</string>
+    <string name="onboarding_perm_boot_without">Ohne diese Berechtigung wird der Zustand nach einem Neustart des Geräts nicht automatisch wiederhergestellt.</string>
+
+    <string name="onboarding_perm_notifications_title">Benachrichtigungen (POST_NOTIFICATIONS, optional)</string>
+    <string name="onboarding_perm_notifications_without">Ohne diese Berechtigung können keine optionalen Statushinweise der App erscheinen; die Durchsetzung selbst funktioniert trotzdem.</string>
+
+    <!-- Schritt 3: Berechtigungen einrichten (ONB-04) -->
+    <string name="onboarding_setup_title">Berechtigungen einrichten</string>
+    <string name="onboarding_setup_body">Tippe auf die Einträge, um die jeweilige Systemeinstellung zu öffnen. Wenn du zurückkehrst, aktualisiert sich der Status automatisch.</string>
+
+    <!-- Berechtigungsstatus (ONB-04, ONB-10, ONB-11) -->
+    <string name="status_accessibility_label">Bedienungshilfen</string>
+    <string name="status_overlay_label">Über anderen Apps einblenden</string>
+    <string name="status_active">Aktiv</string>
+    <string name="status_connecting">Eingeschaltet, noch nicht verbunden</string>
+    <string name="status_missing">Fehlt</string>
+    <string name="status_granted">Erteilt</string>
+
+    <!-- Warnkarte & Akku-Hinweis in der Übersicht (ONB-10, ONB-12, ROB-21) -->
+    <string name="warning_accessibility_disabled_title">Durchsetzung nicht aktiv</string>
+    <string name="warning_accessibility_disabled_body">Die Bedienungshilfen-Berechtigung ist ausgeschaltet. Solange sie fehlt, wird kein Plan durchgesetzt.</string>
+    <string name="warning_accessibility_disconnected_title">Bedienungshilfen-Dienst nicht verbunden</string>
+    <string name="warning_accessibility_disconnected_body">Der Dienst ist eingeschaltet, aber derzeit nicht mit dem System verbunden. Prüfe die Systemeinstellung, falls das bestehen bleibt.</string>
+    <string name="warning_accessibility_action">Bedienungshilfen öffnen</string>
+
+    <string name="warning_overlay_missing_title">Overlay-Berechtigung fehlt</string>
+    <string name="warning_overlay_missing_body">Ohne die Berechtigung zum Einblenden über anderen Apps kann kein Sperrbildschirm angezeigt werden; bei erschöpftem Kontingent wird zum Startbildschirm gewechselt.</string>
+    <string name="warning_overlay_action">Overlay-Einstellung öffnen</string>
+
+    <string name="battery_hint_title">Hinweis zur Akku-Optimierung</string>
+    <string name="battery_hint_body">Geräte von %1$s beenden Hintergrund- und Bedienungshilfen-Dienste manchmal von sich aus. Wenn Stundentakt unerwartet aufhört zu blockieren, stelle die Akku-Nutzung in den Systemeinstellungen auf uneingeschränkt.</string>
+    <string name="battery_hint_open">Akku-Einstellungen öffnen</string>
+    <string name="battery_hint_dismiss">Ausblenden</string>
+
+    <!-- Einstellungen (UI-60, UI-61, FRI-04, FRI-05, FRI-15, FRI-20, PRIV-24) -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_section_friction">Reibungstor</string>
+    <string name="settings_friction_hint">Das Erhöhen der Wartezeit geht sofort. Alle anderen Änderungen an diesen drei Werten laufen durch das Reibungstor.</string>
+
+    <string name="settings_wait_title">Wartezeit</string>
+    <string name="settings_wait_value_seconds">%1$d s</string>
+    <string name="settings_wait_value_minutes_seconds">%1$d min %2$d s</string>
+    <string name="settings_wait_value_minutes">%1$d min</string>
+    <string name="settings_wait_range">30 s – 10 min</string>
+    <string name="settings_wait_decrease_cd">Wartezeit verringern</string>
+    <string name="settings_wait_increase_cd">Wartezeit erhöhen</string>
+    <string name="settings_wait_slider_cd">Wartezeit im Reibungstor</string>
+
+    <string name="settings_min_chars_title">Mindestzeichen der Begründung</string>
+    <string name="settings_min_chars_value">%1$d Zeichen</string>
+    <string name="settings_min_chars_range">60 – 500 Zeichen</string>
+    <string name="settings_min_chars_decrease_cd">Mindestzeichen verringern</string>
+    <string name="settings_min_chars_increase_cd">Mindestzeichen erhöhen</string>
+    <string name="settings_min_chars_slider_cd">Mindestzeichenzahl der Begründung</string>
+
+    <string name="settings_unlock_window_title">Dauer des Freigabefensters</string>
+    <string name="settings_unlock_window_value">%1$d min</string>
+    <string name="settings_unlock_window_range">1 – 15 min</string>
+    <string name="settings_unlock_window_decrease_cd">Freigabefenster verkürzen</string>
+    <string name="settings_unlock_window_increase_cd">Freigabefenster verlängern</string>
+    <string name="settings_unlock_window_slider_cd">Dauer des Freigabefensters in Minuten</string>
+
+    <string name="settings_section_general">Allgemein</string>
+    <string name="settings_warnings_title">Vorwarnung vor Sperre</string>
+    <string name="settings_warnings_body">Zeigt 60 Sekunden vor Kontingentende kurz einen Hinweis am oberen Bildschirmrand.</string>
+
+    <string name="settings_section_permissions">Berechtigungen &amp; Einrichtung</string>
+    <string name="settings_replay_onboarding">Onboarding erneut anzeigen</string>
+
+    <string name="settings_section_privacy">Datenschutz &amp; Transparenz</string>
+    <string name="settings_open_privacy">Datenschutz und bekannte Grenzen</string>
+    <string name="settings_open_privacy_body">Berechtigungen, technische Schranken und bewusst nicht abgesicherte Umgehungen.</string>
+
+    <string name="settings_section_data">Daten</string>
+    <string name="settings_wipe_all_title">Alle Daten löschen</string>
+    <string name="settings_wipe_all_body">Entfernt alle Pläne, Verbrauchsdaten und Einstellungen sofort — ohne Reibungstor.</string>
+    <string name="settings_wipe_confirm_title">Alle Daten wirklich löschen?</string>
+    <string name="settings_wipe_confirm_body">Alle Pläne, Verbrauchsdaten der letzten 24 Stunden, Einstellungen und der Onboarding-Status werden dauerhaft entfernt. Dieser Schritt benötigt kein Reibungstor und lässt sich nicht rückgängig machen.</string>
+    <string name="settings_wipe_confirm_action">Alles löschen</string>
+
+    <string name="settings_section_info">Info</string>
+    <string name="settings_version_label">Version</string>
+
+    <!-- Reibungstor-Beschreibungen für Einstellungen (UI-41) -->
+    <string name="friction_desc_settings_wait">Wartezeit im Reibungstor wird geändert</string>
+    <string name="friction_desc_settings_min_chars">Mindestlänge der Begründung wird geändert</string>
+    <string name="friction_desc_settings_unlock_window">Dauer des Freigabefensters wird geändert</string>
+
+    <!-- Datenschutz-Bildschirm (PRIV-40, PRIV-41, ROB-30) -->
+    <string name="privacy_title">Datenschutz &amp; Grenzen</string>
+    <string name="privacy_intro">Stundentakt ist so gebaut, dass Daten das Gerät technisch nicht verlassen können. Du musst darauf nicht blind vertrauen: Der Quelltext ist öffentlich und der Build reproduzierbar.</string>
+
+    <string name="privacy_section_cannot">Was Stundentakt technisch nicht kann</string>
+    <string name="privacy_cannot_network">Keine Daten senden oder empfangen: Die App hat keine Netzwerkberechtigungen und entfernt sie per Build-Regel, falls eine Bibliothek sie eintragen wollte.</string>
+    <string name="privacy_cannot_content">Keine Bildschirminhalte, Texte oder Eingaben lesen: Die Bedienungshilfen-Schnittstelle empfängt nur App-Wechsel.</string>
+    <string name="privacy_cannot_history">Keine Langzeitstatistik anlegen: Nutzungssegmente speichern nur die Plan-ID (keine Paketnamen) und werden spätestens nach 24 Stunden gelöscht.</string>
+    <string name="privacy_cannot_justifications">Keine Begründungstexte speichern: Texte aus dem Reibungstor existieren nur im flüchtigen Speicher des Bildschirms. Abbrüche und Durchläufe werden nicht gezählt.</string>
+    <string name="privacy_cannot_backup">Keine Cloud- oder Geräte-zu-Gerät-Sicherung: Backups sind vollständig deaktiviert.</string>
+    <string name="privacy_cannot_sensors">Kein Zugriff auf Kamera, Mikrofon, Standort, Kontakte oder Zwischenablage — weder deklariert noch im Code.</string>
+
+    <string name="privacy_section_permissions">Deklarierte Berechtigungen</string>
+    <string name="privacy_perm_label_possible">Was damit möglich wäre</string>
+    <string name="privacy_perm_label_actual">Was Stundentakt tatsächlich tut</string>
+    <string name="privacy_perm_label_blocked">Technische Grenze</string>
+
+    <string name="privacy_perm_accessibility_name">BIND_ACCESSIBILITY_SERVICE</string>
+    <string name="privacy_perm_accessibility_title">Bedienungshilfen-Dienst</string>
+    <string name="privacy_perm_accessibility_possible">Könnte Bildschirminhalte, getippte Texte und Bedienelemente anderer Apps auslesen oder Gesten ausführen.</string>
+    <string name="privacy_perm_accessibility_actual">Reagiert ausschließlich auf App-Wechsel im Vordergrund und wertet den Paketnamen aus, um das passende Zeitkontingent zu zählen.</string>
+    <string name="privacy_perm_accessibility_blocked">Steht nur am Dienst selbst (nur das System darf ihn binden). Fensterinhalte sind abgeschaltet (canRetrieveWindowContent=\"false\"), es gibt keinen Netzwerkzugriff.</string>
+
+    <string name="privacy_perm_overlay_name">SYSTEM_ALERT_WINDOW</string>
+    <string name="privacy_perm_overlay_title">Über anderen Apps einblenden</string>
+    <string name="privacy_perm_overlay_possible">Könnte Fenster über beliebigen Apps darstellen und Berührungen abfangen.</string>
+    <string name="privacy_perm_overlay_actual">Zeigt den ruhigen Sperrbildschirm über einer blockierten App und kurz vor Ende ein kleines, nicht klickbares Vorwarnbanner.</string>
+    <string name="privacy_perm_overlay_blocked">Die App liest keine Inhalte der darunterliegenden App und weicht bei eingehenden Anrufen zurück.</string>
+
+    <string name="privacy_perm_boot_name">RECEIVE_BOOT_COMPLETED</string>
+    <string name="privacy_perm_boot_title">Start nach Geräteneustart</string>
+    <string name="privacy_perm_boot_possible">Lässt die App einmalig Code ausführen, sobald das Gerät hochgefahren ist.</string>
+    <string name="privacy_perm_boot_actual">Stellt den gespeicherten Kontingentzustand wieder her und löscht abgelaufene Nutzungssegmente (älter als 24 Stunden).</string>
+    <string name="privacy_perm_boot_blocked">Der Empfänger ist nicht exportiert und verändert keine anderen Apps oder Daten.</string>
+
+    <string name="privacy_perm_notifications_name">POST_NOTIFICATIONS</string>
+    <string name="privacy_perm_notifications_title">Benachrichtigungen</string>
+    <string name="privacy_perm_notifications_possible">Erlaubt der App, Benachrichtigungen in der Statusleiste anzuzeigen.</string>
+    <string name="privacy_perm_notifications_actual">Nur optional für Statushinweise vorgesehen; die App funktioniert auch ohne diese Berechtigung vollständig.</string>
+    <string name="privacy_perm_notifications_blocked">Kein Push-Dienst, kein Server, keine Werbung.</string>
+
+    <string name="privacy_section_bypasses">Bewusst nicht abgesicherte Umgehungen</string>
+    <string name="privacy_bypasses_intro">Stundentakt ist eine Selbstbindung, kein Schutz gegen einen Angreifer. Diese Lücken sind bekannt und bewusst offen:</string>
+
+    <string name="privacy_bypass_uninstall_title">App deinstallieren</string>
+    <string name="privacy_bypass_uninstall_reason">Erforderte Device-Admin-Rechte; bewusst ausgeschlossen.</string>
+
+    <string name="privacy_bypass_accessibility_title">Bedienungshilfen-Berechtigung entziehen</string>
+    <string name="privacy_bypass_accessibility_reason">Nicht verhinderbar; die App zeigt den Ausfall nur sichtbar in der Übersicht an.</string>
+
+    <string name="privacy_bypass_profiles_title">Abgesicherter Modus / Zweitprofil / Gastmodus</string>
+    <string name="privacy_bypass_profiles_reason">Systemfunktionen von Android, nicht blockierbar.</string>
+
+    <string name="privacy_bypass_browser_title">Dieselben Inhalte im Browser (z. B. instagram.com)</string>
+    <string name="privacy_bypass_browser_reason">Erforderte Browser-Integration oder VPN; beides widerspricht Scope und Datenschutz.</string>
+
+    <string name="privacy_bypass_clone_title">Zweite Instanz derselben App (App-Klone, Arbeitsprofil)</string>
+    <string name="privacy_bypass_clone_reason">Anderer Paketname bzw. anderes Profil; derzeit nicht erfasst.</string>
+
+    <string name="privacy_bypass_other_app_title">Inhalte in einer anderen, nicht erfassten App</string>
+    <string name="privacy_bypass_other_app_reason">Grundsätzliche Grenze jeder Blockierlösung.</string>
+
+    <string name="privacy_bypass_reset_title">Gerät zurücksetzen</string>
+    <string name="privacy_bypass_reset_reason">Offensichtlich.</string>
+</resources>

@@ -1,5 +1,7 @@
 package de.stundentakt.ui
 
+import de.stundentakt.data.AppFlags
+import de.stundentakt.data.AppFlagsRepository
 import de.stundentakt.data.PlanRepository
 import de.stundentakt.data.Settings
 import de.stundentakt.data.SettingsRepository
@@ -60,6 +62,20 @@ internal class FakeSettingsRepository(initial: Settings = Settings()) : Settings
     override fun observe(): Flow<Settings> = state
     override suspend fun update(transform: (Settings) -> Settings) {
         state.value = transform(state.value)
+    }
+}
+
+internal class FakeAppFlagsRepository(initial: AppFlags = AppFlags()) : AppFlagsRepository {
+    val state = MutableStateFlow(initial)
+    override fun observe(): Flow<AppFlags> = state
+    override suspend fun setOnboardingCompleted(completed: Boolean) {
+        state.value = state.value.copy(onboardingCompleted = completed)
+    }
+    override suspend fun setBatteryHintDismissed(dismissed: Boolean) {
+        state.value = state.value.copy(batteryHintDismissed = dismissed)
+    }
+    fun reset() {
+        state.value = AppFlags()
     }
 }
 

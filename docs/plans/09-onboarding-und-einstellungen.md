@@ -62,15 +62,46 @@ Konsumiert `EnforcementStatus` (Plan 05), `SettingsRepository` (Plan 03), `Frict
 
 ## Erfolgskriterien
 
-- [ ] Frische Installation führt ohne Sackgasse bis zum ersten Plan.
-- [ ] Entzug der Bedienungshilfen-Berechtigung ist in der Übersicht binnen 2 Sekunden
+- [x] Frische Installation führt ohne Sackgasse bis zum ersten Plan.
+      (`OnboardingScreen` in 3 Schritten inkl. Überspringen; nach Abschluss führt die
+      App ohne Pläne direkt in den Plan-Editor; geprüft in `OnboardingScreenTest`.)
+- [x] Entzug der Bedienungshilfen-Berechtigung ist in der Übersicht binnen 2 Sekunden
       sichtbar.
-- [ ] Kein stiller Ausfall: in keinem Zustand wirkt die App funktionsfähig, während sie es
+      (`EnforcementStatusMonitor` beobachtet per `ContentObserver` unmittelbar,
+      `MainActivity.onResume()` ruft `refresh()` auf; geprüft in
+      `MainActivityResumeStatusTest` und `StatusBannerTest`.)
+- [x] Kein stiller Ausfall: in keinem Zustand wirkt die App funktionsfähig, während sie es
       nicht ist.
-- [ ] Der Datenschutz-Bildschirm stimmt mit dem gemergten Manifest überein, automatisiert
+      (`OverviewStatusHeader` zeigt Warnkarten für fehlende/getrennte Bedienungshilfen und
+      fehlende Overlay-Berechtigung; `enforcementReady = enforcementStatus.enforcing`
+      markiert alle Pläne als „Nicht durchgesetzt“; geprüft in `StatusBannerTest`.)
+- [x] Der Datenschutz-Bildschirm stimmt mit dem gemergten Manifest überein, automatisiert
       geprüft.
+      (`PrivacyManifestSyncTest` gleicht `PrivacyScreen` gegen das gemergte Manifest ab:
+      alle vier deklarierten Berechtigungen werden namentlich genannt, keine unbekannte
+      fehlt.)
 
 ## Offene Punkte
 
 - Erkennung der Hersteller, bei denen der Akku-Hinweis sinnvoll ist.
 - Wortlaut des Datenschutz-Bildschirms.
+
+### Entscheidungen (Umsetzung)
+
+- **Erkennung der Hersteller für den Akku-Hinweis (`BatteryHintPolicy`).** Angelehnt an
+  bekannte aggressive Energiespar-OEMs (dontkillmyapp.com): `xiaomi`, `redmi`, `poco`,
+  `huawei`, `honor`, `oneplus`, `oppo`, `realme`, `vivo`, `iqoo`, `samsung`, `meizu`,
+  `asus`, `hmd`, `nokia`, `tecno`, `infinix`, `itel` (normalisiert, Wortgrenzenprüfung).
+  Stock-nahe Geräte (z. B. `Google`) erhalten keinen unnötigen Hinweis. Intent-Ziel:
+  `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` mit Fallback auf App-Details (ohne
+  `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`-Berechtigung).
+- **Wortlaut des Datenschutz-Bildschirms (`onboarding_settings_strings.xml`, `PrivacyScreen`).**
+  Sachliche Alltagssprache (DE + EN) mit klarer Dreiteilung je Berechtigung (*Was damit
+  möglich wäre / Was Stundentakt tatsächlich tut / Technische Grenze*), Abschnitt *Was
+  Stundentakt technisch nicht kann* (ohne verbotene API-Bezeichner gemäß
+  `ForbiddenAccessTest`) sowie allen 7 bekannten Umgehungen aus
+  `docs/requirements/08-robustheit.md` (ROB-30).
+- **Onboarding- & Akku-Hinweis-Flags (`AppFlagsRepository`).** Abgelegt als eigene Schlüssel
+  (`onboardingCompleted`, `batteryHintDismissed`) im bestehenden DataStore `settingsStore`,
+  sodass der Schnittstellenvertrag `Settings` unverändert bleibt und
+  `container.wipeAllData()` sie automatisch mit zurücksetzt (PRIV-24).
