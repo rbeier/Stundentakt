@@ -95,7 +95,8 @@ de.stundentakt
 ## Persistenz
 
 - **ARC-30** (MUSS) Room mit den Tabellen `plan`, `plan_app`, `active_period`,
-  `window_state`, `usage_segment`.
+  `usage_segment`. Es gibt keine Tabelle `window_state`: Der Fensterstand wird immer aus
+  Plan und Segmenten abgeleitet, damit es nur eine Quelle der Wahrheit gibt.
 - **ARC-31** (MUSS) Migrationen werden von Beginn an versioniert; keine
   `fallbackToDestructiveMigration` im Release.
 - **ARC-32** (MUSS) Einstellungen liegen in DataStore, nicht in Room.
