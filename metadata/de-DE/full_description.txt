@@ -1,0 +1,7 @@
+Stundentakt begrenzt ausgewählte Apps auf ein Kontingent pro Stunde, wo Androids Digital Wellbeing nur Tageslimits kennt.
+
+Zeitpläne aus einer oder mehreren Apps mit gemeinsamem Kontingent, feste oder gleitende Fenster, Geltungszeiten nach Wochentag und Uhrzeit. Eine Planänderung kostet bewusst Reibung: warten oder eine Begründung tippen.
+
+Datenschutz ist Bauart: keine Internet-Berechtigung, kein Backup, keine Konten, keine Analytik. Nutzungsdaten werden nach 24 Stunden gelöscht.
+
+Benötigt den Bedienungshilfen-Dienst (Erkennung der Vordergrund-App) und die Anzeige über anderen Apps (Sperrbildschirm).

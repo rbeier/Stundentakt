@@ -42,8 +42,8 @@ Kontrollinstrument.
 
 ## Stand
 
-**Spezifikation fertig, Implementierung noch nicht begonnen.** Im Repository liegen
-aktuell nur Dokumente.
+**Spezifikation fertig, Projektgerüst steht** ([Plan 01](docs/plans/01-projektgeruest.md)):
+leeres Android-Projekt mit Build-Wächtern und Teststack, noch ohne Fachlogik.
 
 | Ordner | Inhalt |
 |---|---|
@@ -64,6 +64,30 @@ solange sie dem Manifest keine Berechtigung hinzufügen — durchgesetzt durch e
 Positivliste, gegen die der Build prüft.
 
 Vertrieb über F-Droid, quelloffen, reproduzierbarer Build.
+
+## Bauen und testen
+
+Voraussetzungen: JDK 21 und ein Android SDK (Umgebungsvariable `ANDROID_HOME` oder
+`sdk.dir` in der nicht eingecheckten `local.properties`). Fehlende SDK-Pakete
+(Plattform 37.1, Systemabbild des Managed Device) lädt Gradle nach, sofern die Lizenzen
+akzeptiert sind.
+
+```
+./gradlew assembleRelease      # APK: app/build/outputs/apk/release/app-release-unsigned.apk
+./gradlew check                # Unit- und Robolectric-Tests, Build-Wächter, Lint, Domänenabdeckung
+./gradlew pixel8api37DebugAndroidTest   # instrumentierte und Compose-Tests auf dem Managed Device
+```
+
+`check` enthält die Build-Wächter `checkManifestPermissions` und `checkExportedComponents`.
+Sie prüfen das **gemergte Release-Manifest** gegen die Positivlisten in
+[`build-config/`](build-config/) und brechen bei jeder Abweichung ab. Ihre Negativtests
+liegen in `build-logic/src/test` und laufen ebenfalls mit `check`.
+Die Berechtigungen der APK lassen sich mit
+`aapt dump permissions app/build/outputs/apk/release/app-release-unsigned.apk` ansehen.
+
+Die Abdeckung wird gemessen (`app/build/reports/jacoco/`); nur `de.stundentakt.domain` hat
+mit 90 % Zweigabdeckung eine Schwelle. Das Managed Device braucht auf Linux KVM; CI steht in
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ## Mitarbeit
 

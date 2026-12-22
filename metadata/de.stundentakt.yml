@@ -1,0 +1,27 @@
+# Geruest fuer F-Droid (ARC-41). Wird mit Plan 10 vervollstaendigt (Release-Tag, Commit, Changelogs).
+Categories:
+  - Time
+License: GPL-3.0-or-later
+AuthorName: Robin Beier
+SourceCode: https://github.com/TODO/stundentakt
+IssueTracker: https://github.com/TODO/stundentakt/issues
+
+AutoName: Stundentakt
+
+RepoType: git
+Repo: https://github.com/TODO/stundentakt.git
+
+AntiFeatures: {}
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 1
+    commit: TODO
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.1.0
+CurrentVersionCode: 1

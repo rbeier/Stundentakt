@@ -70,13 +70,63 @@ Keine.
 ## Erfolgskriterien
 
 - [ ] `./gradlew check` und `./gradlew assembleRelease` laufen auf einer frischen Maschine durch.
-- [ ] `aapt dump permissions` auf der Release-APK zeigt genau die vier erlaubten Einträge.
-- [ ] Die beiden Negativtests schlagen nachweislich fehl, wenn man die Verletzung einbaut.
+  *Offen:* lokal grün (JDK 21, SDK vorhanden, Gradle-Cache warm); eine wirklich frische
+  Maschine wurde nicht geprüft.
+- [x] `aapt dump permissions` auf der Release-APK zeigt genau die vier erlaubten Einträge.
+- [x] Die beiden Negativtests schlagen nachweislich fehl, wenn man die Verletzung einbaut.
+  Automatisiert (TestKit, `build-logic/src/test`) und einmal von Hand mit einer echten
+  Abhängigkeit (`firebase-installations` bringt `INTERNET`: mit der Entfernungsregel grün,
+  ohne sie bricht `checkManifestPermissions` ab; eine zusätzlich exportierte Activity bricht
+  `checkExportedComponents` ab).
 - [ ] Alle vier Testschichten laufen in CI.
-- [ ] Die App startet und zeigt einen leeren Bildschirm.
+  *Offen:* lokal laufen alle vier (JVM, Robolectric, instrumentiert und Compose auf dem
+  Managed Device). Der Workflow `.github/workflows/ci.yml` ist geschrieben, aber nie auf
+  GitHub gelaufen.
+- [x] Die App startet und zeigt einen leeren Bildschirm. (Compose-Test startet `MainActivity`
+  auf dem Managed Device und findet den leeren Wurzelknoten.)
 
 ## Offene Punkte
 
 - Konkrete Wahl der Abdeckungs- und Managed-Device-Konfiguration.
 - Ob die Manifestprüfung als eigener Gradle-Task oder als Erweiterung eines bestehenden
   Verifizierungs-Tasks umgesetzt wird.
+
+### Entscheidungen (Umsetzung)
+
+- **Abdeckung:** JaCoCo 0.8.16 über AGP-`enableUnitTestCoverage` (Debug). `verifyDomainCoverage`
+  prüft nur Klassen unter `de/stundentakt/domain/**` auf >= 90 % Zweigabdeckung und hängt an
+  `check`; `jacocoUnitTestReport` beobachtet alle Pakete. Solange `domain` leer ist, besteht
+  die Schwelle trivial; mit einer unabgedeckten Klasse schlägt sie nachweislich fehl.
+  Instrumentierte Tests zählen nicht zur Schwelle (Domäne ist reine JVM).
+- **Managed Device:** `pixel8api37` (Pixel 8, API 37, `aosp-atd`). Das lokal vorhandene
+  Playstore-Abbild kann AGP nicht verwenden (`google-playstore` findet für API 37.0 kein
+  Abbild); `aosp-atd` wird nachgeladen. Das Abbild ist API 37.0, `compileSdk` ist 37.1.
+- **Manifestprüfung:** eigener Task je Prüfung, in einem Plugin im eingebundenen Build
+  `build-logic/` (`stundentakt.manifest-guard`). Die Logik (`ManifestGuard`) ist frei von
+  Gradle-Bezug; die Negativtests fahren die echten Tasks per TestKit gegen synthetische
+  gemergte Manifeste. Das Wurzelprojekt hängt `build-logic:check` an sein `check`.
+  Geprüft werden `uses-permission` und `uses-permission-sdk-23` sowie alle Komponenten mit
+  `android:exported="true"`; Positivlisten sind Textdateien mit `#`-Kommentaren.
+- **Versionen:** AGP 9.5.3 (eingebautes Kotlin, kein `kotlin-android`-Plugin), Kotlin 2.4.21,
+  KSP 2.3.16, Gradle 9.9.4 mit Prüfsumme im Wrapper, Compose BOM 2026.12.00.
+  `compileSdk` 37.1: Compose 1.13.1 und andere verlangen mindestens 37.1; `targetSdk` 37.
+- **KSP/Room:** KSP-Plugin ist verdrahtet, aber ohne Prozessor. Room-Laufzeit, Room-Plugin
+  (Schema-Export) und DataStore gehören zu Plan 03; `room-testing` ist nur als
+  `androidTestImplementation` eingebunden.
+- **Zwei Fremdeinträge im gemergten Manifest wurden entfernt**, damit die Positivlisten
+  stimmen: die von `androidx.core` eingetragene
+  `${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` und der exportierte
+  `androidx.profileinstaller.ProfileInstallReceiver` (je `tools:node="remove"`). Folge für
+  Plan 05: dynamische Receiver auf API 31/32 nicht über `ContextCompat.registerReceiver` mit
+  `RECEIVER_NOT_EXPORTED` registrieren.
+- **`BIND_ACCESSIBILITY_SERVICE` als `uses-permission`:** Plan und PERM-01 verlangen vier
+  Einträge, technisch gehört sie als `android:permission` an das `<service>`-Element
+  (Plan 05). Sie steht vorerst als `uses-permission` im Manifest (Lint-Regel
+  `ProtectedPermissions` unterdrückt); Plan 05 sollte klären, ob der Eintrag bleibt.
+- **Quelltextsuche (PRIV-17):** `ForbiddenAccessTest` (JVM, Teil von `check`) sucht in
+  `app/src/main` nach Kamera-, Mikrofon-, Standort-, Kontakt- und Zwischenablage-Begriffen.
+  `src/main` ist als Eingabe des Test-Tasks deklariert, sonst bliebe er "up to date".
+- **Platzhalter `.gitkeep`** hält die Pakete `domain`, `data`, `enforcement` im Repository,
+  bis sie Code bekommen.
+- **Nicht umgesetzt (außerhalb dieses Plans):** Prüfung der Schichtregeln
+  (`domain` ohne Android-Typen, `enforcement` nie auf `ui`) und Abhängigkeitsbericht (ARC-16).

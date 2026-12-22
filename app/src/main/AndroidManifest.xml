@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- PERM-01: genau diese vier, nicht mehr. Die Positivliste steht in build-config/. -->
+    <!-- BIND_ACCESSIBILITY_SERVICE gehört eigentlich an das <service>-Element (Plan 05);
+         hier steht es, weil Plan 01 und die Positivliste die vier Einträge fordern. -->
+    <uses-permission
+        android:name="android.permission.BIND_ACCESSIBILITY_SERVICE"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- PRIV-10, PERM-02: Netzwerk ist technisch ausgeschlossen, auch gegen Abhängigkeiten. -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+
+    <!-- androidx.core trägt diese selbstdeklarierte Berechtigung ein (ContextCompat.registerReceiver
+         auf API < 33). Sie steht nicht auf der Positivliste (PERM-01: genau vier Einträge).
+         Folge für Plan 05: dynamische Receiver nicht über ContextCompat mit RECEIVER_NOT_EXPORTED
+         auf API 31/32 registrieren, sondern über Context.registerReceiver. -->
+    <permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
+    <uses-permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
+
+    <!-- PERM-03: statt QUERY_ALL_PACKAGES nur Apps mit Launcher-Eintrag sichtbar. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".StundentaktApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Stundentakt">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Exportierter Receiver aus androidx.profileinstaller; PRIV-16 erlaubt nur Launcher
+             und Boot-Receiver. Die Profil-Installation beim Start bleibt davon unberührt. -->
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            tools:ignore="MissingClass"
+            tools:node="remove" />
+    </application>
+</manifest>

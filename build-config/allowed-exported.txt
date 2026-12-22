@@ -1,0 +1,3 @@
+# Positivliste exportierter Komponenten im gemergten Release-Manifest (ARC-15, PRIV-16).
+# Vollqualifizierter Klassenname je Zeile. Der Boot-Receiver kommt mit Plan 05 dazu.
+de.stundentakt.ui.MainActivity

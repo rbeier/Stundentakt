@@ -1,0 +1,6 @@
+# Positivliste der Berechtigungen im gemergten Release-Manifest (ARC-14, PRIV-11, PERM-01).
+# Ein Eintrag je Zeile. Jede Erweiterung muss im jeweiligen Plan ausdruecklich genannt sein.
+android.permission.BIND_ACCESSIBILITY_SERVICE
+android.permission.SYSTEM_ALERT_WINDOW
+android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.POST_NOTIFICATIONS
