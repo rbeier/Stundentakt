@@ -7,12 +7,15 @@ rechtfertigen und dem Nutzer erklärt werden.
 
 | Berechtigung | Zweck | Typ |
 |---|---|---|
-| `BIND_ACCESSIBILITY_SERVICE` | Vordergrund-App erkennen ([ENF-01](04-durchsetzung.md)) | Systemeinstellungen |
+| `BIND_ACCESSIBILITY_SERVICE` | Vordergrund-App erkennen ([ENF-01](04-durchsetzung.md)); technisch als `android:permission` am `<service>`, nicht als `uses-permission` | Systemeinstellungen |
 | `SYSTEM_ALERT_WINDOW` | Blockier-Overlay ([ENF-10](04-durchsetzung.md)) | Spezialzugriff |
 | `RECEIVE_BOOT_COMPLETED` | Zustand nach Neustart wiederherstellen ([08-robustheit.md](08-robustheit.md)) | normal |
 | `POST_NOTIFICATIONS` | nur falls Statusbenachrichtigung umgesetzt wird (KANN) | Laufzeit |
 
-- **PERM-01** (MUSS) Mehr als diese Berechtigungen werden **nicht** deklariert.
+- **PERM-01** (MUSS) Mehr als diese Berechtigungen werden **nicht** deklariert. Im gemergten
+  Manifest stehen als `uses-permission` genau drei Einträge (`SYSTEM_ALERT_WINDOW`,
+  `RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS`); `BIND_ACCESSIBILITY_SERVICE` steht am
+  Dienst und kann nur vom System gehalten werden.
 - **PERM-02** (MUSS) `INTERNET` wird nicht deklariert und per Manifest-Merger-Regel aktiv
   entfernt, falls eine Abhängigkeit sie einträgt. Siehe [07-datenschutz.md](07-datenschutz.md).
 - **PERM-03** (MUSS) `QUERY_ALL_PACKAGES` wird **nicht** verwendet. Die App-Liste wird
