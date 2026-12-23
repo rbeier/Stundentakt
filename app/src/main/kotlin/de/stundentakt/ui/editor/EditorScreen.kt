@@ -1,24 +1,33 @@
 package de.stundentakt.ui.editor
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -38,6 +47,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -135,6 +146,7 @@ fun EditorScreen(
     val resources = LocalContext.current.resources
     val draft = state.draft
     var showDeleteDialog by remember { mutableStateOf(false) }
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     val selectedAppInfos = remember(draft.apps, state.resolvedApps) {
         draft.apps.map { pkg ->
@@ -182,25 +194,20 @@ fun EditorScreen(
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize().testTag(EditorTags.SCREEN),
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection)
+            .testTag(EditorTags.SCREEN),
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(
-                            stringResource(
-                                if (draft.isNew) R.string.editor_title_new else R.string.editor_title_edit,
-                            ),
-                            modifier = Modifier.semantics { heading() },
-                        )
-                        if (!draft.isNew && frictionGate != null) {
-                            UnlockWindowIndicator(
-                                gate = frictionGate,
-                                planId = draft.id,
-                                modifier = Modifier.testTag(EditorTags.UNLOCK_INDICATOR),
-                            )
-                        }
-                    }
+                    Text(
+                        stringResource(
+                            if (draft.isNew) R.string.editor_title_new else R.string.editor_title_edit,
+                        ),
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.semantics { heading() },
+                    )
                 },
                 navigationIcon = {
                     IconButton(
@@ -226,33 +233,42 @@ fun EditorScreen(
                         }
                     }
                 },
+                scrollBehavior = scrollBehavior,
             )
         },
         bottomBar = {
             // UI-23, PLAN-38: Zusammenfassung dauerhaft sichtbar über dem Speichern-Knopf.
+            // Surface reicht bis zum unteren Bildschirmrand; Insets liegen innen (UI-04).
             Surface(
-                tonalElevation = 3.dp,
-                modifier = Modifier.fillMaxWidth().imePadding().navigationBarsPadding(),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
                 ) {
-                    Text(
-                        text = summaryText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag(EditorTags.SUMMARY),
-                    )
-                    Button(
-                        onClick = onSave,
-                        enabled = state.violations.isEmpty(),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .testTag(EditorTags.SAVE),
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Text(stringResource(R.string.action_save))
+                        Text(
+                            text = summaryText,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag(EditorTags.SUMMARY),
+                        )
+                        Button(
+                            onClick = onSave,
+                            enabled = state.violations.isEmpty(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag(EditorTags.SAVE),
+                        ) {
+                            Text(stringResource(R.string.action_save))
+                        }
                     }
                 }
             }
@@ -262,24 +278,32 @@ fun EditorScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // 1. Name (UI-20, PLAN-02)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                OutlinedTextField(
-                    value = draft.name,
-                    onValueChange = onNameChange,
-                    label = { Text(stringResource(R.string.editor_field_name_label)) },
-                    placeholder = { Text(stringResource(R.string.editor_field_name_hint)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag(EditorTags.NAME_INPUT),
+            if (!draft.isNew && frictionGate != null) {
+                UnlockWindowIndicator(
+                    gate = frictionGate,
+                    planId = draft.id,
+                    modifier = Modifier.testTag(EditorTags.UNLOCK_INDICATOR),
                 )
             }
 
+            // 1. Name (UI-20, PLAN-02)
+            OutlinedTextField(
+                value = draft.name,
+                onValueChange = onNameChange,
+                label = { Text(stringResource(R.string.editor_field_name_label)) },
+                placeholder = { Text(stringResource(R.string.editor_field_name_hint)) },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth().testTag(EditorTags.NAME_INPUT),
+            )
+
             // 2. Apps (UI-20, PLAN-01, PLAN-14)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            EditorSectionCard {
                 SectionLabel(stringResource(R.string.editor_field_apps_label))
                 if (selectedAppInfos.isNotEmpty()) {
                     FlowRow(
@@ -347,117 +371,120 @@ fun EditorScreen(
                 }
             }
 
-            HorizontalDivider()
-
-            // 3. Fenstermodus (UI-20, UI-21)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel(stringResource(R.string.editor_field_window_mode_label))
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = draft.windowMode == WindowMode.FIXED,
-                        onClick = { onWindowModeChange(WindowMode.FIXED) },
-                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                        modifier = Modifier.heightIn(min = 48.dp).testTag(EditorTags.MODE_FIXED),
-                    ) {
-                        Text(stringResource(R.string.editor_window_mode_fixed))
+            // 3. Fenstermodus, 4. Fensterlänge, 5. Kontingent (UI-20 bis UI-22)
+            EditorSectionCard {
+                // 3. Fenstermodus (UI-20, UI-21)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionLabel(stringResource(R.string.editor_field_window_mode_label))
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        SegmentedButton(
+                            selected = draft.windowMode == WindowMode.FIXED,
+                            onClick = { onWindowModeChange(WindowMode.FIXED) },
+                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                            modifier = Modifier.heightIn(min = 48.dp).testTag(EditorTags.MODE_FIXED),
+                        ) {
+                            Text(stringResource(R.string.editor_window_mode_fixed))
+                        }
+                        SegmentedButton(
+                            selected = draft.windowMode == WindowMode.SLIDING,
+                            onClick = { onWindowModeChange(WindowMode.SLIDING) },
+                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                            modifier = Modifier.heightIn(min = 48.dp).testTag(EditorTags.MODE_SLIDING),
+                        ) {
+                            Text(stringResource(R.string.editor_window_mode_sliding))
+                        }
                     }
-                    SegmentedButton(
-                        selected = draft.windowMode == WindowMode.SLIDING,
-                        onClick = { onWindowModeChange(WindowMode.SLIDING) },
-                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                        modifier = Modifier.heightIn(min = 48.dp).testTag(EditorTags.MODE_SLIDING),
+                    Text(
+                        text = stringResource(
+                            if (draft.windowMode == WindowMode.FIXED) {
+                                R.string.editor_window_mode_fixed_hint
+                            } else {
+                                R.string.editor_window_mode_sliding_hint
+                            },
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag(EditorTags.MODE_HINT),
+                    )
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                // 4. Fensterlänge (UI-20, PLAN-21)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionLabel(stringResource(R.string.editor_field_window_length_label))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text(stringResource(R.string.editor_window_mode_sliding))
+                        PlanValidator.ALLOWED_WINDOW_LENGTHS_SECONDS.forEach { seconds ->
+                            val label = PlanFormatting.formatWindowLengthShort(resources, seconds)
+                            FilterChip(
+                                selected = draft.windowLengthSeconds == seconds,
+                                onClick = { onWindowLengthChange(seconds) },
+                                label = { Text(label) },
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag(EditorTags.windowLength(seconds)),
+                            )
+                        }
                     }
                 }
-                Text(
-                    text = stringResource(
-                        if (draft.windowMode == WindowMode.FIXED) {
-                            R.string.editor_window_mode_fixed_hint
-                        } else {
-                            R.string.editor_window_mode_sliding_hint
-                        },
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag(EditorTags.MODE_HINT),
-                )
-            }
 
-            // 4. Fensterlänge (UI-20, PLAN-21)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel(stringResource(R.string.editor_field_window_length_label))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    PlanValidator.ALLOWED_WINDOW_LENGTHS_SECONDS.forEach { seconds ->
-                        val label = PlanFormatting.formatWindowLengthShort(resources, seconds)
-                        FilterChip(
-                            selected = draft.windowLengthSeconds == seconds,
-                            onClick = { onWindowLengthChange(seconds) },
-                            label = { Text(label) },
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                // 5. Kontingent (UI-20, UI-22, PLAN-23, PLAN-24)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val maxMinutes = (draft.windowLengthSeconds / 60).coerceAtLeast(1)
+                    val quotaMinutes = (draft.quotaSeconds / 60).coerceIn(0, maxMinutes)
+                    val quotaLabel = if (quotaMinutes == 0) {
+                        stringResource(R.string.editor_quota_blocked)
+                    } else {
+                        stringResource(R.string.editor_quota_minutes, quotaMinutes)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SectionLabel(stringResource(R.string.editor_field_quota_label))
+                        Text(
+                            text = quotaLabel,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (quotaMinutes == 0) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                            modifier = Modifier.testTag(EditorTags.QUOTA_VALUE),
+                        )
+                    }
+                    val sliderCd = stringResource(R.string.editor_quota_slider_cd)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag(EditorTags.QUOTA_SLIDER_CONTAINER),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Slider(
+                            value = quotaMinutes.toFloat(),
+                            onValueChange = { onQuotaMinutesChange(it.roundToInt()) },
+                            valueRange = 0f..maxMinutes.toFloat(),
+                            // Bei Fenstern > 60 min keine hundertfachen Teilstriche zeichnen; Schrittweite bleibt 1 min per roundToInt().
+                            steps = if (maxMinutes <= 60) (maxMinutes - 1).coerceAtLeast(0) else 0,
                             modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag(EditorTags.windowLength(seconds)),
+                                .fillMaxWidth()
+                                .semantics { contentDescription = sliderCd }
+                                .testTag(EditorTags.QUOTA_SLIDER),
                         )
                     }
                 }
             }
 
-            // 5. Kontingent (UI-20, UI-22, PLAN-23, PLAN-24)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val maxMinutes = (draft.windowLengthSeconds / 60).coerceAtLeast(1)
-                val quotaMinutes = (draft.quotaSeconds / 60).coerceIn(0, maxMinutes)
-                val quotaLabel = if (quotaMinutes == 0) {
-                    stringResource(R.string.editor_quota_blocked)
-                } else {
-                    stringResource(R.string.editor_quota_minutes, quotaMinutes)
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SectionLabel(stringResource(R.string.editor_field_quota_label))
-                    Text(
-                        text = quotaLabel,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (quotaMinutes == 0) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        },
-                        modifier = Modifier.testTag(EditorTags.QUOTA_VALUE),
-                    )
-                }
-                val sliderCd = stringResource(R.string.editor_quota_slider_cd)
-                androidx.compose.foundation.layout.Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .testTag(EditorTags.QUOTA_SLIDER_CONTAINER),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Slider(
-                        value = quotaMinutes.toFloat(),
-                        onValueChange = { onQuotaMinutesChange(it.roundToInt()) },
-                        valueRange = 0f..maxMinutes.toFloat(),
-                        // Bei Fenstern > 60 min keine hundertfachen Teilstriche zeichnen; Schrittweite bleibt 1 min per roundToInt().
-                        steps = if (maxMinutes <= 60) (maxMinutes - 1).coerceAtLeast(0) else 0,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics { contentDescription = sliderCd }
-                            .testTag(EditorTags.QUOTA_SLIDER),
-                    )
-                }
-            }
-
-            HorizontalDivider()
-
             // 6. Geltungszeiten (UI-20, UI-25, UI-26, PLAN-34)
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            EditorSectionCard {
                 SectionLabel(stringResource(R.string.editor_field_periods_label))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -522,7 +549,23 @@ fun EditorScreen(
                 }
             }
 
-            Spacer(Modifier.heightIn(min = 8.dp))
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun EditorSectionCard(content: @Composable () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            content()
         }
     }
 }
@@ -551,6 +594,7 @@ private fun CustomPeriodCard(
 
     OutlinedCard(
         modifier = Modifier.fillMaxWidth().testTag(EditorTags.periodRow(index)),
+        shape = RoundedCornerShape(12.dp),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -564,6 +608,7 @@ private fun CustomPeriodCard(
                 Text(
                     text = formatted,
                     style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(
@@ -655,6 +700,7 @@ private fun SectionLabel(text: String) {
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.SemiBold,
         modifier = Modifier.semantics { heading() },
     )
 }

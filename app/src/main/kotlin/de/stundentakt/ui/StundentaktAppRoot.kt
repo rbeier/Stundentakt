@@ -2,8 +2,9 @@ package de.stundentakt.ui
 
 import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -206,9 +207,12 @@ fun StundentaktAppRoot(
     }
 
     StundentaktTheme {
-        Box(Modifier.fillMaxSize().testTag(MainActivity.ROOT_TAG)) {
+        Surface(
+            modifier = Modifier.fillMaxSize().testTag(MainActivity.ROOT_TAG),
+            color = MaterialTheme.colorScheme.background,
+        ) {
             if (!initialRouteResolved) {
-                return@Box
+                return@Surface
             }
             FrictionGateHost(
                 coordinator = frictionCoordinator,

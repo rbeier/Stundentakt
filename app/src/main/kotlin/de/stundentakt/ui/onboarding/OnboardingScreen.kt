@@ -1,8 +1,11 @@
 package de.stundentakt.ui.onboarding
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,11 +14,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -29,7 +38,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -58,9 +70,9 @@ object OnboardingTags {
 
 /**
  * Dreischrittiges Onboarding (ONB-01 bis ONB-06):
- * 1. Was Stundentakt tut und welche Berechtigungen nötig sind (höchstens 3 Sätze).
- * 2. Jede Berechtigung einzeln samt ehrlichem Absatz zur Bedienungshilfen-Berechtigung.
- * 3. Direkte Links in die Systemeinstellungen mit laufendem Statusabgleich.
+ * 1. Was Stundentakt tut und welche Freigaben nötig sind (höchstens 3 Sätze).
+ * 2. Jede Berechtigung in Alltagssprache samt ehrlichem Hinweis zu den Bedienungshilfen.
+ * 3. Geführte Einrichtung mit Direktlinks in die Systemeinstellungen und laufendem Statusabgleich.
  *
  * Erklärung erscheint zwingend **vor** jeder Berechtigungsabfrage.
  */
@@ -94,8 +106,8 @@ fun OnboardingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -118,14 +130,18 @@ fun OnboardingScreen(
 
             LinearProgressIndicator(
                 progress = { (step + 1).toFloat() / TOTAL_STEPS.toFloat() },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(CircleShape),
             )
 
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 when (step) {
@@ -140,8 +156,10 @@ fun OnboardingScreen(
                 Spacer(Modifier.height(8.dp))
             }
 
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (step > 0) {
@@ -190,11 +208,12 @@ fun OnboardingScreen(
 private fun IntroStep() {
     Column(
         modifier = Modifier.fillMaxWidth().testTag(OnboardingTags.STEP_INTRO),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Text(
             text = stringResource(R.string.onboarding_intro_title),
             style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.SemiBold,
             modifier = Modifier.semantics { heading() },
         )
         Text(
@@ -202,6 +221,61 @@ private fun IntroStep() {
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag(OnboardingTags.INTRO_BODY),
+        )
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                IntroHighlightRow(
+                    iconRes = R.drawable.ic_schedule,
+                    text = stringResource(R.string.onboarding_intro_point_limits),
+                )
+                IntroHighlightRow(
+                    iconRes = R.drawable.ic_shield,
+                    text = stringResource(R.string.onboarding_intro_point_privacy),
+                )
+                IntroHighlightRow(
+                    iconRes = R.drawable.ic_check,
+                    text = stringResource(R.string.onboarding_intro_point_quick),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun IntroHighlightRow(
+    @DrawableRes iconRes: Int,
+    text: String,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            shape = CircleShape,
+            modifier = Modifier.size(36.dp),
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(8.dp),
+            )
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -215,53 +289,113 @@ private fun ExplainPermissionsStep() {
         Text(
             text = stringResource(R.string.onboarding_permissions_title),
             style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
             modifier = Modifier.semantics { heading() },
         )
+        Text(
+            text = stringResource(R.string.onboarding_permissions_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        Spacer(Modifier.height(4.dp))
+        GroupLabel(stringResource(R.string.onboarding_permissions_group_setup))
 
         PermissionExplanationCard(
             title = stringResource(R.string.onboarding_perm_accessibility_title),
+            badge = stringResource(R.string.onboarding_perm_accessibility_badge),
             withoutText = stringResource(R.string.onboarding_perm_accessibility_without),
             extraNote = stringResource(R.string.onboarding_perm_accessibility_honest),
             extraNoteTag = OnboardingTags.ACCESSIBILITY_HONEST_NOTE,
+            emphasized = true,
         )
 
         PermissionExplanationCard(
             title = stringResource(R.string.onboarding_perm_overlay_title),
+            badge = stringResource(R.string.onboarding_perm_overlay_badge),
             withoutText = stringResource(R.string.onboarding_perm_overlay_without),
+            emphasized = true,
         )
+
+        Spacer(Modifier.height(4.dp))
+        GroupLabel(stringResource(R.string.onboarding_permissions_group_background))
 
         PermissionExplanationCard(
             title = stringResource(R.string.onboarding_perm_boot_title),
+            badge = stringResource(R.string.onboarding_perm_boot_badge),
             withoutText = stringResource(R.string.onboarding_perm_boot_without),
+            emphasized = false,
         )
 
         PermissionExplanationCard(
             title = stringResource(R.string.onboarding_perm_notifications_title),
+            badge = stringResource(R.string.onboarding_perm_notifications_badge),
             withoutText = stringResource(R.string.onboarding_perm_notifications_without),
+            emphasized = false,
         )
     }
 }
 
 @Composable
+private fun GroupLabel(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.semantics { heading() },
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 private fun PermissionExplanationCard(
     title: String,
+    badge: String,
     withoutText: String,
+    emphasized: Boolean,
     extraNote: String? = null,
     extraNoteTag: String? = null,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (emphasized) {
+                MaterialTheme.colorScheme.surfaceContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
+        ),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                OnboardingBadge(
+                    label = badge,
+                    containerColor = if (emphasized) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    },
+                    contentColor = if (emphasized) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
             Text(
                 text = withoutText,
                 style = MaterialTheme.typography.bodyMedium,
@@ -270,16 +404,28 @@ private fun PermissionExplanationCard(
             if (extraNote != null) {
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    shape = MaterialTheme.shapes.small,
+                    shape = RoundedCornerShape(12.dp),
                 ) {
-                    Text(
-                        text = extraNote,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier
-                            .padding(12.dp)
-                            .then(if (extraNoteTag != null) Modifier.testTag(extraNoteTag) else Modifier),
-                    )
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_shield),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp).padding(top = 2.dp),
+                        )
+                        Text(
+                            text = extraNote,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier
+                                .weight(1f)
+                                .then(if (extraNoteTag != null) Modifier.testTag(extraNoteTag) else Modifier),
+                        )
+                    }
                 }
             }
         }
@@ -295,12 +441,13 @@ private fun SetupPermissionsStep(
     val accessibilityStatusText = when {
         enforcementStatus.enforcing -> stringResource(R.string.status_active)
         enforcementStatus.serviceEnabled -> stringResource(R.string.status_connecting)
-        else -> stringResource(R.string.status_missing)
+        else -> stringResource(R.string.onboarding_setup_pending)
     }
     val overlayStatusText = stringResource(
         if (enforcementStatus.overlayPermissionGranted) R.string.status_granted
-        else R.string.status_missing,
+        else R.string.onboarding_setup_pending,
     )
+    val allReady = enforcementStatus.enforcing && enforcementStatus.overlayPermissionGranted
 
     Column(
         modifier = Modifier.fillMaxWidth().testTag(OnboardingTags.STEP_SETUP),
@@ -309,6 +456,7 @@ private fun SetupPermissionsStep(
         Text(
             text = stringResource(R.string.onboarding_setup_title),
             style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
             modifier = Modifier.semantics { heading() },
         )
         Text(
@@ -318,77 +466,179 @@ private fun SetupPermissionsStep(
         )
 
         PermissionActionCard(
+            stepNumber = 1,
             title = stringResource(R.string.status_accessibility_label),
+            tip = stringResource(R.string.onboarding_setup_accessibility_tip),
             statusText = accessibilityStatusText,
             statusOk = enforcementStatus.enforcing,
             statusTag = OnboardingTags.ACCESSIBILITY_STATUS,
-            actionLabel = stringResource(R.string.onboarding_open_settings),
             actionTag = OnboardingTags.REQUEST_ACCESSIBILITY,
             onAction = onOpenAccessibilitySettings,
         )
 
         PermissionActionCard(
+            stepNumber = 2,
             title = stringResource(R.string.status_overlay_label),
+            tip = stringResource(R.string.onboarding_setup_overlay_tip),
             statusText = overlayStatusText,
             statusOk = enforcementStatus.overlayPermissionGranted,
             statusTag = OnboardingTags.OVERLAY_STATUS,
-            actionLabel = stringResource(R.string.onboarding_open_settings),
             actionTag = OnboardingTags.REQUEST_OVERLAY,
             onAction = onOpenOverlaySettings,
         )
+
+        if (allReady) {
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_check),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.onboarding_setup_all_ready),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
+        }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PermissionActionCard(
+    stepNumber: Int,
     title: String,
+    tip: String,
     statusText: String,
     statusOk: Boolean,
     statusTag: String,
-    actionLabel: String,
     actionTag: String,
     onAction: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (statusOk) {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            } else {
                 MaterialTheme.colorScheme.surfaceContainer
-            } else {
-                MaterialTheme.colorScheme.errorContainer
-            },
-            contentColor = if (statusOk) {
-                MaterialTheme.colorScheme.onSurface
-            } else {
-                MaterialTheme.colorScheme.onErrorContainer
             },
         ),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = statusText,
-                    style = MaterialTheme.typography.bodyMedium,
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(R.string.onboarding_setup_step_number, stepNumber),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                OnboardingBadge(
+                    label = statusText,
+                    containerColor = if (statusOk) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    },
+                    contentColor = if (statusOk) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    leadingCheck = statusOk,
                     modifier = Modifier.testTag(statusTag),
                 )
             }
-            OutlinedButton(
-                onClick = onAction,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag(actionTag),
-            ) {
-                Text(actionLabel)
+
+            if (!statusOk) {
+                Text(
+                    text = tip,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(
+                    onClick = onAction,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag(actionTag),
+                ) {
+                    Text(stringResource(R.string.onboarding_open_settings))
+                }
+            } else {
+                OutlinedButton(
+                    onClick = onAction,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag(actionTag),
+                ) {
+                    Text(stringResource(R.string.onboarding_check_settings))
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun OnboardingBadge(
+    label: String,
+    containerColor: Color,
+    contentColor: Color,
+    modifier: Modifier = Modifier,
+    leadingCheck: Boolean = false,
+) {
+    Surface(
+        modifier = modifier,
+        color = containerColor,
+        contentColor = contentColor,
+        shape = CircleShape,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (leadingCheck) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
+            )
         }
     }
 }

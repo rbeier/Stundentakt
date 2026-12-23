@@ -5,12 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -27,6 +31,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +39,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -102,14 +109,20 @@ fun SettingsScreen(
     frictionGate: TimedFrictionGate? = null,
 ) {
     var showWipeDialog by remember { mutableStateOf(false) }
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val layoutDirection = LocalLayoutDirection.current
 
     Scaffold(
-        modifier = modifier.fillMaxSize().testTag(SettingsTags.SCREEN),
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection)
+            .testTag(SettingsTags.SCREEN),
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         stringResource(R.string.settings_title),
+                        fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.semantics { heading() },
                     )
                 },
@@ -124,15 +137,21 @@ fun SettingsScreen(
                         )
                     }
                 },
+                scrollBehavior = scrollBehavior,
             )
         },
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
                 .testTag(SettingsTags.LIST),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            contentPadding = PaddingValues(
+                start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
+                end = innerPadding.calculateEndPadding(layoutDirection) + 16.dp,
+                top = innerPadding.calculateTopPadding() + 8.dp,
+                bottom = innerPadding.calculateBottomPadding() + 28.dp,
+            ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item(key = "section_friction") {
@@ -216,6 +235,7 @@ fun SettingsScreen(
                                 onWarningsEnabledChange(!settings.warningsEnabled)
                             }
                             .testTag(SettingsTags.WARNINGS_ROW),
+                        shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                     ) {
                         Row(
@@ -255,6 +275,7 @@ fun SettingsScreen(
                     SectionHeading(stringResource(R.string.settings_section_permissions))
                     Card(
                         modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
@@ -267,10 +288,11 @@ fun SettingsScreen(
                                 title = stringResource(R.string.status_accessibility_label),
                                 subtitle = accessibilityStatus,
                                 highlightError = !enforcementStatus.enforcing,
+                                showChevron = true,
                                 tag = SettingsTags.STATUS_ACCESSIBILITY,
                                 onClick = onOpenAccessibilitySettings,
                             )
-                            HorizontalDivider()
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                             val overlayStatus = stringResource(
                                 if (enforcementStatus.overlayPermissionGranted) R.string.status_granted
                                 else R.string.status_missing,
@@ -279,14 +301,16 @@ fun SettingsScreen(
                                 title = stringResource(R.string.status_overlay_label),
                                 subtitle = overlayStatus,
                                 highlightError = !enforcementStatus.overlayPermissionGranted,
+                                showChevron = true,
                                 tag = SettingsTags.STATUS_OVERLAY,
                                 onClick = onOpenOverlaySettings,
                             )
-                            HorizontalDivider()
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                             ClickableSettingRow(
                                 title = stringResource(R.string.settings_replay_onboarding),
                                 subtitle = null,
                                 highlightError = false,
+                                showChevron = true,
                                 tag = SettingsTags.REPLAY_ONBOARDING,
                                 onClick = onReplayOnboarding,
                             )
@@ -300,12 +324,14 @@ fun SettingsScreen(
                     SectionHeading(stringResource(R.string.settings_section_privacy))
                     Card(
                         modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                     ) {
                         ClickableSettingRow(
                             title = stringResource(R.string.settings_open_privacy),
                             subtitle = stringResource(R.string.settings_open_privacy_body),
                             highlightError = false,
+                            showChevron = true,
                             tag = SettingsTags.OPEN_PRIVACY,
                             onClick = onOpenPrivacy,
                         )
@@ -318,12 +344,14 @@ fun SettingsScreen(
                     SectionHeading(stringResource(R.string.settings_section_data))
                     Card(
                         modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                     ) {
                         ClickableSettingRow(
                             title = stringResource(R.string.settings_wipe_all_title),
                             subtitle = stringResource(R.string.settings_wipe_all_body),
                             highlightError = true,
+                            showChevron = false,
                             tag = SettingsTags.WIPE_ALL,
                             onClick = { showWipeDialog = true },
                         )
@@ -336,6 +364,7 @@ fun SettingsScreen(
                     SectionHeading(stringResource(R.string.settings_section_info))
                     Card(
                         modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                     ) {
                         Row(
@@ -409,28 +438,43 @@ private fun ClickableSettingRow(
     title: String,
     subtitle: String?,
     highlightError: Boolean,
+    showChevron: Boolean,
     tag: String,
     onClick: () -> Unit,
 ) {
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .testTag(tag),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = if (highlightError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-        )
-        if (subtitle != null) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (highlightError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (highlightError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (highlightError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (showChevron) {
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
             )
         }
     }
@@ -461,6 +505,7 @@ private fun NumericSettingCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(

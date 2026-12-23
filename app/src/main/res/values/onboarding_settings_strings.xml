@@ -6,30 +6,47 @@
     <string name="onboarding_skip">Überspringen</string>
     <string name="onboarding_finish">Fertig</string>
     <string name="onboarding_finish_create_plan">Ersten Plan anlegen</string>
-    <string name="onboarding_open_settings">In Einstellungen öffnen</string>
+    <string name="onboarding_open_settings">Einstellung öffnen</string>
+    <string name="onboarding_check_settings">Einstellung prüfen</string>
 
     <!-- Schritt 1: höchstens 3 Sätze (ONB-01) -->
     <string name="onboarding_intro_title">Willkommen bei Stundentakt</string>
-    <string name="onboarding_intro_body">Stundentakt hilft dir, Zeitkontingente für einzelne oder gruppierte Apps auf deinem Gerät einzuhalten. Dafür braucht die App zwei Systemberechtigungen: Bedienungshilfen zum Erkennen der offenen App und Einblendungen über anderen Apps für den Sperrbildschirm. Alles bleibt lokal auf deinem Gerät — ohne Konto und ohne Netzwerkzugriff.</string>
+    <string name="onboarding_intro_body">Stundentakt hilft dir, deine eigenen Zeitgrenzen für einzelne Apps oder App-Gruppen einzuhalten. Dafür braucht die App zwei Android-Freigaben: um zu erkennen, welche App gerade offen ist, und um bei Ablauf der Zeit einen ruhigen Pausenbildschirm einzublenden. Alles bleibt auf deinem Gerät — ohne Konto und ohne Internetzugriff.</string>
+    <string name="onboarding_intro_point_limits">Zeitgrenzen für einzelne Apps oder ganze Gruppen</string>
+    <string name="onboarding_intro_point_privacy">Kein Internetzugriff — alle Daten bleiben auf deinem Gerät</string>
+    <string name="onboarding_intro_point_quick">In zwei kurzen Schritten eingerichtet</string>
 
     <!-- Schritt 2: jede Berechtigung einzeln (ONB-02, ONB-03) -->
-    <string name="onboarding_permissions_title">Welche Berechtigungen gebraucht werden</string>
-    <string name="onboarding_perm_accessibility_title">Bedienungshilfen (BIND_ACCESSIBILITY_SERVICE)</string>
-    <string name="onboarding_perm_accessibility_without">Ohne diese Berechtigung kann Stundentakt nicht erkennen, welche App gerade geöffnet ist, und kein einziger Plan wird durchgesetzt.</string>
-    <string name="onboarding_perm_accessibility_honest">Ehrlicher Hinweis: Die Bedienungshilfen-Berechtigung ist auf Android mächtig und könnte theoretisch Bildschirminhalte, Texte und Eingaben mitlesen. Stundentakt hat diese Fähigkeit ausdrücklich abgeschaltet (canRetrieveWindowContent=\"false\"), empfängt ausschließlich App-Wechsel und besitzt keinerlei Netzwerkzugriff.</string>
+    <string name="onboarding_permissions_title">Warum diese Freigaben nötig sind</string>
+    <string name="onboarding_permissions_subtitle">Bevor du etwas einschaltest, siehst du hier kurz, wofür Stundentakt welche Freigabe braucht.</string>
+    <string name="onboarding_permissions_group_setup">Das schaltest du gleich selbst ein</string>
+    <string name="onboarding_permissions_group_background">Läuft im Hintergrund (nichts zu tun)</string>
 
-    <string name="onboarding_perm_overlay_title">Über anderen Apps einblenden (SYSTEM_ALERT_WINDOW)</string>
-    <string name="onboarding_perm_overlay_without">Ohne diese Berechtigung kann Stundentakt keinen Sperrbildschirm über einer blockierten App anzeigen und wechselt stattdessen nur zum Startbildschirm zurück.</string>
+    <string name="onboarding_perm_accessibility_title">Erkennen, welche App offen ist</string>
+    <string name="onboarding_perm_accessibility_badge">Bedienungshilfen</string>
+    <string name="onboarding_perm_accessibility_without">Ohne diese Freigabe weiß Stundentakt nicht, wann eine begrenzte App geöffnet ist, und kann deine Zeitgrenzen nicht einhalten.</string>
+    <string name="onboarding_perm_accessibility_honest">Gut zu wissen: Die Android-Bedienungshilfen könnten theoretisch Bildschirminhalte, Texte und Eingaben lesen. Stundentakt hat das Lesen von Bildschirminhalten ausdrücklich abgeschaltet, sieht nur den Wechsel zwischen Apps und hat keinen Netzwerkzugriff.</string>
 
-    <string name="onboarding_perm_boot_title">Nach Neustart starten (RECEIVE_BOOT_COMPLETED)</string>
-    <string name="onboarding_perm_boot_without">Ohne diese Berechtigung wird der Zustand nach einem Neustart des Geräts nicht automatisch wiederhergestellt.</string>
+    <string name="onboarding_perm_overlay_title">Pausenbildschirm anzeigen</string>
+    <string name="onboarding_perm_overlay_badge">Über anderen Apps</string>
+    <string name="onboarding_perm_overlay_without">Ohne diese Freigabe kann Stundentakt keinen ruhigen Pausenbildschirm über einer gesperrten App anzeigen und schickt dich stattdessen nur zum Startbildschirm zurück.</string>
 
-    <string name="onboarding_perm_notifications_title">Benachrichtigungen (POST_NOTIFICATIONS, optional)</string>
-    <string name="onboarding_perm_notifications_without">Ohne diese Berechtigung können keine optionalen Statushinweise der App erscheinen; die Durchsetzung selbst funktioniert trotzdem.</string>
+    <string name="onboarding_perm_boot_title">Nach einem Neustart weiterlaufen</string>
+    <string name="onboarding_perm_boot_badge">Automatisch</string>
+    <string name="onboarding_perm_boot_without">Ohne dieses Recht würden deine laufenden Zeitfenster nach einem Neustart des Geräts nicht automatisch fortgesetzt.</string>
+
+    <string name="onboarding_perm_notifications_title">Kurze Hinweise</string>
+    <string name="onboarding_perm_notifications_badge">Optional</string>
+    <string name="onboarding_perm_notifications_without">Ohne Benachrichtigungen erscheinen keine optionalen Statushinweise — deine Zeitgrenzen funktionieren trotzdem ganz normal.</string>
 
     <!-- Schritt 3: Berechtigungen einrichten (ONB-04) -->
-    <string name="onboarding_setup_title">Berechtigungen einrichten</string>
-    <string name="onboarding_setup_body">Tippe auf die Einträge, um die jeweilige Systemeinstellung zu öffnen. Wenn du zurückkehrst, aktualisiert sich der Status automatisch.</string>
+    <string name="onboarding_setup_title">Zwei kurze Schritte in den Einstellungen</string>
+    <string name="onboarding_setup_body">Tippe nacheinander auf beide Karten. Sobald du zurückkehrst, erkennt Stundentakt den Status automatisch.</string>
+    <string name="onboarding_setup_step_number">Schritt %1$d</string>
+    <string name="onboarding_setup_accessibility_tip">Suche auf der nächsten Seite nach „Stundentakt“ (oft unter „Installierte Apps“) und schalte den Dienst ein.</string>
+    <string name="onboarding_setup_overlay_tip">Erlaube Stundentakt auf der nächsten Seite das Einblenden über anderen Apps.</string>
+    <string name="onboarding_setup_pending">Noch offen</string>
+    <string name="onboarding_setup_all_ready">Alles eingerichtet — du kannst jetzt loslegen.</string>
 
     <!-- Berechtigungsstatus (ONB-04, ONB-10, ONB-11) -->
     <string name="status_accessibility_label">Bedienungshilfen</string>

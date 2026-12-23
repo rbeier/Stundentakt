@@ -8,15 +8,19 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -26,11 +30,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +45,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,6 +57,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.stundentakt.R
 import de.stundentakt.domain.Plan
@@ -93,13 +104,20 @@ fun OverviewScreen(
     onOpenSettings: () -> Unit = {},
     headerContent: (@Composable () -> Unit)? = null,
 ) {
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val layoutDirection = LocalLayoutDirection.current
+
     Scaffold(
-        modifier = modifier.fillMaxSize().testTag(OverviewTags.SCREEN),
+        modifier = modifier
+            .fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection)
+            .testTag(OverviewTags.SCREEN),
         topBar = {
             TopAppBar(
                 title = {
                     Text(
                         stringResource(R.string.overview_title),
+                        fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.semantics { heading() },
                     )
                 },
@@ -114,6 +132,7 @@ fun OverviewScreen(
                         )
                     }
                 },
+                scrollBehavior = scrollBehavior,
             )
         },
         floatingActionButton = {
@@ -133,13 +152,13 @@ fun OverviewScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
                 .testTag(OverviewTags.LIST),
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = 8.dp,
-                bottom = 96.dp,
+                start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
+                end = innerPadding.calculateEndPadding(layoutDirection) + 16.dp,
+                top = innerPadding.calculateTopPadding() + 8.dp,
+                bottom = innerPadding.calculateBottomPadding() + 96.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -177,20 +196,33 @@ private fun EmptyStateCard(onAddPlan: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 32.dp)
+            .padding(top = 24.dp)
             .testTag(OverviewTags.EMPTY_STATE),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large,
+        shape = RoundedCornerShape(20.dp),
     ) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(28.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = CircleShape,
+                modifier = Modifier.size(48.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_schedule),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(12.dp),
+                )
+            }
             Text(
                 text = stringResource(R.string.overview_empty_message),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
             Button(
                 onClick = onAddPlan,
@@ -230,7 +262,7 @@ private fun PlanOverviewCard(
         else -> MaterialTheme.colorScheme.onSurface
     }
     val secondaryContentColor = when {
-        isExhausted -> MaterialTheme.colorScheme.onErrorContainer
+        isExhausted -> MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f)
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
@@ -241,8 +273,10 @@ private fun PlanOverviewCard(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (isPaused) Modifier.alpha(0.75f) else Modifier)
+            .clip(RoundedCornerShape(16.dp))
             .clickable(onClickLabel = openCardCd, onClick = onClick)
             .testTag(OverviewTags.planCard(plan.id.value)),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = containerColor,
             contentColor = primaryContentColor,
@@ -251,8 +285,8 @@ private fun PlanOverviewCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(start = 16.dp, end = 6.dp, top = 14.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -260,7 +294,7 @@ private fun PlanOverviewCard(
             ) {
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
                         text = plan.name,
@@ -304,7 +338,7 @@ private fun PlanOverviewCard(
                         item.apps.forEach { app ->
                             AppIcon(
                                 app = app,
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(26.dp),
                                 contentDescription = if (!app.isInstalled) {
                                     stringResource(R.string.overview_app_uninstalled_cd, app.label)
                                 } else {
@@ -363,8 +397,8 @@ private fun PlanOverviewCard(
             }
 
             Column(
-                modifier = Modifier.fillMaxWidth().padding(end = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.fillMaxWidth().padding(end = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 when {
                     isPaused -> {
@@ -397,7 +431,7 @@ private fun PlanOverviewCard(
                         }
                         Text(
                             text = statusText,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.testTag(OverviewTags.planStatus(plan.id.value)),
@@ -416,11 +450,22 @@ private fun PlanOverviewCard(
                         val remainingStr = PlanFormatting.formatRemainingDuration(resources, status.remainingSeconds)
                         Text(
                             text = stringResource(R.string.overview_status_remaining, remainingStr),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
                             color = primaryContentColor,
                             modifier = Modifier.testTag(OverviewTags.planStatus(plan.id.value)),
                         )
+                        if (plan.quotaSeconds > 0) {
+                            val fraction = (status.remainingSeconds.toFloat() / plan.quotaSeconds.toFloat())
+                                .coerceIn(0f, 1f)
+                            LinearProgressIndicator(
+                                progress = { fraction },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(CircleShape),
+                            )
+                        }
                         val resetText = resetLine(resources, plan, status.resetAtWallMillis, status.nextFreeInSeconds, zone, exhausted = false)
                         if (resetText != null) {
                             Text(
@@ -475,20 +520,21 @@ private fun resetLine(
 @Composable
 private fun StatusPill(
     label: String,
-    containerColor: androidx.compose.ui.graphics.Color,
-    contentColor: androidx.compose.ui.graphics.Color,
+    containerColor: Color,
+    contentColor: Color,
     modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier,
         color = containerColor,
         contentColor = contentColor,
-        shape = MaterialTheme.shapes.small,
+        shape = CircleShape,
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
         )
     }
 }

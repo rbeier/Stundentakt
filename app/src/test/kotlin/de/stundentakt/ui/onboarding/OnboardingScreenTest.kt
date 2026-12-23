@@ -78,14 +78,19 @@ class OnboardingScreenTest {
         val sentenceCount = introText.split(Regex("[.!?]+")).count { it.isNotBlank() }
         assertTrue("Schritt 1 darf höchstens 3 Sätze haben, hat $sentenceCount: $introText", sentenceCount <= 3)
 
-        // Schritt 2: Jede Berechtigung erklärt + ehrlicher Bedienungshilfen-Absatz, noch keine Abfrage
+        // Schritt 2: Jede Berechtigung erklärt + ehrlicher Bedienungshilfen-Absatz (ONB-03) in Alltagssprache, noch keine Abfrage
         rule.onNodeWithTag(OnboardingTags.NEXT).performClick()
         rule.onNodeWithTag(OnboardingTags.STEP_PERMISSIONS).assertIsDisplayed()
-        rule.onNodeWithTag(OnboardingTags.ACCESSIBILITY_HONEST_NOTE)
+        val honestNode = rule.onNodeWithTag(OnboardingTags.ACCESSIBILITY_HONEST_NOTE)
             .performScrollTo()
             .assertIsDisplayed()
-            .assertTextContains("canRetrieveWindowContent=\"false\"", substring = true)
+            .assertTextContains("Bildschirminhalte", substring = true)
+            .assertTextContains("abgeschaltet", substring = true)
             .assertTextContains("Netzwerkzugriff", substring = true)
+        val honestText = honestNode.fetchSemanticsNode()
+            .config[androidx.compose.ui.semantics.SemanticsProperties.Text]
+            .joinToString(" ") { it.text }
+        assertTrue("Onboarding darf keinen XML-Flag-Namen zeigen: $honestText", !honestText.contains("canRetrieveWindowContent"))
         rule.onNodeWithTag(OnboardingTags.REQUEST_ACCESSIBILITY).assertDoesNotExist()
         rule.onNodeWithTag(OnboardingTags.REQUEST_OVERLAY).assertDoesNotExist()
         assertEquals(0, accRequests)

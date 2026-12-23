@@ -2,7 +2,10 @@ package de.stundentakt.ui.friction
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,6 +17,8 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import de.stundentakt.R
 import de.stundentakt.data.Settings
 import de.stundentakt.domain.Clock
@@ -71,10 +76,17 @@ fun UnlockWindowIndicator(gate: TimedFrictionGate, planId: PlanId?, modifier: Mo
     }
     if (remaining > 0) {
         val seconds = ((remaining + 999) / 1000).toInt()
-        Text(
-            stringResource(R.string.friction_unlock_remaining, "%d:%02d".format(seconds / 60, seconds % 60)),
-            style = MaterialTheme.typography.bodySmall,
-            modifier = modifier,
-        )
+        Surface(
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            shape = RoundedCornerShape(12.dp),
+            modifier = modifier.semantics(mergeDescendants = true) {},
+        ) {
+            Text(
+                stringResource(R.string.friction_unlock_remaining, "%d:%02d".format(seconds / 60, seconds % 60)),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+        }
     }
 }

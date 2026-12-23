@@ -24,7 +24,7 @@
     <string name="overview_status_exhausted">Kontingent erschöpft</string>
     <string name="overview_status_remaining">%1$s übrig</string>
     <string name="overview_reset_fixed_at">wieder ab %1$s</string>
-    <string name="overview_reset_fixed_next">zurückgesetzt um %1$s</string>
+    <string name="overview_reset_fixed_next">wird um %1$s zurückgesetzt</string>
     <string name="overview_reset_sliding_less_minute">in weniger als 1 Min. wieder 1 Min. verfügbar</string>
     <string name="overview_reset_sliding_minutes">in %1$d Min. wieder 1 Min. verfügbar</string>
     <string name="overview_reset_sliding_hours">in %1$d Std. wieder 1 Min. verfügbar</string>

@@ -6,30 +6,47 @@
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_finish">Done</string>
     <string name="onboarding_finish_create_plan">Create first plan</string>
-    <string name="onboarding_open_settings">Open in settings</string>
+    <string name="onboarding_open_settings">Open setting</string>
+    <string name="onboarding_check_settings">Review setting</string>
 
     <!-- Step 1: at most 3 sentences (ONB-01) -->
     <string name="onboarding_intro_title">Welcome to Stundentakt</string>
-    <string name="onboarding_intro_body">Stundentakt helps you stick to time limits for individual or grouped apps on your device. To do that, the app needs two system permissions: Accessibility to detect which app is open, and Display over other apps for the blocking screen. Everything stays local on your device — no account and no network access.</string>
+    <string name="onboarding_intro_body">Stundentakt helps you stick to your own time limits for individual apps or groups of apps. To do this, the app needs two Android permissions: one to see which app is currently open, and one to show a calm pause screen when your time is up. Everything stays on your device — no account and no internet access.</string>
+    <string name="onboarding_intro_point_limits">Time limits for single apps or whole groups</string>
+    <string name="onboarding_intro_point_privacy">No internet access — all data stays on your device</string>
+    <string name="onboarding_intro_point_quick">Set up in two quick steps</string>
 
     <!-- Step 2: each permission individually (ONB-02, ONB-03) -->
-    <string name="onboarding_permissions_title">Which permissions are needed</string>
-    <string name="onboarding_perm_accessibility_title">Accessibility (BIND_ACCESSIBILITY_SERVICE)</string>
-    <string name="onboarding_perm_accessibility_without">Without this permission, Stundentakt cannot tell which app is open, and no plan will be enforced.</string>
-    <string name="onboarding_perm_accessibility_honest">Honest note: The Accessibility permission is powerful on Android and could theoretically read screen content, text, and input. Stundentakt explicitly disabled that capability (canRetrieveWindowContent=\"false\"), only receives app switches, and has no network access at all.</string>
+    <string name="onboarding_permissions_title">Why these permissions are needed</string>
+    <string name="onboarding_permissions_subtitle">Before you turn anything on, here is a quick overview of what each permission is for.</string>
+    <string name="onboarding_permissions_group_setup">You will turn these two on next</string>
+    <string name="onboarding_permissions_group_background">Handled automatically (nothing to do)</string>
 
-    <string name="onboarding_perm_overlay_title">Display over other apps (SYSTEM_ALERT_WINDOW)</string>
-    <string name="onboarding_perm_overlay_without">Without this permission, Stundentakt cannot show the blocking screen over a blocked app and only switches back to the home screen instead.</string>
+    <string name="onboarding_perm_accessibility_title">See which app is open</string>
+    <string name="onboarding_perm_accessibility_badge">Accessibility</string>
+    <string name="onboarding_perm_accessibility_without">Without this permission, Stundentakt cannot tell when a limited app is open and cannot enforce your time limits.</string>
+    <string name="onboarding_perm_accessibility_honest">Good to know: Android\'s Accessibility feature could theoretically read screen content, text, and input. Stundentakt has explicitly turned off reading screen content, only sees when you switch apps, and has no network access.</string>
 
-    <string name="onboarding_perm_boot_title">Start after reboot (RECEIVE_BOOT_COMPLETED)</string>
-    <string name="onboarding_perm_boot_without">Without this permission, your plan state is not restored automatically after restarting the device.</string>
+    <string name="onboarding_perm_overlay_title">Show the pause screen</string>
+    <string name="onboarding_perm_overlay_badge">Display over other apps</string>
+    <string name="onboarding_perm_overlay_without">Without this permission, Stundentakt cannot show a calm pause screen over a blocked app and simply sends you back to the home screen instead.</string>
 
-    <string name="onboarding_perm_notifications_title">Notifications (POST_NOTIFICATIONS, optional)</string>
-    <string name="onboarding_perm_notifications_without">Without this permission, optional status notifications cannot appear; enforcement itself still works.</string>
+    <string name="onboarding_perm_boot_title">Keep working after a restart</string>
+    <string name="onboarding_perm_boot_badge">Automatic</string>
+    <string name="onboarding_perm_boot_without">Without this, your active time limits would not automatically resume after restarting your device.</string>
+
+    <string name="onboarding_perm_notifications_title">Status notices</string>
+    <string name="onboarding_perm_notifications_badge">Optional</string>
+    <string name="onboarding_perm_notifications_without">Without notifications, optional status notices will not appear — your time limits still work normally.</string>
 
     <!-- Step 3: set up permissions (ONB-04) -->
-    <string name="onboarding_setup_title">Set up permissions</string>
-    <string name="onboarding_setup_body">Tap each entry to open the corresponding system setting. When you return, the status updates automatically.</string>
+    <string name="onboarding_setup_title">Two quick steps in Settings</string>
+    <string name="onboarding_setup_body">Tap each card below to open the right Android setting. When you come back, the status updates automatically.</string>
+    <string name="onboarding_setup_step_number">Step %1$d</string>
+    <string name="onboarding_setup_accessibility_tip">Look for "Stundentakt" on the next screen (often under "Installed apps") and turn the switch on.</string>
+    <string name="onboarding_setup_overlay_tip">Allow Stundentakt to display over other apps on the next screen.</string>
+    <string name="onboarding_setup_pending">Not set up yet</string>
+    <string name="onboarding_setup_all_ready">All set — you are ready to go.</string>
 
     <!-- Permission status (ONB-04, ONB-10, ONB-11) -->
     <string name="status_accessibility_label">Accessibility</string>

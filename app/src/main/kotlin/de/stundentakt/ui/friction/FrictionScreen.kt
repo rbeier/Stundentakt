@@ -8,12 +8,18 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -34,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -55,9 +62,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -167,6 +176,7 @@ fun FrictionScreen(
             Text(
                 request.description,
                 style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.fillMaxWidth().testTag(FrictionTags.DESCRIPTION),
             )
             when (session.path) {
@@ -215,10 +225,12 @@ private fun ChooseWay(session: FrictionSession) {
 private fun WayButton(title: String, body: String, tag: String, onClick: () -> Unit) {
     Button(
         onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp).testTag(tag),
     ) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(body, style = MaterialTheme.typography.bodyMedium)
         }
     }
@@ -232,12 +244,19 @@ private fun WaitWay(session: FrictionSession, onConfirm: () -> Unit) {
     Text(
         seconds.toString(),
         style = MaterialTheme.typography.displayLarge,
+        textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
             .testTag(FrictionTags.COUNTDOWN)
             .semantics { contentDescription = description },
     )
-    LinearProgressIndicator(progress = { session.progress }, modifier = Modifier.fillMaxWidth())
+    LinearProgressIndicator(
+        progress = { session.progress },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(8.dp)
+            .clip(CircleShape),
+    )
     val done = session.remainingMillis == 0L
     Button(
         onClick = onConfirm,
@@ -246,7 +265,7 @@ private fun WaitWay(session: FrictionSession, onConfirm: () -> Unit) {
     ) { Text(stringResource(R.string.friction_confirm)) }
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun JustifyWay(minChars: Int, onConfirm: () -> Unit) {
     // Nur Speicher des Bildschirms (FRI-21): bewusst remember, nicht rememberSaveable.
@@ -262,6 +281,7 @@ private fun JustifyWay(minChars: Int, onConfirm: () -> Unit) {
                     value = value,
                     onValueChange = { new -> if (PasteGuard.accepts(value.text, new.text)) value = new },
                     label = { Text(stringResource(R.string.friction_justify_label)) },
+                    shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Sentences,
                         autoCorrectEnabled = false,
@@ -274,18 +294,24 @@ private fun JustifyWay(minChars: Int, onConfirm: () -> Unit) {
         }
     }
     // FRI-24: dezenter Zähler, keine Fehlermeldung.
-    Text(
-        stringResource(R.string.friction_counter, chars, minChars),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.testTag(FrictionTags.COUNTER),
-    )
-    Text(
-        stringResource(R.string.friction_word_counter, words, JustificationRules.MIN_WORDS),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.testTag(FrictionTags.WORD_COUNTER),
-    )
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            stringResource(R.string.friction_counter, chars, minChars),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag(FrictionTags.COUNTER),
+        )
+        Text(
+            stringResource(R.string.friction_word_counter, words, JustificationRules.MIN_WORDS),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag(FrictionTags.WORD_COUNTER),
+        )
+    }
     Button(
         onClick = {
             if (JustificationRules.isSufficient(value.text, minChars)) {

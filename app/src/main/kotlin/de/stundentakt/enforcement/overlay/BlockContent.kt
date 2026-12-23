@@ -6,10 +6,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -83,6 +87,7 @@ fun BlockScreen(planName: String, availability: AvailabilityText, onGoHome: () -
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .safeDrawingPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 32.dp, vertical = 48.dp),
             verticalArrangement = Arrangement.Center,
@@ -107,7 +112,10 @@ fun BlockScreen(planName: String, availability: AvailabilityText, onGoHome: () -
                 modifier = Modifier.testTag(OverlayTags.AVAILABILITY),
             )
             Spacer(Modifier.height(40.dp))
-            Button(onClick = onGoHome, modifier = Modifier.fillMaxWidth().testTag(OverlayTags.GO_HOME)) {
+            Button(
+                onClick = onGoHome,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(OverlayTags.GO_HOME),
+            ) {
                 Text(stringResource(R.string.overlay_go_home))
             }
         }
@@ -167,6 +175,8 @@ fun WarningBanner(secondsLeft: Int) {
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.secondaryContainer)
+            .statusBarsPadding()
+            .displayCutoutPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .testTag(OverlayTags.BANNER),
     )
