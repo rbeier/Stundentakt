@@ -47,15 +47,15 @@ class SettingsRepositoryTest {
 
     @Test
     fun defaultsWhenNothingStored() = runBlocking {
-        assertEquals(Settings(frictionWaitSeconds = 90, minJustificationChars = 120, unlockWindowSeconds = 300, warningsEnabled = true), settings.observe().first())
+        assertEquals(Settings(unlockWindowSeconds = 300, warningsEnabled = true), settings.observe().first())
     }
 
     @Test
     fun updateChangesOnlyWhatTheTransformChanges() = runBlocking {
-        settings.update { it.copy(frictionWaitSeconds = 30) }
-        assertEquals(Settings(frictionWaitSeconds = 30), settings.observe().first())
-        settings.update { it.copy(warningsEnabled = false, minJustificationChars = 200) }
-        assertEquals(Settings(frictionWaitSeconds = 30, minJustificationChars = 200, warningsEnabled = false), settings.observe().first())
+        settings.update { it.copy(unlockWindowSeconds = 120) }
+        assertEquals(Settings(unlockWindowSeconds = 120), settings.observe().first())
+        settings.update { it.copy(warningsEnabled = false) }
+        assertEquals(Settings(unlockWindowSeconds = 120, warningsEnabled = false), settings.observe().first())
     }
 
     @Test
@@ -72,11 +72,11 @@ class SettingsRepositoryTest {
 
     @Test
     fun settingsSurviveReopeningTheStore() = runBlocking {
-        settings.update { it.copy(frictionWaitSeconds = 45) }
+        settings.update { it.copy(unlockWindowSeconds = 180) }
         scope.coroutineContext[Job]!!.cancelAndJoin() // erst danach ist die Datei wieder frei
         val scope2 = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         val reopened = DataStoreSettingsRepository(PreferenceDataStoreFactory.create(scope = scope2) { file })
-        assertEquals(45, reopened.observe().first().frictionWaitSeconds)
+        assertEquals(180, reopened.observe().first().unlockWindowSeconds)
         scope2.cancel()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
@@ -89,7 +89,7 @@ class SettingsRepositoryTest {
             val usage = RoomUsageRepository(db.usageSegmentDao(), TestClock())
             val id = plans.upsert(newPlan(apps = setOf("com.a", "com.b"), periods = listOf(de.stundentakt.domain.ActivePeriod(weekdays, 0, 60))))
             usage.append(segment(id, 1_000, 5_000))
-            settings.update { it.copy(frictionWaitSeconds = 10, warningsEnabled = false) }
+            settings.update { it.copy(unlockWindowSeconds = 60, warningsEnabled = false) }
 
             DataWiper(db, store).wipeAll()
 

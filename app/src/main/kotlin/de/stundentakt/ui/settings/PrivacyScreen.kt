@@ -206,7 +206,7 @@ fun PrivacyScreen(
                         CannotBullet(R.string.privacy_cannot_network)
                         CannotBullet(R.string.privacy_cannot_content)
                         CannotBullet(R.string.privacy_cannot_history)
-                        CannotBullet(R.string.privacy_cannot_justifications)
+                        CannotBullet(R.string.privacy_cannot_friction_tracking)
                         CannotBullet(R.string.privacy_cannot_backup)
                         CannotBullet(R.string.privacy_cannot_sensors)
                     }

@@ -12,7 +12,7 @@ Entscheidungen, die im Nachhinein willkürlich wirken.
 | [0002](0002-vordergrunderkennung-accessibility.md) | Vordergrund-Erkennung per AccessibilityService | akzeptiert |
 | [0003](0003-fenstermodi-waehlbar.md) | Feste **und** gleitende Fenster, pro Plan wählbar | akzeptiert |
 | [0004](0004-blockade-per-overlay.md) | Blockade als Vollbild-Overlay | akzeptiert |
-| [0005](0005-reibung-wartezeit-oder-begruendung.md) | Reibung: 90 s warten oder 120 Zeichen begründen | akzeptiert |
+| [0005](0005-reibung-wartezeit-oder-begruendung.md) | Reibung: 90 s warten oder 120 Zeichen begründen | ersetzt durch ADR-0014 |
 | [0006](0006-kein-netzwerkzugriff.md) | Kein Netzwerkzugriff, erzwungen im Build | akzeptiert |
 | [0007](0007-persistenz-und-aufbewahrung.md) | Room, Aufbewahrung maximal 24 Stunden | akzeptiert |
 | [0008](0008-monotone-zeitbasis.md) | Monotone Uhr als Basis jeder Dauermessung | akzeptiert |
@@ -21,6 +21,7 @@ Entscheidungen, die im Nachhinein willkürlich wirken.
 | [0011](0011-plan-umfasst-mehrere-apps.md) | Ein Plan umfasst 1..n Apps mit geteiltem Kontingent | akzeptiert |
 | [0012](0012-plaene-nur-in-der-app-bearbeitbar.md) | Pläne sind nur in der App bearbeitbar | akzeptiert |
 | [0013](0013-teststrategie.md) | Testpyramide nach Android-Standard, Tests sind Teil der Definition of Done | akzeptiert |
+| [0014](0014-reibung-feste-wartezeit.md) | Reibung: ausschließlich feste Wartezeit von 60 Sekunden | akzeptiert |
 
 ## Vorlage
 

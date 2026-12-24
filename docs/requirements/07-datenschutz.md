@@ -50,14 +50,13 @@ Entscheidungen: [ADR-0006](../adr/0006-kein-netzwerkzugriff.md),
 | Pläne (Name, Apps, Kontingent, Fenster, Geltungszeiten) | Kernfunktion | bis zum Löschen durch den Nutzer |
 | Verbrauch je Plan im aktuellen Fenster | Abrechnung | bis zum Fensterwechsel |
 | Nutzungssegmente (Plan-ID, Start, Ende) | gleitende Fenster, Tagesanzeige | **maximal 24 Stunden**, dann gelöscht |
-| Einstellungen (Wartezeit, Mindestzeichen, Theme) | Konfiguration | bis zur Änderung |
+| Einstellungen (Freigabefenster, Vorwarnung) | Konfiguration | bis zur Änderung |
 
 - **PRIV-20** (MUSS) Segmente speichern die **Plan-ID**, nicht den Paketnamen. Wer die
   Datenbank liest, sieht keine Historie „welche App wann", sondern nur „welcher Plan wie lange".
 - **PRIV-21** (MUSS) Segmente älter als 24 Stunden werden gelöscht — beim App-Start, beim
   Systemstart und mindestens einmal pro Stunde während des Betriebs.
-- **PRIV-22** (MUSS) Begründungstexte aus dem Reibungstor werden **nie** persistiert
-  ([FRI-21](05-reibung.md)).
+- **PRIV-22** *(entfallen durch ADR-0014)* — es gibt keine Begründungstexte mehr.
 - **PRIV-23** (MUSS) Es wird nicht gezählt oder gespeichert, wie oft die Reibung
   durchlaufen oder abgebrochen wurde.
 - **PRIV-24** (SOLL) Die Einstellungen bieten „Alle Daten löschen", das Datenbank und

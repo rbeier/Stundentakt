@@ -27,7 +27,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import de.stundentakt.data.Settings
 import de.stundentakt.domain.FakeClock
 import de.stundentakt.domain.PlanId
 import kotlinx.coroutines.launch
@@ -80,14 +79,14 @@ class FrictionHostTest {
 
     private fun setContent(planId: Long) = rule.setContent {
         MaterialTheme {
-            FrictionGateHost(coordinator, gate, clock, Settings(frictionWaitSeconds = 90)) { MiniEditor(planId) }
+            FrictionGateHost(coordinator, gate, clock) { MiniEditor(planId) }
         }
     }
 
-    private fun typeJustification() {
-        rule.onNodeWithTag(FrictionTags.OPTION_JUSTIFY).performClick()
-        val text = (1..16).joinToString(" ") { "wirklich" } // 16 Wörter, 143 Zeichen
-        text.chunked(20).forEach { rule.onNodeWithTag(FrictionTags.INPUT).performTextInput(it) }
+    private fun passWaitGate() {
+        clock.advanceSeconds(FrictionSession.FIXED_WAIT_SECONDS.toLong())
+        rule.mainClock.advanceTimeBy(FrictionSession.FIXED_WAIT_SECONDS * 1000L)
+        rule.waitForIdle()
         rule.onNodeWithTag(FrictionTags.CONFIRM).assertIsEnabled().performClick()
         rule.waitForIdle()
     }
@@ -133,7 +132,7 @@ class FrictionHostTest {
         rule.onNodeWithTag("draft").performTextInput("erste")
         rule.onNodeWithTag("save").performClick()
         rule.waitForIdle()
-        typeJustification()
+        passWaitGate()
         assertEquals("erste", runBlocking { plans.plan(PlanId(1))?.name })
 
         rule.onNodeWithTag("draft").performTextInput(" und zweite")
@@ -171,7 +170,7 @@ class FrictionHostTest {
         rule.waitForIdle()
         // Der Mini-Editor ist für Bedienungshilfen ausgeblendet (keine Semantik), das Tor ist da.
         rule.onNodeWithTag("save").assertDoesNotExist()
-        rule.onNodeWithTag(FrictionTags.OPTION_WAIT).assertIsEnabled()
+        rule.onNodeWithTag(FrictionTags.COUNTDOWN).assertIsDisplayed()
     }
 
     @Test
@@ -197,8 +196,6 @@ class FrictionHostTest {
     fun `Wartezeit-Weg ist ohne Ablauf nicht abschliessbar`() {
         setContent(1)
         rule.onNodeWithTag("save").performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag(FrictionTags.OPTION_WAIT).performClick()
         rule.waitForIdle()
         rule.onNodeWithTag(FrictionTags.CONFIRM).assertIsNotEnabled()
         assertTrue(plans.writes == 0)

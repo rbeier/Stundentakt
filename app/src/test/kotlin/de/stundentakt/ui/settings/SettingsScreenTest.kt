@@ -54,9 +54,9 @@ class SettingsScreenTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun `Wartezeit erhoehen geht ohne Tor, verringern und andere Reibungsfelder brauchen das Tor`() {
+    fun `Freigabefenster aendern braucht das Tor, Vorwarnung nicht`() {
         val clock = FakeClock()
-        val settingsRepo = FakeSettingsRepository(Settings(frictionWaitSeconds = 90, minJustificationChars = 120, unlockWindowSeconds = 300))
+        val settingsRepo = FakeSettingsRepository(Settings(unlockWindowSeconds = 300))
         val gate = TimedFrictionGate(clock) { settingsRepo.state.value.unlockWindowSeconds }
         val coordinator = FrictionCoordinator()
         val flags = FakeAppFlagsRepository(AppFlags(onboardingCompleted = true))
@@ -84,32 +84,7 @@ class SettingsScreenTest {
         rule.waitForIdle()
         rule.onNodeWithTag(SettingsTags.SCREEN).assertIsDisplayed()
 
-        // FRI-05: Wartezeit erhöhen → sofort ohne Reibungstor
-        rule.onNodeWithTag(SettingsTags.WAIT_INCREASE).performClick()
-        rule.waitForIdle()
-        assertEquals(120, settingsRepo.state.value.frictionWaitSeconds)
-        assertNull(coordinator.pending.value)
-        rule.onNodeWithTag(FrictionTags.DESCRIPTION).assertDoesNotExist()
-        rule.onNodeWithTag(SettingsTags.WAIT_VALUE).assertTextContains("2 min", substring = true)
-
-        // FRI-04: Wartezeit verringern → Reibungstor erscheint; Abbrechen lässt Wert unverändert
-        rule.onNodeWithTag(SettingsTags.WAIT_DECREASE).performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag(FrictionTags.DESCRIPTION).assertIsDisplayed()
-        rule.onNodeWithTag(FrictionTags.CANCEL).performClick()
-        rule.waitForIdle()
-        assertEquals(120, settingsRepo.state.value.frictionWaitSeconds)
-
-        // FRI-04: Mindestzeichenzahl ändern → Reibungstor erscheint
-        rule.onNodeWithTag(SettingsTags.LIST).performScrollToNode(hasTestTag(SettingsTags.MIN_CHARS_INCREASE))
-        rule.onNodeWithTag(SettingsTags.MIN_CHARS_INCREASE).performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag(FrictionTags.DESCRIPTION).assertIsDisplayed()
-        rule.onNodeWithTag(FrictionTags.CANCEL).performClick()
-        rule.waitForIdle()
-        assertEquals(120, settingsRepo.state.value.minJustificationChars)
-
-        // FRI-04: Freigabefenster ändern → Reibungstor erscheint
+        // FRI-04: Freigabefenster ändern → Reibungstor erscheint; Abbrechen lässt Wert unverändert
         rule.onNodeWithTag(SettingsTags.LIST).performScrollToNode(hasTestTag(SettingsTags.UNLOCK_WINDOW_DECREASE))
         rule.onNodeWithTag(SettingsTags.UNLOCK_WINDOW_DECREASE).performClick()
         rule.waitForIdle()
@@ -140,7 +115,7 @@ class SettingsScreenTest {
             activePeriods = emptyList(),
         )
         val plans = FakePlanRepository(listOf(plan))
-        val settingsRepo = FakeSettingsRepository(Settings(frictionWaitSeconds = 240))
+        val settingsRepo = FakeSettingsRepository(Settings(unlockWindowSeconds = 600))
         val flags = FakeAppFlagsRepository(AppFlags(onboardingCompleted = true, batteryHintDismissed = true))
         val gate = TimedFrictionGate(clock) { 300 }
         val coordinator = FrictionCoordinator()
@@ -204,8 +179,6 @@ class SettingsScreenTest {
                         enforcementStatus = EnforcementStatus(true, true, true),
                         appVersion = "0.1.0",
                         onBack = {},
-                        onFrictionWaitChange = {},
-                        onMinJustificationCharsChange = {},
                         onUnlockWindowChange = {},
                         onWarningsEnabledChange = {},
                         onOpenAccessibilitySettings = {},
@@ -220,7 +193,7 @@ class SettingsScreenTest {
         rule.waitForIdle()
 
         assertTrue(rule.onNodeWithTag(SettingsTags.BACK).getUnclippedBoundsInRoot().height >= 48.dp)
-        assertTrue(rule.onNodeWithTag(SettingsTags.WAIT_INCREASE).getUnclippedBoundsInRoot().height >= 48.dp)
-        assertTrue(rule.onNodeWithTag(SettingsTags.WAIT_DECREASE).getUnclippedBoundsInRoot().height >= 48.dp)
+        assertTrue(rule.onNodeWithTag(SettingsTags.UNLOCK_WINDOW_INCREASE).getUnclippedBoundsInRoot().height >= 48.dp)
+        assertTrue(rule.onNodeWithTag(SettingsTags.UNLOCK_WINDOW_DECREASE).getUnclippedBoundsInRoot().height >= 48.dp)
     }
 }

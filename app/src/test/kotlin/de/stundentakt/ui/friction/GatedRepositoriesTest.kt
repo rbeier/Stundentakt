@@ -93,44 +93,22 @@ class GatedRepositoriesTest {
 
     // --- Einstellungen -----------------------------------------------------------------------
 
-    private val settings = InMemorySettingsRepository(Settings(frictionWaitSeconds = 90))
+    private val settings = InMemorySettingsRepository(Settings(unlockWindowSeconds = 300))
     private val gatedSettings = GatedSettingsRepository(settings, gate)
 
     @Test
-    fun `Wartezeit erhoehen ist ohne Tor moeglich (FRI-05)`() = runBlocking {
-        gatedSettings.update { it.copy(frictionWaitSeconds = 120) }
-        assertEquals(120, settings.state.value.frictionWaitSeconds)
-    }
-
-    @Test
-    fun `Wartezeit verringern geht nur mit Tor (FRI-04)`() = runBlocking {
-        assertRequiresGate(null) { gatedSettings.update { it.copy(frictionWaitSeconds = 30) } }
-        assertEquals(90, settings.state.value.frictionWaitSeconds)
+    fun `Freigabedauer ist ohne Tor nicht aenderbar (FRI-04)`() = runBlocking {
+        assertRequiresGate(null) { gatedSettings.update { it.copy(unlockWindowSeconds = 60) } }
+        assertEquals(300, settings.state.value.unlockWindowSeconds)
         gate.grant(null)
-        gatedSettings.update { it.copy(frictionWaitSeconds = 30) }
-        assertEquals(30, settings.state.value.frictionWaitSeconds)
-    }
-
-    @Test
-    fun `Mindestlaenge und Freigabedauer sind ohne Tor nicht aenderbar`() = runBlocking {
-        assertRequiresGate(null) { gatedSettings.update { it.copy(minJustificationChars = 60) } }
-        assertRequiresGate(null) { gatedSettings.update { it.copy(minJustificationChars = 500) } }
-        assertRequiresGate(null) { gatedSettings.update { it.copy(unlockWindowSeconds = 10) } }
-        assertEquals(Settings(frictionWaitSeconds = 90), settings.state.value)
+        gatedSettings.update { it.copy(unlockWindowSeconds = 60) }
+        assertEquals(60, settings.state.value.unlockWindowSeconds)
     }
 
     @Test
     fun `Freigabefenster eines Plans gilt nicht fuer Einstellungen`() = runBlocking {
         gate.grant(PlanId(1))
-        assertRequiresGate(null) { gatedSettings.update { it.copy(frictionWaitSeconds = 30) } }
-    }
-
-    @Test
-    fun `Erhoehen der Wartezeit zusammen mit Verringern eines anderen Feldes braucht das Tor`() = runBlocking {
-        assertRequiresGate(null) {
-            gatedSettings.update { it.copy(frictionWaitSeconds = 200, minJustificationChars = 60) }
-        }
-        assertEquals(90, settings.state.value.frictionWaitSeconds)
+        assertRequiresGate(null) { gatedSettings.update { it.copy(unlockWindowSeconds = 60) } }
     }
 
     @Test
@@ -143,7 +121,8 @@ class GatedRepositoriesTest {
     fun `Richtlinie im Einzelnen`() {
         val base = Settings()
         assertFalse(SettingsChangePolicy.requiresFriction(base, base))
-        assertFalse(SettingsChangePolicy.requiresFriction(base, base.copy(frictionWaitSeconds = 91)))
-        assertTrue(SettingsChangePolicy.requiresFriction(base, base.copy(frictionWaitSeconds = 89)))
+        assertFalse(SettingsChangePolicy.requiresFriction(base, base.copy(warningsEnabled = false)))
+        assertTrue(SettingsChangePolicy.requiresFriction(base, base.copy(unlockWindowSeconds = 600)))
+        assertTrue(SettingsChangePolicy.requiresFriction(base, base.copy(unlockWindowSeconds = 60)))
     }
 }

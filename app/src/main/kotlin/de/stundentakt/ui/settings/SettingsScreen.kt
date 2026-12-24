@@ -61,14 +61,6 @@ object SettingsTags {
     const val SCREEN = "settings_screen"
     const val LIST = "settings_list"
     const val BACK = "settings_back"
-    const val WAIT_VALUE = "settings_wait_value"
-    const val WAIT_DECREASE = "settings_wait_decrease"
-    const val WAIT_INCREASE = "settings_wait_increase"
-    const val WAIT_SLIDER = "settings_wait_slider"
-    const val MIN_CHARS_VALUE = "settings_min_chars_value"
-    const val MIN_CHARS_DECREASE = "settings_min_chars_decrease"
-    const val MIN_CHARS_INCREASE = "settings_min_chars_increase"
-    const val MIN_CHARS_SLIDER = "settings_min_chars_slider"
     const val UNLOCK_WINDOW_VALUE = "settings_unlock_window_value"
     const val UNLOCK_WINDOW_DECREASE = "settings_unlock_window_decrease"
     const val UNLOCK_WINDOW_INCREASE = "settings_unlock_window_increase"
@@ -87,7 +79,7 @@ object SettingsTags {
 }
 
 /**
- * Einstellungsbildschirm (UI-60, UI-61, FRI-04, FRI-05, FRI-15, FRI-20, ONB-05, PRIV-24).
+ * Einstellungsbildschirm (UI-60, UI-61, FRI-04, ONB-05, PRIV-24).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,8 +88,6 @@ fun SettingsScreen(
     enforcementStatus: EnforcementStatus,
     appVersion: String,
     onBack: () -> Unit,
-    onFrictionWaitChange: (Int) -> Unit,
-    onMinJustificationCharsChange: (Int) -> Unit,
     onUnlockWindowChange: (Int) -> Unit,
     onWarningsEnabledChange: (Boolean) -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
@@ -164,44 +154,6 @@ fun SettingsScreen(
                         text = stringResource(R.string.settings_friction_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                    val waitSliderCd = stringResource(R.string.settings_wait_slider_cd)
-                    NumericSettingCard(
-                        title = stringResource(R.string.settings_wait_title),
-                        rangeLabel = stringResource(R.string.settings_wait_range),
-                        value = settings.frictionWaitSeconds,
-                        minValue = SettingsViewModel.MIN_WAIT_SECONDS,
-                        maxValue = SettingsViewModel.MAX_WAIT_SECONDS,
-                        step = SettingsViewModel.WAIT_STEP_SECONDS,
-                        formatValue = { formatWaitDuration(it) },
-                        decreaseCd = stringResource(R.string.settings_wait_decrease_cd),
-                        increaseCd = stringResource(R.string.settings_wait_increase_cd),
-                        sliderCd = waitSliderCd,
-                        valueTag = SettingsTags.WAIT_VALUE,
-                        decreaseTag = SettingsTags.WAIT_DECREASE,
-                        increaseTag = SettingsTags.WAIT_INCREASE,
-                        sliderTag = SettingsTags.WAIT_SLIDER,
-                        onCommitValue = onFrictionWaitChange,
-                    )
-
-                    val minCharsSliderCd = stringResource(R.string.settings_min_chars_slider_cd)
-                    NumericSettingCard(
-                        title = stringResource(R.string.settings_min_chars_title),
-                        rangeLabel = stringResource(R.string.settings_min_chars_range),
-                        value = settings.minJustificationChars,
-                        minValue = SettingsViewModel.MIN_JUSTIFICATION_CHARS,
-                        maxValue = SettingsViewModel.MAX_JUSTIFICATION_CHARS,
-                        step = SettingsViewModel.JUSTIFICATION_STEP_CHARS,
-                        formatValue = { stringResource(R.string.settings_min_chars_value, it) },
-                        decreaseCd = stringResource(R.string.settings_min_chars_decrease_cd),
-                        increaseCd = stringResource(R.string.settings_min_chars_increase_cd),
-                        sliderCd = minCharsSliderCd,
-                        valueTag = SettingsTags.MIN_CHARS_VALUE,
-                        decreaseTag = SettingsTags.MIN_CHARS_DECREASE,
-                        increaseTag = SettingsTags.MIN_CHARS_INCREASE,
-                        sliderTag = SettingsTags.MIN_CHARS_SLIDER,
-                        onCommitValue = onMinJustificationCharsChange,
                     )
 
                     val unlockSliderCd = stringResource(R.string.settings_unlock_window_slider_cd)
@@ -587,11 +539,4 @@ private fun NumericSettingCard(
             }
         }
     }
-}
-
-@Composable
-private fun formatWaitDuration(seconds: Int): String = when {
-    seconds < 60 -> stringResource(R.string.settings_wait_value_seconds, seconds)
-    seconds % 60 == 0 -> stringResource(R.string.settings_wait_value_minutes, seconds / 60)
-    else -> stringResource(R.string.settings_wait_value_minutes_seconds, seconds / 60, seconds % 60)
 }

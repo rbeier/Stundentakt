@@ -29,13 +29,13 @@ class AppFlagsRepositoryTest {
 
         assertEquals(AppFlags(onboardingCompleted = false, batteryHintDismissed = false), flagsRepo.observe().first())
 
-        settingsRepo.update { it.copy(frictionWaitSeconds = 180) }
+        settingsRepo.update { it.copy(unlockWindowSeconds = 600) }
         flagsRepo.setOnboardingCompleted(true)
         flagsRepo.setBatteryHintDismissed(true)
 
         assertTrue(flagsRepo.observe().first().onboardingCompleted)
         assertTrue(flagsRepo.observe().first().batteryHintDismissed)
-        assertEquals(180, settingsRepo.observe().first().frictionWaitSeconds)
+        assertEquals(600, settingsRepo.observe().first().unlockWindowSeconds)
 
         // Entspricht DataWiper.wipeAll() auf dem gemeinsamen settingsStore (PRIV-24).
         store.edit { it.clear() }

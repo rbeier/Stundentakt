@@ -15,8 +15,6 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     override suspend fun update(transform: (Settings) -> Settings) {
         store.edit { prefs ->
             val next = transform(prefs.toSettings())
-            prefs[FRICTION_WAIT] = next.frictionWaitSeconds
-            prefs[MIN_JUSTIFICATION] = next.minJustificationChars
             prefs[UNLOCK_WINDOW] = next.unlockWindowSeconds
             prefs[WARNINGS] = next.warningsEnabled
         }
@@ -25,16 +23,12 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     private fun Preferences.toSettings(): Settings {
         val d = Settings()
         return Settings(
-            frictionWaitSeconds = this[FRICTION_WAIT] ?: d.frictionWaitSeconds,
-            minJustificationChars = this[MIN_JUSTIFICATION] ?: d.minJustificationChars,
             unlockWindowSeconds = this[UNLOCK_WINDOW] ?: d.unlockWindowSeconds,
             warningsEnabled = this[WARNINGS] ?: d.warningsEnabled,
         )
     }
 
     private companion object {
-        val FRICTION_WAIT = intPreferencesKey("frictionWaitSeconds")
-        val MIN_JUSTIFICATION = intPreferencesKey("minJustificationChars")
         val UNLOCK_WINDOW = intPreferencesKey("unlockWindowSeconds")
         val WARNINGS = booleanPreferencesKey("warningsEnabled")
     }

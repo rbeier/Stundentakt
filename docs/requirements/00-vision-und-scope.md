@@ -57,8 +57,7 @@ Die erste Version gilt als erfolgreich, wenn:
 - **E2** — Nach Verbrauch des Kontingents erscheint die Sperre innerhalb von **1 Sekunde**
   nach dem Öffnen der App, in mindestens 99 von 100 Versuchen.
 - **E3** — Ein Gerät-Neustart setzt weder Kontingente zurück noch deaktiviert die Durchsetzung.
-- **E4** — Das Abschalten eines aktiven Plans dauert mindestens 90 Sekunden oder erfordert
-  einen selbst getippten Begründungstext.
+- **E4** — Das Abschalten eines aktiven Plans dauert fest 60 Sekunden.
 - **E5** — Die installierte APK deklariert **keine** `INTERNET`-Berechtigung. Automatisiert geprüft.
 - **E6** — Der Akkuverbrauch der App liegt im Tagesmittel unter 1 % (Messung: Akku-Statistik
   des Systems über 24 h normaler Nutzung).

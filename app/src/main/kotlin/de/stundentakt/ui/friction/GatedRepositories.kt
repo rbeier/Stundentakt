@@ -46,17 +46,14 @@ class GatedPlanRepository(
     }
 }
 
-/** FRI-04/FRI-05: welche Änderung der Einstellungen durch das Tor muss. */
+/** FRI-04: welche Änderung der Einstellungen durch das Tor muss. */
 object SettingsChangePolicy {
     /**
-     * Frei sind: Erhöhen der Wartezeit (FRI-05) und Felder außerhalb der Reibung (Vorwarnung).
-     * Jede andere Änderung der Reibungs-Einstellungen braucht das Tor (FRI-04), auch das Erhöhen
-     * der Mindestlänge (wörtliche Lesart von FRI-05, siehe Plan 07).
+     * Änderungen am Freigabefenster brauchen das Tor (FRI-04). Felder außerhalb der Reibung
+     * (Vorwarnung) sind frei.
      */
     fun requiresFriction(old: Settings, new: Settings): Boolean =
-        new.frictionWaitSeconds < old.frictionWaitSeconds ||
-            new.minJustificationChars != old.minJustificationChars ||
-            new.unlockWindowSeconds != old.unlockWindowSeconds
+        new.unlockWindowSeconds != old.unlockWindowSeconds
 }
 
 /** Einstellungen mit Reibungstor (planId == null, FRI-04). */

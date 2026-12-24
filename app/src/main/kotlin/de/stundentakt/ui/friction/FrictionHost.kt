@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.stundentakt.R
-import de.stundentakt.data.Settings
 import de.stundentakt.domain.Clock
 import de.stundentakt.domain.PlanId
 import kotlinx.coroutines.delay
@@ -36,7 +35,6 @@ fun FrictionGateHost(
     coordinator: FrictionCoordinator,
     gate: FrictionGate,
     clock: Clock,
-    settings: Settings,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -54,8 +52,6 @@ fun FrictionGateHost(
         request?.let { current ->
             FrictionScreen(
                 request = current,
-                waitSeconds = settings.frictionWaitSeconds,
-                minChars = settings.minJustificationChars,
                 clock = clock,
                 gate = gate,
                 onPassed = coordinator::onPassed,

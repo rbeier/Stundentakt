@@ -7,40 +7,21 @@ import androidx.compose.runtime.setValue
 import de.stundentakt.domain.Clock
 
 /**
- * Zustand des Reibungsbildschirms ohne Android-Typen: Wahl des Weges und der Countdown (FRI-10 bis
- * FRI-12). Der Countdown rechnet mit der **monotonen** Uhr; er läuft nur, solange Bildschirm
- * ([setForeground] und [setScreenOn]) beides erlauben, und beginnt nach jeder Unterbrechung wieder
- * bei der vollen Wartezeit - nie bei einem Zwischenwert.
- *
- * Der Begründungstext gehört bewusst nicht hierher.
+ * Zustand des Reibungsbildschirms ohne Android-Typen: Countdown mit fester Wartezeit (FRI-10 bis
+ * FRI-12). Der Countdown rechnet mit der **monotonen** Uhr; er läuft nur, solange Vordergrund
+ * ([setForeground]) und Bildschirm an ([setScreenOn]) beides erlauben, und beginnt nach jeder
+ * Unterbrechung wieder bei der vollen Wartezeit - nie bei einem Zwischenwert.
  */
 class FrictionSession(
     private val clock: Clock,
-    val waitSeconds: Int,
-    val minChars: Int,
+    val waitSeconds: Int = FIXED_WAIT_SECONDS,
 ) {
-    enum class Path { CHOOSE, WAIT, JUSTIFY }
-
-    var path by mutableStateOf(Path.CHOOSE)
-        private set
-
     private var foreground = false
     private var screenOn = true
-    private var waitStartedAt: Long? = null
+    private var waitStartedAt by mutableStateOf<Long?>(null)
     private var now by mutableLongStateOf(clock.monotonicMillis())
 
     private val running get() = foreground && screenOn
-
-    fun chooseWait() {
-        path = Path.WAIT
-        waitStartedAt = if (running) clock.monotonicMillis() else null
-        tick()
-    }
-
-    fun chooseJustify() {
-        path = Path.JUSTIFY
-        waitStartedAt = null
-    }
 
     fun setForeground(value: Boolean) = update { foreground = value }
 
@@ -51,7 +32,7 @@ class FrictionSession(
         change()
         if (wasRunning != running) {
             // Rücksetzen, nicht pausieren (FRI-12): beim Wiederanlaufen beginnt die volle Zeit.
-            waitStartedAt = if (running && path == Path.WAIT) clock.monotonicMillis() else null
+            waitStartedAt = if (running) clock.monotonicMillis() else null
         }
         tick()
     }
@@ -74,9 +55,13 @@ class FrictionSession(
     /** 0..1, für den linearen Fortschritt. */
     val progress: Float get() = if (totalMillis == 0L) 1f else 1f - remainingMillis.toFloat() / totalMillis
 
-    /** Der Wartezeit-Weg ist erst durch, wenn der Countdown ununterbrochen abgelaufen ist. */
+    /** Die Wartezeit ist erst durch, wenn der Countdown ununterbrochen abgelaufen ist. */
     fun waitCompleted(): Boolean {
         tick()
-        return path == Path.WAIT && waitStartedAt != null && remainingMillis == 0L
+        return waitStartedAt != null && remainingMillis == 0L
+    }
+
+    companion object {
+        const val FIXED_WAIT_SECONDS = 60
     }
 }

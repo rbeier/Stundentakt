@@ -1,15 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="de">
-    <string name="friction_choose_hint">Wähle einen Weg, um fortzufahren.</string>
-    <string name="friction_wait_title">Warten</string>
-    <string name="friction_wait_body">%1$d Sekunden abwarten</string>
-    <string name="friction_justify_title">Begründen</string>
-    <string name="friction_justify_body">Mindestens %1$d Zeichen und %2$d Wörter schreiben</string>
     <string name="friction_cancel">Abbrechen</string>
     <string name="friction_countdown_description">Noch %1$d Sekunden</string>
     <string name="friction_confirm">Änderung freigeben</string>
-    <string name="friction_justify_label">Begründung</string>
-    <string name="friction_counter">%1$d / %2$d Zeichen</string>
-    <string name="friction_word_counter">%1$d / %2$d Wörter</string>
     <string name="friction_unlock_remaining">Freigegeben, noch %1$s</string>
 </resources>

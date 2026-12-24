@@ -72,26 +72,10 @@
     <string name="battery_hint_open">Open battery settings</string>
     <string name="battery_hint_dismiss">Dismiss</string>
 
-    <!-- Settings (UI-60, UI-61, FRI-04, FRI-05, FRI-15, FRI-20, PRIV-24) -->
+    <!-- Settings (UI-60, UI-61, FRI-04, PRIV-24) -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_friction">Friction gate</string>
-    <string name="settings_friction_hint">Increasing the wait time applies immediately. All other changes to these three values go through the friction gate.</string>
-
-    <string name="settings_wait_title">Wait time</string>
-    <string name="settings_wait_value_seconds">%1$d s</string>
-    <string name="settings_wait_value_minutes_seconds">%1$d min %2$d s</string>
-    <string name="settings_wait_value_minutes">%1$d min</string>
-    <string name="settings_wait_range">30 s – 10 min</string>
-    <string name="settings_wait_decrease_cd">Decrease wait time</string>
-    <string name="settings_wait_increase_cd">Increase wait time</string>
-    <string name="settings_wait_slider_cd">Friction gate wait time</string>
-
-    <string name="settings_min_chars_title">Minimum justification length</string>
-    <string name="settings_min_chars_value">%1$d characters</string>
-    <string name="settings_min_chars_range">60 – 500 characters</string>
-    <string name="settings_min_chars_decrease_cd">Decrease minimum length</string>
-    <string name="settings_min_chars_increase_cd">Increase minimum length</string>
-    <string name="settings_min_chars_slider_cd">Minimum justification character count</string>
+    <string name="settings_friction_hint">The friction gate wait time is fixed at 60 seconds. Changes to the unlock window go through the friction gate.</string>
 
     <string name="settings_unlock_window_title">Unlock window duration</string>
     <string name="settings_unlock_window_value">%1$d min</string>
@@ -122,8 +106,6 @@
     <string name="settings_version_label">Version</string>
 
     <!-- Friction descriptions for settings (UI-41) -->
-    <string name="friction_desc_settings_wait">Changing the friction wait time</string>
-    <string name="friction_desc_settings_min_chars">Changing the minimum justification length</string>
     <string name="friction_desc_settings_unlock_window">Changing the unlock window duration</string>
 
     <!-- Privacy screen (PRIV-40, PRIV-41, ROB-30) -->
@@ -134,7 +116,7 @@
     <string name="privacy_cannot_network">Send or receive any data: the app has no network permissions and removes them via build rules if a library tries to add them.</string>
     <string name="privacy_cannot_content">Read screen content, text, or input: the Accessibility service only receives app switches.</string>
     <string name="privacy_cannot_history">Build long-term statistics: usage segments store only the plan ID (no package names) and are deleted after at most 24 hours.</string>
-    <string name="privacy_cannot_justifications">Store justification text: text typed in the friction gate exists only in volatile screen memory. Cancellations and completions are not counted.</string>
+    <string name="privacy_cannot_friction_tracking">Count friction attempts: cancellations and completed waits in the friction gate are neither stored nor counted.</string>
     <string name="privacy_cannot_backup">Back up to the cloud or transfer device-to-device: backups are completely disabled.</string>
     <string name="privacy_cannot_sensors">Access camera, microphone, location, contacts, or clipboard — neither declared nor present in code.</string>
 

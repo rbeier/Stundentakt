@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import de.stundentakt.data.Settings
 import de.stundentakt.domain.ActivePeriod
 import de.stundentakt.domain.FakeClock
 import de.stundentakt.domain.PackageName
@@ -116,7 +115,7 @@ class EditorScreenTest {
                     )
                 }
                 if (withFrictionHost) {
-                    FrictionGateHost(coordinator, gate, clock, Settings()) { content() }
+                    FrictionGateHost(coordinator, gate, clock) { content() }
                 } else {
                     content()
                 }

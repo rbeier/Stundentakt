@@ -218,7 +218,6 @@ fun StundentaktAppRoot(
                 coordinator = frictionCoordinator,
                 gate = frictionGate,
                 clock = clock,
-                settings = settings,
             ) {
                 BackHandler(
                     enabled = navigator.current != AppScreen.Overview &&
@@ -316,8 +315,6 @@ fun StundentaktAppRoot(
                             appVersion = appVersion,
                             frictionGate = frictionGate,
                             onBack = { navigator.openOverview() },
-                            onFrictionWaitChange = settingsViewModel::setFrictionWaitSeconds,
-                            onMinJustificationCharsChange = settingsViewModel::setMinJustificationChars,
                             onUnlockWindowChange = settingsViewModel::setUnlockWindowSeconds,
                             onWarningsEnabledChange = settingsViewModel::setWarningsEnabled,
                             onOpenAccessibilitySettings = openAccessibility,

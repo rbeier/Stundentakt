@@ -72,26 +72,10 @@
     <string name="battery_hint_open">Akku-Einstellungen öffnen</string>
     <string name="battery_hint_dismiss">Ausblenden</string>
 
-    <!-- Einstellungen (UI-60, UI-61, FRI-04, FRI-05, FRI-15, FRI-20, PRIV-24) -->
+    <!-- Einstellungen (UI-60, UI-61, FRI-04, PRIV-24) -->
     <string name="settings_title">Einstellungen</string>
     <string name="settings_section_friction">Reibungstor</string>
-    <string name="settings_friction_hint">Das Erhöhen der Wartezeit geht sofort. Alle anderen Änderungen an diesen drei Werten laufen durch das Reibungstor.</string>
-
-    <string name="settings_wait_title">Wartezeit</string>
-    <string name="settings_wait_value_seconds">%1$d s</string>
-    <string name="settings_wait_value_minutes_seconds">%1$d min %2$d s</string>
-    <string name="settings_wait_value_minutes">%1$d min</string>
-    <string name="settings_wait_range">30 s – 10 min</string>
-    <string name="settings_wait_decrease_cd">Wartezeit verringern</string>
-    <string name="settings_wait_increase_cd">Wartezeit erhöhen</string>
-    <string name="settings_wait_slider_cd">Wartezeit im Reibungstor</string>
-
-    <string name="settings_min_chars_title">Mindestzeichen der Begründung</string>
-    <string name="settings_min_chars_value">%1$d Zeichen</string>
-    <string name="settings_min_chars_range">60 – 500 Zeichen</string>
-    <string name="settings_min_chars_decrease_cd">Mindestzeichen verringern</string>
-    <string name="settings_min_chars_increase_cd">Mindestzeichen erhöhen</string>
-    <string name="settings_min_chars_slider_cd">Mindestzeichenzahl der Begründung</string>
+    <string name="settings_friction_hint">Die Wartezeit im Reibungstor ist fest auf 60 Sekunden eingestellt. Änderungen am Freigabefenster laufen durch das Reibungstor.</string>
 
     <string name="settings_unlock_window_title">Dauer des Freigabefensters</string>
     <string name="settings_unlock_window_value">%1$d min</string>
@@ -122,8 +106,6 @@
     <string name="settings_version_label">Version</string>
 
     <!-- Reibungstor-Beschreibungen für Einstellungen (UI-41) -->
-    <string name="friction_desc_settings_wait">Wartezeit im Reibungstor wird geändert</string>
-    <string name="friction_desc_settings_min_chars">Mindestlänge der Begründung wird geändert</string>
     <string name="friction_desc_settings_unlock_window">Dauer des Freigabefensters wird geändert</string>
 
     <!-- Datenschutz-Bildschirm (PRIV-40, PRIV-41, ROB-30) -->
@@ -134,7 +116,7 @@
     <string name="privacy_cannot_network">Keine Daten senden oder empfangen: Die App hat keine Netzwerkberechtigungen und entfernt sie per Build-Regel, falls eine Bibliothek sie eintragen wollte.</string>
     <string name="privacy_cannot_content">Keine Bildschirminhalte, Texte oder Eingaben lesen: Die Bedienungshilfen-Schnittstelle empfängt nur App-Wechsel.</string>
     <string name="privacy_cannot_history">Keine Langzeitstatistik anlegen: Nutzungssegmente speichern nur die Plan-ID (keine Paketnamen) und werden spätestens nach 24 Stunden gelöscht.</string>
-    <string name="privacy_cannot_justifications">Keine Begründungstexte speichern: Texte aus dem Reibungstor existieren nur im flüchtigen Speicher des Bildschirms. Abbrüche und Durchläufe werden nicht gezählt.</string>
+    <string name="privacy_cannot_friction_tracking">Keine Reibungsvorgänge zählen: Abbrüche und bestandene Wartezeiten im Reibungstor werden weder gespeichert noch gezählt.</string>
     <string name="privacy_cannot_backup">Keine Cloud- oder Geräte-zu-Gerät-Sicherung: Backups sind vollständig deaktiviert.</string>
     <string name="privacy_cannot_sensors">Kein Zugriff auf Kamera, Mikrofon, Standort, Kontakte oder Zwischenablage — weder deklariert noch im Code.</string>
 

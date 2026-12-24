@@ -1,6 +1,6 @@
 # ADR-0005 — Reibung: warten oder begründen
 
-Status: akzeptiert
+Status: ersetzt durch [ADR-0014](0014-reibung-feste-wartezeit.md)
 Datum: 2026-12-22
 
 ## Kontext

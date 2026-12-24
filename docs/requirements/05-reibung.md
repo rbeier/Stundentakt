@@ -1,7 +1,9 @@
 # Reibung
 
 Der Mechanismus, der verhindert, dass eine Regel im Moment des Verlangens in zwei Sekunden
-abgeschaltet wird. Entscheidung und Begründung: [ADR-0005](../adr/0005-reibung-wartezeit-oder-begruendung.md).
+abgeschaltet wird. Entscheidung und Begründung:
+[ADR-0014](../adr/0014-reibung-feste-wartezeit.md) (ersetzt
+[ADR-0005](../adr/0005-reibung-wartezeit-oder-begruendung.md)).
 
 ## Leitgedanke
 
@@ -18,11 +20,9 @@ muss aber immer zum Ziel führen und darf nie täuschen oder bevormunden.
 - **FRI-02** (MUSS) Konkret gilt Reibung für: Pausieren, Fortsetzen, Löschen, Umbenennen,
   Ändern von Apps, Kontingent, Fenstermodus, Fensterlänge und Geltungszeiten.
 - **FRI-03** (MUSS) Das **Anlegen** eines neuen Plans ist reibungsfrei.
-- **FRI-04** (MUSS) Das Ändern der Reibungs-Einstellungen selbst (Wartezeit,
-  Mindestlänge der Begründung, Dauer des Freigabefensters) unterliegt ebenfalls der
-  Reibung — sonst ließe sich die Wartezeit erst auf 0 setzen und dann alles ändern.
-- **FRI-05** (MUSS) Das **Erhöhen** der Wartezeit ist davon ausgenommen und reibungsfrei
-  möglich. Strenger werden darf immer sofort gehen.
+- **FRI-04** (MUSS) Das Ändern der Dauer des Freigabefensters unterliegt ebenfalls der
+  Reibung.
+- **FRI-05** *(entfallen durch ADR-0014)* — die Wartezeit ist nicht mehr einstellbar.
 - **FRI-06** (SOLL) Ein Not-Aus, der alle Pläne gleichzeitig pausiert, existiert nicht.
   Wer mehrere Pläne abschalten will, durchläuft die Reibung mehrfach.
 - **FRI-07** (MUSS) Es gibt genau **einen** Ort, an dem Pläne geändert werden: den Editor
@@ -30,15 +30,13 @@ muss aber immer zum Ziel führen und darf nie täuschen oder bevormunden.
   ([ENF-14](04-durchsetzung.md)) führt in genau diesen Editor und startet das Reibungstor
   sofort — er verkürzt den Weg, nicht die Hürde.
 
-## Die zwei Wege
+## Feste Wartezeit
 
-Der Nutzer wählt pro Vorgang frei zwischen Warten und Begründen. Beide Wege sind
-gleichwertig; es gibt keine Rangfolge und keinen „richtigen" Weg.
+Das Reibungstor nutzt ausschließlich eine feste Wartezeit von **60 Sekunden**. Der
+Countdown startet sofort beim Öffnen des Vollbild-Reibungstors.
 
-### Weg A — Warten
-
-- **FRI-10** (MUSS) Ein Countdown von standardmäßig **90 Sekunden** läuft ab.
-- **FRI-11** (MUSS) Der Countdown läuft **nur**, während der Reibungs-Dialog im
+- **FRI-10** (MUSS) Ein Countdown von fest **60 Sekunden** läuft ab.
+- **FRI-11** (MUSS) Der Countdown läuft **nur**, während der Reibungsbildschirm im
   Vordergrund und der Bildschirm an ist.
 - **FRI-12** (MUSS) Verlässt der Nutzer die App oder schaltet den Bildschirm aus, wird der
   Countdown **zurückgesetzt**, nicht pausiert. Begründung: Sonst ließe sich die Wartezeit
@@ -47,24 +45,10 @@ gleichwertig; es gibt keine Rangfolge und keinen „richtigen" Weg.
   und keinen Abbrechen-Köder — nur den Fortschritt, die geplante Änderung im Klartext und
   einen unauffälligen Abbrechen-Eintrag.
 - **FRI-14** (SOLL) Der Bildschirm bleibt während des Countdowns an (`keepScreenOn`).
-- **FRI-15** (SOLL) Die Wartezeit ist einstellbar zwischen 30 s und 10 min, Standard 90 s.
-
-### Weg B — Begründen
-
-- **FRI-20** (MUSS) Der Nutzer tippt eine freie Begründung in ein Textfeld. Die Bestätigung
-  wird freigegeben, sobald der Text mindestens **120 Zeichen** lang ist (einstellbar
-  zwischen 60 und 500).
-- **FRI-21** (MUSS) Der Text wird **nirgends gespeichert, geloggt oder gezählt**. Er
-  existiert nur im Speicher des Bildschirms und wird beim Verlassen verworfen. Es gibt
-  keine Historie der Begründungen. Siehe [07-datenschutz.md](07-datenschutz.md).
-- **FRI-22** (MUSS) Einfügen aus der Zwischenablage ist im Feld deaktiviert, ebenso
-  automatische Vervollständigung und Textvorschläge der Tastatur.
-- **FRI-23** (SOLL) Zusätzlich zur Zeichenzahl MUSS der Text mindestens 15 durch
-  Leerzeichen getrennte Wörter enthalten, um reines Tastatur-Hämmern zu erschweren. Weiter
-  gehende Plausibilitätsprüfungen sind ausdrücklich **nicht** gewollt — die App bewertet
-  den Inhalt nicht.
-- **FRI-24** (MUSS) Der Fortschritt wird als dezenter Zähler („98 / 120") angezeigt,
-  nicht als Fehlermeldung.
+- **FRI-15** *(entfallen durch ADR-0014)* — die Wartezeit ist fest auf 60 s gesetzt und
+  nicht einstellbar.
+- **FRI-20** bis **FRI-24** *(entfallen durch ADR-0014)* — der Weg „Begründen“ wurde
+  vollständig entfernt.
 
 ## Nach bestandener Reibung
 
@@ -89,11 +73,8 @@ Durchhalten.
 
 ## Abnahmekriterien
 
-- Plan pausieren → Reibungs-Dialog mit zwei gleichwertigen Optionen erscheint.
+- Plan pausieren → Vollbild-Reibungstor mit sofort laufendem 60-s-Countdown erscheint.
 - Während des Countdowns zum Startbildschirm wechseln und zurückkehren → Countdown
-  beginnt bei 90 s, nicht dort, wo er war.
-- 119 Zeichen eingeben → Bestätigung bleibt gesperrt; bei 120 wird sie frei.
+  beginnt bei 60 s, nicht dort, wo er war.
 - Nach bestandener Reibung Kontingent und Name ändern → nur eine Reibung war nötig.
 - App schließen und wieder öffnen → Freigabefenster ist beendet, erneute Reibung nötig.
-- Begründungstext eingeben, bestätigen, App-Datenverzeichnis inspizieren → der Text ist
-  in keiner Datei und keiner Datenbanktabelle auffindbar.

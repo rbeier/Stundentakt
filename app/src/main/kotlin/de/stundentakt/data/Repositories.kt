@@ -23,8 +23,6 @@ interface UsageRepository {
 }
 
 data class Settings(
-    val frictionWaitSeconds: Int = 90,
-    val minJustificationChars: Int = 120,
     val unlockWindowSeconds: Int = 300,
     val warningsEnabled: Boolean = true,
 )

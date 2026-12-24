@@ -1,6 +1,6 @@
 Stundentakt limits selected apps to a quota per hour, where Android's Digital Wellbeing only offers daily limits.
 
-Plans combine one or more apps under a shared quota, with fixed or sliding windows and active periods by weekday and time of day. Changing an existing plan intentionally requires friction: waiting or typing a justification.
+Plans combine one or more apps under a shared quota, with fixed or sliding windows and active periods by weekday and time of day. Changing an existing plan intentionally requires friction: waiting a fixed 60 seconds.
 
 Privacy by design: no internet permission, no backup, no accounts, no analytics. Usage segments are deleted after 24 hours and store plan IDs rather than package names.
 
