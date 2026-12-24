@@ -24,6 +24,8 @@ class StundentaktAccessibilityService : AccessibilityService() {
     private var filter: ForegroundEventFilter? = null
     private var imeCache: Set<String> = emptySet()
     private var imeCacheAtMillis = Long.MIN_VALUE
+    @Volatile
+    private var lastScreenUnlocked: Boolean? = null
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -36,13 +38,21 @@ class StundentaktAccessibilityService : AccessibilityService() {
         filter = ForegroundEventFilter(packageName, ::inputMethodPackages)
         c.enforcement.start()
         if (receiver == null) {
-            receiver = SystemEventReceiver(::screenOnUnlocked, c.enforcement::post).also {
+            receiver = SystemEventReceiver(::screenOnUnlocked) { event ->
+                when (event) {
+                    EnforcementEvent.ScreenOff -> lastScreenUnlocked = false
+                    EnforcementEvent.ScreenUnlocked -> lastScreenUnlocked = true
+                    else -> Unit
+                }
+                c.enforcement.post(event)
+            }.also {
                 SystemBroadcasts.register(this, it)
             }
         }
         c.systemActions.attach { performGlobalAction(GLOBAL_ACTION_HOME) }
         c.statusMonitor.onServiceConnected(true)
         // Prozess war evtl. schon da (Dienst neu gebunden): aktuellen Bildschirmzustand nachreichen.
+        lastScreenUnlocked = screenOnUnlocked()
         c.enforcement.syncScreenState()
     }
 
@@ -50,6 +60,12 @@ class StundentaktAccessibilityService : AccessibilityService() {
         if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val decision = filter?.evaluate(event.packageName, event.className) ?: return
         if (decision is ForegroundDecision.Forward) {
+            // Absicherung, falls USER_PRESENT verspätet ankommt oder vom System ausgelassen wird:
+            // ein echtes App-Fenster bei entsperrtem Bildschirm heilt den Sperrzustand sofort.
+            if (lastScreenUnlocked != true && screenOnUnlocked()) {
+                lastScreenUnlocked = true
+                container.enforcement.post(EnforcementEvent.ScreenUnlocked)
+            }
             container.enforcement.post(EnforcementEvent.ForegroundChanged(decision.pkg))
         }
     }
@@ -69,6 +85,7 @@ class StundentaktAccessibilityService : AccessibilityService() {
     internal fun detach() {
         receiver?.let { runCatching { unregisterReceiver(it) } }
         receiver = null
+        lastScreenUnlocked = null
         container.systemActions.detach()
         container.statusMonitor.onServiceConnected(false)
     }

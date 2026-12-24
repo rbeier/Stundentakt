@@ -139,4 +139,58 @@ class StundentaktAccessibilityServiceTest {
         service.detach()
         assertFalse(c.systemActions.goHome())
     }
+
+    @Test
+    @Config(sdk = [34])
+    fun systemBroadcastsRegisterAsExportedSoSystemUiUserPresentIsDelivered() {
+        var capturedFlags: Int? = null
+        val spyContext = object : android.content.ContextWrapper(app) {
+            override fun registerReceiver(
+                receiver: android.content.BroadcastReceiver?,
+                filter: android.content.IntentFilter?,
+                flags: Int,
+            ): Intent? {
+                capturedFlags = flags
+                return null
+            }
+        }
+        val dummy = SystemEventReceiver({ true }, {})
+        SystemBroadcasts.register(spyContext, dummy)
+        assertEquals(Context.RECEIVER_EXPORTED, capturedFlags)
+    }
+
+    @Test
+    fun foregroundEventRecoversUnlockedStateWhenUserPresentWasMissed() {
+        val keyguard = app.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        shadowOf(keyguard).setKeyguardLocked(true)
+        broadcast(Intent.ACTION_SCREEN_OFF)
+        events.clear()
+
+        // Nutzer entsperrt, aber USER_PRESENT bleibt aus oder kommt verspätet.
+        shadowOf(keyguard).setKeyguardLocked(false)
+        windowEvent("com.instagram.android", "com.instagram.mainactivity.InstagramMainActivity")
+
+        assertEquals(
+            listOf(
+                EnforcementEvent.ScreenUnlocked,
+                EnforcementEvent.ForegroundChanged(PackageName("com.instagram.android")),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun foregroundEventDoesNotUnlockWhileKeyguardIsStillLocked() {
+        val keyguard = app.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        shadowOf(keyguard).setKeyguardLocked(true)
+        broadcast(Intent.ACTION_SCREEN_OFF)
+        events.clear()
+
+        windowEvent("com.instagram.android", "com.instagram.mainactivity.InstagramMainActivity")
+
+        assertEquals(
+            listOf(EnforcementEvent.ForegroundChanged(PackageName("com.instagram.android"))),
+            events,
+        )
+    }
 }

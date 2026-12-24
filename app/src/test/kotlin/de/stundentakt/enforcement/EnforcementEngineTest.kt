@@ -172,6 +172,20 @@ class EnforcementEngineTest {
     }
 
     @Test
+    fun repeatedForegroundEventForBlockedAppReemitsShowBlock() {
+        // Wenn das Overlay per "Zum Startbildschirm" geschlossen wurde, der Launcher aber kein
+        // TYPE_WINDOW_STATE_CHANGED meldet, muss das erneute Öffnen derselben App wieder sperren.
+        val sim = Sim(listOf(plan(quotaSeconds = 300)))
+        sim.open(PKG_A)
+        sim.runSeconds(400)
+        assertEquals(1, sim.blocks.size)
+
+        val actions = sim.open(PKG_A)
+        assertTrue(actions.any { it is EnforcementAction.ShowBlock })
+        assertEquals(2, sim.blocks.size)
+    }
+
+    @Test
     fun windowChangeWhileOverlayVisibleHidesItAndStartsNewSession() {
         val sim = Sim(listOf(plan(quotaSeconds = 300)))
         sim.open(PKG_A)

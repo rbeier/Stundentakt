@@ -94,7 +94,7 @@ class DefaultEnforcementEngine(
                 scheduledTickMono = null
             }
         }
-        reconcile(now, out)
+        reconcile(now, out, forceShowBlock = event is EnforcementEvent.ForegroundChanged)
         return out
     }
 
@@ -111,7 +111,7 @@ class DefaultEnforcementEngine(
 
     // --- Kern --------------------------------------------------------------------------
 
-    private fun reconcile(now: TimeSample, out: MutableList<EnforcementAction>) {
+    private fun reconcile(now: TimeSample, out: MutableList<EnforcementAction>, forceShowBlock: Boolean = false) {
         if (open.isNotEmpty() && now.monotonicMillis - checkpointMono >= PERSIST_INTERVAL_MILLIS) {
             cutAll(now, out)
         }
@@ -134,7 +134,7 @@ class DefaultEnforcementEngine(
             if (id !in open) open[id] = OpenSlice(id, now.wallMillis, now.monotonicMillis, now.bootId)
         }
 
-        syncBlock(now, blocking, out)
+        syncBlock(now, blocking, forceShowBlock, out)
         if (evaluation != null && blocking == null) warn(evaluation.statuses, out)
         scheduleTick(now, app.takeIf { eligible }, accrual, evaluation?.statuses.orEmpty(), out)
         prune(now)
@@ -180,7 +180,12 @@ class DefaultEnforcementEngine(
 
     // --- Blockade ----------------------------------------------------------------------
 
-    private fun syncBlock(now: TimeSample, blocking: de.stundentakt.domain.Blocking?, out: MutableList<EnforcementAction>) {
+    private fun syncBlock(
+        now: TimeSample,
+        blocking: de.stundentakt.domain.Blocking?,
+        forceShow: Boolean,
+        out: MutableList<EnforcementAction>,
+    ) {
         val current = shown
         if (blocking == null) {
             if (current != null) {
@@ -196,7 +201,7 @@ class DefaultEnforcementEngine(
             resetAtWall = status.resetAtWallMillis,
             freeAtMono = status.nextFreeInSeconds?.let { now.monotonicMillis + it * 1000L },
         )
-        if (current != null && sameBlock(current, next)) return
+        if (!forceShow && current != null && sameBlock(current, next)) return
         shown = next
         out += EnforcementAction.ShowBlock(
             planId = next.planId,

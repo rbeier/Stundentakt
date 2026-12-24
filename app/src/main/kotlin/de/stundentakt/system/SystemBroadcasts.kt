@@ -35,15 +35,18 @@ object SystemBroadcasts {
     }
 
     /**
-     * Registriert [receiver] für alle [ACTIONS]. Ab API 33 mit `RECEIVER_NOT_EXPORTED`. Auf API 31/32
-     * bewusst die einfache Variante: `ContextCompat.registerReceiver` würde dort eine
-     * selbstdeklarierte Berechtigung ins Manifest eintragen, die nicht auf der Positivliste steht.
-     * System-Broadcasts erreichen auch einen nicht exportierten Empfänger.
+     * Registriert [receiver] für alle [ACTIONS]. Ab API 33 mit `RECEIVER_EXPORTED`:
+     * `ACTION_USER_PRESENT` wird von `com.android.systemui` (eigene UID, nicht `system`/UID 1000)
+     * gesendet und wird bei `RECEIVER_NOT_EXPORTED` ab Android 14+ still verworfen, sodass die
+     * Engine nach dem Sperren dauerhaft im Zustand `ScreenOff` hängen bliebe. Alle fünf Aktionen
+     * sind geschützte System-Broadcasts (`<protected-broadcast>`), Fremd-Apps können sie nicht
+     * auslösen. Auf API 31/32 bewusst die einfache Variante ohne `ContextCompat` (vermeidet die
+     * nicht gelistete Berechtigung `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`).
      */
     fun register(context: Context, receiver: BroadcastReceiver) {
         val filter = IntentFilter().apply { ACTIONS.forEach(::addAction) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
         } else {
             context.registerReceiver(receiver, filter)
         }
