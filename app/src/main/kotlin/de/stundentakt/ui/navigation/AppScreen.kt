@@ -15,13 +15,12 @@ sealed interface AppScreen {
     data object AppPicker : AppScreen
     data class Onboarding(val fromSettings: Boolean = false) : AppScreen
     data object Settings : AppScreen
-    data object Privacy : AppScreen
 }
 
 /**
  * Bewusst leichter Zustandshalter statt einer Navigationsbibliothek (siehe offene Punkte in
  * docs/plans/08-planverwaltung-ui.md): hält den Editor-Zustand beim Öffnen/Schließen der
- * App-Auswahl stabil und unterstützt Onboarding, Einstellungen und Datenschutz (Plan 09).
+ * App-Auswahl stabil und unterstützt Onboarding und Einstellungen (Plan 09).
  */
 @Stable
 class AppNavigator(initial: AppScreen = AppScreen.Overview) {
@@ -66,11 +65,6 @@ class AppNavigator(initial: AppScreen = AppScreen.Overview) {
         current = AppScreen.Settings
     }
 
-    fun openPrivacy() {
-        editorBeforePicker = null
-        current = AppScreen.Privacy
-    }
-
     /** Liefert true, wenn die Zurück-Taste innerhalb der App verarbeitet wurde. */
     fun navigateBack(): Boolean = when (val screen = current) {
         AppScreen.Overview -> false
@@ -84,10 +78,6 @@ class AppNavigator(initial: AppScreen = AppScreen.Overview) {
         }
         AppScreen.Settings -> {
             openOverview()
-            true
-        }
-        AppScreen.Privacy -> {
-            openSettings()
             true
         }
         is AppScreen.Onboarding -> {

@@ -75,17 +75,8 @@
     <string name="battery_hint_open">Open battery settings</string>
     <string name="battery_hint_dismiss">Dismiss</string>
 
-    <!-- Settings (UI-60, UI-61, FRI-04, PRIV-24) -->
+    <!-- Settings (UI-60, PRIV-24) -->
     <string name="settings_title">Settings</string>
-    <string name="settings_section_friction">Friction gate</string>
-    <string name="settings_friction_hint">The friction gate wait time is fixed at 60 seconds. Changes to the unlock window go through the friction gate.</string>
-
-    <string name="settings_unlock_window_title">Unlock window duration</string>
-    <string name="settings_unlock_window_value">%1$d min</string>
-    <string name="settings_unlock_window_range">1 – 15 min</string>
-    <string name="settings_unlock_window_decrease_cd">Shorten unlock window</string>
-    <string name="settings_unlock_window_increase_cd">Extend unlock window</string>
-    <string name="settings_unlock_window_slider_cd">Unlock window duration in minutes</string>
 
     <string name="settings_section_general">General</string>
     <string name="settings_warnings_title">Warning before blocking</string>
@@ -94,85 +85,13 @@
     <string name="settings_section_permissions">Permissions &amp; setup</string>
     <string name="settings_replay_onboarding">Show onboarding again</string>
 
-    <string name="settings_section_privacy">Privacy &amp; transparency</string>
-    <string name="settings_open_privacy">Privacy and known limits</string>
-    <string name="settings_open_privacy_body">Permissions, technical safeguards, and consciously unsecured bypasses.</string>
-
     <string name="settings_section_data">Data</string>
     <string name="settings_wipe_all_title">Delete all data</string>
-    <string name="settings_wipe_all_body">Removes all plans, usage data, and settings immediately — without friction gate.</string>
+    <string name="settings_wipe_all_body">Removes all plans, usage data, and settings immediately — without waiting.</string>
     <string name="settings_wipe_confirm_title">Delete all data?</string>
-    <string name="settings_wipe_confirm_body">All plans, usage data from the last 24 hours, settings, and onboarding status will be permanently removed. This step needs no friction gate and cannot be undone.</string>
+    <string name="settings_wipe_confirm_body">All plans, usage data from the last 24 hours, settings, and onboarding status will be permanently removed. This step requires no wait time and cannot be undone.</string>
     <string name="settings_wipe_confirm_action">Delete everything</string>
 
     <string name="settings_section_info">About</string>
     <string name="settings_version_label">Version</string>
-
-    <!-- Friction descriptions for settings (UI-41) -->
-    <string name="friction_desc_settings_unlock_window">Changing the unlock window duration</string>
-
-    <!-- Privacy screen (PRIV-40, PRIV-41, ROB-30) -->
-    <string name="privacy_title">Privacy &amp; limits</string>
-    <string name="privacy_intro">Stundentakt is built so data technically cannot leave your device. You do not have to take that on faith: the source code is public and the build is reproducible.</string>
-
-    <string name="privacy_section_cannot">What Stundentakt technically cannot do</string>
-    <string name="privacy_cannot_network">Send or receive any data: the app has no network permissions and removes them via build rules if a library tries to add them.</string>
-    <string name="privacy_cannot_content">Read screen content, text, or input: the Accessibility service only receives app switches.</string>
-    <string name="privacy_cannot_history">Build long-term statistics: usage segments store only the plan ID (no package names) and are deleted after at most 24 hours.</string>
-    <string name="privacy_cannot_friction_tracking">Count friction attempts: cancellations and completed waits in the friction gate are neither stored nor counted.</string>
-    <string name="privacy_cannot_backup">Back up to the cloud or transfer device-to-device: backups are completely disabled.</string>
-    <string name="privacy_cannot_sensors">Access camera, microphone, location, contacts, or clipboard — neither declared nor present in code.</string>
-
-    <string name="privacy_section_permissions">Declared permissions</string>
-    <string name="privacy_perm_label_possible">What it could do</string>
-    <string name="privacy_perm_label_actual">What Stundentakt actually does</string>
-    <string name="privacy_perm_label_blocked">Technical boundary</string>
-
-    <string name="privacy_perm_accessibility_name">BIND_ACCESSIBILITY_SERVICE</string>
-    <string name="privacy_perm_accessibility_title">Accessibility service</string>
-    <string name="privacy_perm_accessibility_possible">Could read screen content, typed text, and UI elements from other apps or perform gestures.</string>
-    <string name="privacy_perm_accessibility_actual">Reacts only to foreground app switches and checks the package name to count the matching time quota.</string>
-    <string name="privacy_perm_accessibility_blocked">Set only on the service itself (only the system may bind it). Window content retrieval is disabled (canRetrieveWindowContent=\"false\"), and there is no network access.</string>
-
-    <string name="privacy_perm_overlay_name">SYSTEM_ALERT_WINDOW</string>
-    <string name="privacy_perm_overlay_title">Display over other apps</string>
-    <string name="privacy_perm_overlay_possible">Could draw windows over any app and intercept touches.</string>
-    <string name="privacy_perm_overlay_actual">Shows the calm blocking screen over a blocked app and briefly shows a small, non-clickable warning banner shortly before a quota ends.</string>
-    <string name="privacy_perm_overlay_blocked">The app does not read anything from the app underneath and yields to incoming calls.</string>
-
-    <string name="privacy_perm_boot_name">RECEIVE_BOOT_COMPLETED</string>
-    <string name="privacy_perm_boot_title">Start after reboot</string>
-    <string name="privacy_perm_boot_possible">Lets the app run code once after the device finishes booting.</string>
-    <string name="privacy_perm_boot_actual">Restores the stored quota state and deletes expired usage segments (older than 24 hours).</string>
-    <string name="privacy_perm_boot_blocked">The receiver is not exported and does not modify other apps or data.</string>
-
-    <string name="privacy_perm_notifications_name">POST_NOTIFICATIONS</string>
-    <string name="privacy_perm_notifications_title">Notifications</string>
-    <string name="privacy_perm_notifications_possible">Allows the app to show notifications in the status bar.</string>
-    <string name="privacy_perm_notifications_actual">Reserved only for optional status notices; the app works fully without this permission.</string>
-    <string name="privacy_perm_notifications_blocked">No push service, no server, no ads.</string>
-
-    <string name="privacy_section_bypasses">Consciously unsecured bypasses</string>
-    <string name="privacy_bypasses_intro">Stundentakt is a self-commitment tool, not protection against an attacker. These gaps are known and intentionally left open:</string>
-
-    <string name="privacy_bypass_uninstall_title">Uninstalling the app</string>
-    <string name="privacy_bypass_uninstall_reason">Would require Device Admin rights; intentionally excluded.</string>
-
-    <string name="privacy_bypass_accessibility_title">Revoking Accessibility permission</string>
-    <string name="privacy_bypass_accessibility_reason">Cannot be prevented; the app only displays the outage visibly in the overview.</string>
-
-    <string name="privacy_bypass_profiles_title">Safe mode / secondary profile / guest mode</string>
-    <string name="privacy_bypass_profiles_reason">Android system features that cannot be blocked.</string>
-
-    <string name="privacy_bypass_browser_title">Same content in a browser (e.g. instagram.com)</string>
-    <string name="privacy_bypass_browser_reason">Would require browser integration or a VPN; both contradict scope and privacy.</string>
-
-    <string name="privacy_bypass_clone_title">Second instance of the same app (app clones, work profile)</string>
-    <string name="privacy_bypass_clone_reason">Different package name or profile; currently not covered.</string>
-
-    <string name="privacy_bypass_other_app_title">Content in another, uncovered app</string>
-    <string name="privacy_bypass_other_app_reason">Fundamental limit of any blocking solution.</string>
-
-    <string name="privacy_bypass_reset_title">Factory resetting the device</string>
-    <string name="privacy_bypass_reset_reason">Obvious.</string>
 </resources>

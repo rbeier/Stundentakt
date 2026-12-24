@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -54,7 +55,7 @@ class SettingsScreenTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun `Freigabefenster aendern braucht das Tor, Vorwarnung nicht`() {
+    fun `Einstellungen zeigen kein Reibungstor, kein Freigabefenster und keine Datenschutz-Ansicht`() {
         val clock = FakeClock()
         val settingsRepo = FakeSettingsRepository(Settings(unlockWindowSeconds = 300))
         val gate = TimedFrictionGate(clock) { settingsRepo.state.value.unlockWindowSeconds }
@@ -84,14 +85,9 @@ class SettingsScreenTest {
         rule.waitForIdle()
         rule.onNodeWithTag(SettingsTags.SCREEN).assertIsDisplayed()
 
-        // FRI-04: Freigabefenster ändern → Reibungstor erscheint; Abbrechen lässt Wert unverändert
-        rule.onNodeWithTag(SettingsTags.LIST).performScrollToNode(hasTestTag(SettingsTags.UNLOCK_WINDOW_DECREASE))
-        rule.onNodeWithTag(SettingsTags.UNLOCK_WINDOW_DECREASE).performClick()
-        rule.waitForIdle()
-        rule.onNodeWithTag(FrictionTags.DESCRIPTION).assertIsDisplayed()
-        rule.onNodeWithTag(FrictionTags.CANCEL).performClick()
-        rule.waitForIdle()
-        assertEquals(300, settingsRepo.state.value.unlockWindowSeconds)
+        rule.onNode(hasText("Reibungstor", substring = true, ignoreCase = true)).assertDoesNotExist()
+        rule.onNode(hasText("Freigabefenster", substring = true, ignoreCase = true)).assertDoesNotExist()
+        rule.onNode(hasText("Datenschutz", substring = true, ignoreCase = true)).assertDoesNotExist()
 
         // Vorwarnung umschalten → kein Tor nötig
         rule.onNodeWithTag(SettingsTags.LIST).performScrollToNode(hasTestTag(SettingsTags.WARNINGS_ROW))
@@ -179,12 +175,10 @@ class SettingsScreenTest {
                         enforcementStatus = EnforcementStatus(true, true, true),
                         appVersion = "0.1.0",
                         onBack = {},
-                        onUnlockWindowChange = {},
                         onWarningsEnabledChange = {},
                         onOpenAccessibilitySettings = {},
                         onOpenOverlaySettings = {},
                         onReplayOnboarding = {},
-                        onOpenPrivacy = {},
                         onWipeAllData = {},
                     )
                 }
@@ -193,7 +187,7 @@ class SettingsScreenTest {
         rule.waitForIdle()
 
         assertTrue(rule.onNodeWithTag(SettingsTags.BACK).getUnclippedBoundsInRoot().height >= 48.dp)
-        assertTrue(rule.onNodeWithTag(SettingsTags.UNLOCK_WINDOW_INCREASE).getUnclippedBoundsInRoot().height >= 48.dp)
-        assertTrue(rule.onNodeWithTag(SettingsTags.UNLOCK_WINDOW_DECREASE).getUnclippedBoundsInRoot().height >= 48.dp)
+        assertTrue(rule.onNodeWithTag(SettingsTags.WARNINGS_ROW).getUnclippedBoundsInRoot().height >= 48.dp)
+        assertTrue(rule.onNodeWithTag(SettingsTags.REPLAY_ONBOARDING).getUnclippedBoundsInRoot().height >= 48.dp)
     }
 }

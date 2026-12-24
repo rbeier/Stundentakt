@@ -24,9 +24,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,7 +43,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -53,24 +50,16 @@ import androidx.compose.ui.unit.dp
 import de.stundentakt.R
 import de.stundentakt.data.Settings
 import de.stundentakt.system.EnforcementStatus
-import de.stundentakt.ui.friction.TimedFrictionGate
-import de.stundentakt.ui.friction.UnlockWindowIndicator
-import kotlin.math.roundToInt
 
 object SettingsTags {
     const val SCREEN = "settings_screen"
     const val LIST = "settings_list"
     const val BACK = "settings_back"
-    const val UNLOCK_WINDOW_VALUE = "settings_unlock_window_value"
-    const val UNLOCK_WINDOW_DECREASE = "settings_unlock_window_decrease"
-    const val UNLOCK_WINDOW_INCREASE = "settings_unlock_window_increase"
-    const val UNLOCK_WINDOW_SLIDER = "settings_unlock_window_slider"
     const val WARNINGS_ROW = "settings_warnings_row"
     const val WARNINGS_SWITCH = "settings_warnings_switch"
     const val STATUS_ACCESSIBILITY = "settings_status_accessibility"
     const val STATUS_OVERLAY = "settings_status_overlay"
     const val REPLAY_ONBOARDING = "settings_replay_onboarding"
-    const val OPEN_PRIVACY = "settings_open_privacy"
     const val WIPE_ALL = "settings_wipe_all"
     const val WIPE_CONFIRM_DIALOG = "settings_wipe_confirm_dialog"
     const val WIPE_CONFIRM_BUTTON = "settings_wipe_confirm_button"
@@ -79,7 +68,7 @@ object SettingsTags {
 }
 
 /**
- * Einstellungsbildschirm (UI-60, UI-61, FRI-04, ONB-05, PRIV-24).
+ * Einstellungsbildschirm (UI-60, ONB-05, PRIV-24).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,15 +77,12 @@ fun SettingsScreen(
     enforcementStatus: EnforcementStatus,
     appVersion: String,
     onBack: () -> Unit,
-    onUnlockWindowChange: (Int) -> Unit,
     onWarningsEnabledChange: (Boolean) -> Unit,
     onOpenAccessibilitySettings: () -> Unit,
     onOpenOverlaySettings: () -> Unit,
     onReplayOnboarding: () -> Unit,
-    onOpenPrivacy: () -> Unit,
     onWipeAllData: () -> Unit,
     modifier: Modifier = Modifier,
-    frictionGate: TimedFrictionGate? = null,
 ) {
     var showWipeDialog by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -144,39 +130,6 @@ fun SettingsScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item(key = "section_friction") {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionHeading(stringResource(R.string.settings_section_friction))
-                    if (frictionGate != null) {
-                        UnlockWindowIndicator(gate = frictionGate, planId = null)
-                    }
-                    Text(
-                        text = stringResource(R.string.settings_friction_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                    val unlockSliderCd = stringResource(R.string.settings_unlock_window_slider_cd)
-                    NumericSettingCard(
-                        title = stringResource(R.string.settings_unlock_window_title),
-                        rangeLabel = stringResource(R.string.settings_unlock_window_range),
-                        value = settings.unlockWindowSeconds,
-                        minValue = SettingsViewModel.MIN_UNLOCK_WINDOW_SECONDS,
-                        maxValue = SettingsViewModel.MAX_UNLOCK_WINDOW_SECONDS,
-                        step = SettingsViewModel.UNLOCK_WINDOW_STEP_SECONDS,
-                        formatValue = { stringResource(R.string.settings_unlock_window_value, it / 60) },
-                        decreaseCd = stringResource(R.string.settings_unlock_window_decrease_cd),
-                        increaseCd = stringResource(R.string.settings_unlock_window_increase_cd),
-                        sliderCd = unlockSliderCd,
-                        valueTag = SettingsTags.UNLOCK_WINDOW_VALUE,
-                        decreaseTag = SettingsTags.UNLOCK_WINDOW_DECREASE,
-                        increaseTag = SettingsTags.UNLOCK_WINDOW_INCREASE,
-                        sliderTag = SettingsTags.UNLOCK_WINDOW_SLIDER,
-                        onCommitValue = onUnlockWindowChange,
-                    )
-                }
-            }
-
             item(key = "section_general") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SectionHeading(stringResource(R.string.settings_section_general))
@@ -267,26 +220,6 @@ fun SettingsScreen(
                                 onClick = onReplayOnboarding,
                             )
                         }
-                    }
-                }
-            }
-
-            item(key = "section_privacy") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionHeading(stringResource(R.string.settings_section_privacy))
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    ) {
-                        ClickableSettingRow(
-                            title = stringResource(R.string.settings_open_privacy),
-                            subtitle = stringResource(R.string.settings_open_privacy_body),
-                            highlightError = false,
-                            showChevron = true,
-                            tag = SettingsTags.OPEN_PRIVACY,
-                            onClick = onOpenPrivacy,
-                        )
                     }
                 }
             }
@@ -428,115 +361,6 @@ private fun ClickableSettingRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
-        }
-    }
-}
-
-@Composable
-private fun NumericSettingCard(
-    title: String,
-    rangeLabel: String,
-    value: Int,
-    minValue: Int,
-    maxValue: Int,
-    step: Int,
-    formatValue: @Composable (Int) -> String,
-    decreaseCd: String,
-    increaseCd: String,
-    sliderCd: String,
-    valueTag: String,
-    decreaseTag: String,
-    increaseTag: String,
-    sliderTag: String,
-    onCommitValue: (Int) -> Unit,
-) {
-    // Vorschau nur während des Ziehens; nach Loslassen wird auf den gespeicherten Stand zurückgesetzt.
-    var dragPreview by remember(value) { mutableStateOf<Int?>(null) }
-    val displayValue = dragPreview ?: value
-    val stepsCount = ((maxValue - minValue) / step) - 1
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = rangeLabel,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Text(
-                    text = formatValue(displayValue),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag(valueTag),
-                )
-            }
-
-            Slider(
-                value = displayValue.toFloat(),
-                onValueChange = { raw ->
-                    val snapped = minValue + (((raw - minValue) / step).roundToInt() * step)
-                    dragPreview = snapped.coerceIn(minValue, maxValue)
-                },
-                onValueChangeFinished = {
-                    val target = dragPreview
-                    dragPreview = null
-                    if (target != null && target != value) {
-                        onCommitValue(target)
-                    }
-                },
-                valueRange = minValue.toFloat()..maxValue.toFloat(),
-                steps = stepsCount.coerceAtLeast(0),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = sliderCd }
-                    .testTag(sliderTag),
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                OutlinedButton(
-                    onClick = { onCommitValue((value - step).coerceAtLeast(minValue)) },
-                    enabled = value > minValue,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .semantics { contentDescription = decreaseCd }
-                        .testTag(decreaseTag),
-                ) {
-                    Text("−")
-                }
-                OutlinedButton(
-                    onClick = { onCommitValue((value + step).coerceAtMost(maxValue)) },
-                    enabled = value < maxValue,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .semantics { contentDescription = increaseCd }
-                        .testTag(increaseTag),
-                ) {
-                    Text("+")
-                }
-            }
         }
     }
 }

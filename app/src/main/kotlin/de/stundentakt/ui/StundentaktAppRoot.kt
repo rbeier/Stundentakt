@@ -47,7 +47,6 @@ import de.stundentakt.ui.onboarding.SystemSettingsIntents
 import de.stundentakt.ui.overview.OverviewScreen
 import de.stundentakt.ui.overview.OverviewStatusHeader
 import de.stundentakt.ui.overview.OverviewViewModel
-import de.stundentakt.ui.settings.PrivacyScreen
 import de.stundentakt.ui.settings.SettingsScreen
 import de.stundentakt.ui.settings.SettingsViewModel
 import de.stundentakt.ui.theme.StundentaktTheme
@@ -137,13 +136,11 @@ fun StundentaktAppRoot(
             scope = scope,
         )
     }
-    val settingsViewModel = remember(settingsRepository, resolvedGatedSettings, frictionCoordinator, onWipeAllData) {
+    val settingsViewModel = remember(settingsRepository, resolvedGatedSettings, onWipeAllData) {
         SettingsViewModel(
             settingsRepository = settingsRepository,
             gatedSettingsRepository = resolvedGatedSettings,
-            frictionCoordinator = frictionCoordinator,
             onWipeAllData = onWipeAllData,
-            resources = resources,
             scope = scope,
         )
     }
@@ -313,24 +310,16 @@ fun StundentaktAppRoot(
                             settings = settings,
                             enforcementStatus = enforcementStatus,
                             appVersion = appVersion,
-                            frictionGate = frictionGate,
                             onBack = { navigator.openOverview() },
-                            onUnlockWindowChange = settingsViewModel::setUnlockWindowSeconds,
                             onWarningsEnabledChange = settingsViewModel::setWarningsEnabled,
                             onOpenAccessibilitySettings = openAccessibility,
                             onOpenOverlaySettings = openOverlay,
                             onReplayOnboarding = { navigator.openOnboarding(fromSettings = true) },
-                            onOpenPrivacy = { navigator.openPrivacy() },
                             onWipeAllData = {
                                 settingsViewModel.wipeAllData {
                                     navigator.openOnboarding(fromSettings = false)
                                 }
                             },
-                        )
-                    }
-                    AppScreen.Privacy -> {
-                        PrivacyScreen(
-                            onBack = { navigator.openSettings() },
                         )
                     }
                 }
