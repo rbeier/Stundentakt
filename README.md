@@ -50,6 +50,7 @@ leeres Android-Projekt mit Build-Wächtern und Teststack, noch ohne Fachlogik.
 | [docs/adr/](docs/adr/README.md) | 13 Entscheidungen mit Kontext und verworfenen Alternativen |
 | [docs/plans/](docs/plans/README.md) | 11 Arbeitspakete mit Schnittstellenverträgen und Testfällen |
 | [docs/messungen/](docs/messungen/) | Messberichte, derzeit der ausstehende Spike-Bericht |
+| [docs/bildsprache.md](docs/bildsprache.md) | App-Icon „Stundenstück“ und Gestaltungsregeln für weitere Projektgrafiken |
 
 Nächster Schritt ist [Plan 00](docs/plans/00-spike-vordergrunderkennung.md): eine Messung
 auf echtem Gerät, ob Androids Fensterwechsel-Ereignisse zuverlässig genug sind. Davon hängt
