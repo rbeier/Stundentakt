@@ -25,7 +25,6 @@ import kotlinx.coroutines.sync.withLock
 data class PlanOverviewItem(
     val plan: Plan,
     val status: PlanStatus,
-    val consumedTodaySeconds: Int,
     val apps: List<InstalledAppInfo>,
     val nextApplicableAtWallMillis: Long?,
 )
@@ -75,7 +74,7 @@ class OverviewViewModel(
         }
     }
 
-    /** Aktualisiert Status, Restzeit und heutigen Verbrauch (wird live aufgerufen, UI-17). */
+    /** Aktualisiert Status und Restzeit (wird live aufgerufen, UI-17). */
     suspend fun refresh() = refreshMutex.withLock {
         val nowWall = clock.wallClockMillis()
         val fromWall = nowWall - LOOKBACK_MILLIS
@@ -84,7 +83,6 @@ class OverviewViewModel(
         val items = latestPlans.map { plan ->
             val segments = usageRepository.segmentsBetween(plan.id, fromWall, toWall)
             val status = quotaCalculator.status(plan, segments)
-            val consumedToday = usageRepository.consumedTodaySeconds(plan.id)
             val apps = plan.apps.map { pkg ->
                 appInfoCache[pkg] ?: InstalledAppInfo(pkg, pkg.value, null, isInstalled = false)
             }
@@ -96,7 +94,6 @@ class OverviewViewModel(
             PlanOverviewItem(
                 plan = plan,
                 status = status,
-                consumedTodaySeconds = consumedToday,
                 apps = apps,
                 nextApplicableAtWallMillis = nextApplicable,
             )

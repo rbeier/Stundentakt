@@ -41,7 +41,6 @@ class FakeUsageRepository : UsageRepository {
         appended += segment
     }
     override suspend fun pruneOlderThan(wallMillis: Long) = 0
-    override suspend fun consumedTodaySeconds(planId: PlanId) = 0
 }
 
 class FakeSettingsRepository(initial: Settings = Settings()) : SettingsRepository {

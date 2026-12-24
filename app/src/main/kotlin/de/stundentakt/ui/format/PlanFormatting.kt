@@ -167,26 +167,6 @@ object PlanFormatting {
         }
     }
 
-    /** Für den heutigen Gesamtverbrauch in der Übersicht (UI-16). */
-    fun formatConsumedDuration(resources: Resources, seconds: Int): String {
-        val safe = seconds.coerceAtLeast(0)
-        return when {
-            safe == 0 -> resources.getString(R.string.duration_min_short, 0)
-            safe < 60 -> resources.getString(R.string.duration_seconds_short, safe)
-            safe < 3600 -> resources.getString(R.string.duration_min_short, (safe + 59) / 60)
-            else -> {
-                val totalMinutes = (safe + 59) / 60
-                val hours = totalMinutes / 60
-                val mins = totalMinutes % 60
-                if (mins == 0) {
-                    resources.getString(R.string.duration_hour_short, hours)
-                } else {
-                    resources.getString(R.string.duration_hour_min_short, hours, mins)
-                }
-            }
-        }
-    }
-
     /** Formatiert die Wartezeit beim gleitenden Fenster (MEAS-51). */
     fun formatSlidingNextFree(resources: Resources, seconds: Int): String {
         if (seconds < 60) return resources.getString(R.string.overview_reset_sliding_less_minute)

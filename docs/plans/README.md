@@ -144,7 +144,6 @@ interface UsageRepository {
     suspend fun segmentsBetween(planId: PlanId, fromWallMillis: Long, toWallMillis: Long): List<UsageSegment>
     suspend fun append(segment: UsageSegment)
     suspend fun pruneOlderThan(wallMillis: Long): Int
-    suspend fun consumedTodaySeconds(planId: PlanId): Int
 }
 
 data class Settings(

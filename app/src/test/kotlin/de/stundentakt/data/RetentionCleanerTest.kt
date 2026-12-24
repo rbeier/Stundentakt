@@ -17,7 +17,6 @@ private class RecordingUsageRepository(var failNext: Boolean = false) : UsageRep
     override suspend fun segmentsBetween(planId: PlanId, fromWallMillis: Long, toWallMillis: Long) =
         emptyList<UsageSegment>()
     override suspend fun append(segment: UsageSegment) = Unit
-    override suspend fun consumedTodaySeconds(planId: PlanId) = 0
     override suspend fun pruneOlderThan(wallMillis: Long): Int {
         if (failNext) {
             failNext = false

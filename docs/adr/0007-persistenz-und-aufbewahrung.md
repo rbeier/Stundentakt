@@ -22,13 +22,13 @@ nicht anhäufen will.
 ## Optionen Aufbewahrung
 
 - Nichts speichern außer dem Zählerstand — gleitende Fenster wären damit unmöglich.
-- Nur heute — reicht für gleitende Fenster bis 24 h und erlaubt eine Tagesanzeige.
+- Nur heute — reicht für gleitende Fenster bis 24 h.
 - 7 bis 30 Tage Verlauf — legt ein detailliertes Nutzungsprofil an.
 
 ## Entscheidung
 
 Room als Persistenz. Nutzungssegmente werden **maximal 24 Stunden** aufbewahrt und danach
-gelöscht. Sichtbar ist nur der aktuelle Fensterstand und der heutige Gesamtverbrauch je Plan.
+gelöscht. Sichtbar ist nur der aktuelle Fensterstand je Plan (keine Tagesanzeige).
 
 ## Konsequenzen
 

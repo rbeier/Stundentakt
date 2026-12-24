@@ -5,8 +5,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.stundentakt.data.db.AppDatabase
 import de.stundentakt.domain.PlanId
 import de.stundentakt.domain.UsageSegment
-import java.time.ZoneId
-import java.time.ZonedDateTime
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -27,7 +25,7 @@ class UsageRepositoryTest {
     fun setUp() = runBlocking {
         db = inMemoryDatabase(ApplicationProvider.getApplicationContext())
         plans = RoomPlanRepository(db.planDao())
-        usage = RoomUsageRepository(db.usageSegmentDao(), clock)
+        usage = RoomUsageRepository(db.usageSegmentDao())
         planId = plans.upsert(newPlan())
     }
 
@@ -125,69 +123,6 @@ class UsageRepositoryTest {
         usage.append(segment(planId, clock.wall - 23 * HOUR, MINUTE))
         assertEquals(1, RetentionCleaner(usage, clock).run())
         assertEquals(1, usage.segmentsBetween(planId, 0, Long.MAX_VALUE).size)
-    }
-
-    // --- consumedTodaySeconds -------------------------------------------------------------
-
-    private fun at(zone: String, y: Int, m: Int, d: Int, h: Int, min: Int = 0) =
-        ZonedDateTime.of(y, m, d, h, min, 0, 0, ZoneId.of(zone)).toInstant().toEpochMilli()
-
-    @Test
-    fun consumedTodayUsesLocalMidnightNotUtc() = runBlocking {
-        val berlin = "Europe/Berlin"
-        clock.zone = ZoneId.of(berlin)
-        clock.wall = at(berlin, 2027, 1, 15, 10)
-        // 00:30 Ortszeit = 23:30 UTC des Vortags: gehört in den heutigen Tag.
-        usage.append(segment(planId, at(berlin, 2027, 1, 15, 0, 30), 10 * MINUTE))
-        // 23:30 Ortszeit gestern = 22:30 UTC: gehört nicht dazu.
-        usage.append(segment(planId, at(berlin, 2027, 1, 14, 23, 30), 10 * MINUTE))
-        // Zehn Uhr UTC-Vortag-Mitternacht-Falle: 01:30 Ortszeit heute = 00:30 UTC heute.
-        usage.append(segment(planId, at(berlin, 2027, 1, 15, 1, 30), 5 * MINUTE))
-        assertEquals(15 * 60, usage.consumedTodaySeconds(planId))
-    }
-
-    @Test
-    fun consumedTodayInUtcMinus8ExcludesSegmentThatIsAlreadyTomorrowInUtc() = runBlocking {
-        val la = "America/Los_Angeles"
-        clock.zone = ZoneId.of(la)
-        clock.wall = at(la, 2027, 1, 15, 20)
-        // 17:00 Ortszeit = 01:00 UTC am 16.: lokal heute.
-        usage.append(segment(planId, at(la, 2027, 1, 15, 17), 20 * MINUTE))
-        // 22:00 Ortszeit des Vortags = 06:00 UTC heute: UTC-heute, lokal gestern.
-        usage.append(segment(planId, at(la, 2027, 1, 14, 22), 20 * MINUTE))
-        assertEquals(20 * 60, usage.consumedTodaySeconds(planId))
-    }
-
-    @Test
-    fun consumedTodayClipsSegmentAcrossMidnight() = runBlocking {
-        val berlin = "Europe/Berlin"
-        clock.zone = ZoneId.of(berlin)
-        clock.wall = at(berlin, 2027, 1, 15, 9)
-        // 23:50 .. 00:10: nur die 10 Minuten nach Mitternacht zählen.
-        usage.append(segment(planId, at(berlin, 2027, 1, 14, 23, 50), 20 * MINUTE))
-        assertEquals(10 * 60, usage.consumedTodaySeconds(planId))
-    }
-
-    @Test
-    fun consumedTodayRoundsUpAndIsPerPlan() = runBlocking {
-        val other = plans.upsert(newPlan(name = "andere"))
-        clock.wall = 10 * HOUR
-        usage.append(segment(planId, 9 * HOUR, 1_500))
-        usage.append(segment(planId, 9 * HOUR + MINUTE, 1_000))
-        usage.append(segment(other, 9 * HOUR, HOUR))
-        assertEquals(3, usage.consumedTodaySeconds(planId)) // 2.5 s -> 3
-        assertEquals(0, usage.consumedTodaySeconds(PlanId(12345)))
-    }
-
-    @Test
-    fun consumedTodayOnDstDayUsesActualDayLength() = runBlocking {
-        val berlin = "Europe/Berlin"
-        clock.zone = ZoneId.of(berlin)
-        // 2027-03-28: Sommerzeit beginnt (23-h-Tag). Segment 00:30..01:30 Ortszeit (vor der Umstellung).
-        clock.wall = at(berlin, 2027, 3, 28, 12)
-        usage.append(segment(planId, at(berlin, 2027, 3, 28, 0, 30), 30 * MINUTE))
-        usage.append(segment(planId, at(berlin, 2027, 3, 27, 23, 0), 30 * MINUTE)) // Vortag
-        assertEquals(30 * 60, usage.consumedTodaySeconds(planId))
     }
 
     // --- PRIV-20 / PRIV-31 ----------------------------------------------------------------

@@ -31,7 +31,6 @@
     <string name="overview_reset_sliding_hours_minutes">1 min available again in %1$d h %2$d min</string>
     <string name="overview_reset_sliding_idle">sliding window (%1$s)</string>
     <string name="overview_applicable_from">active from %1$s</string>
-    <string name="overview_consumed_today">Today: %1$s</string>
     <string name="overview_app_uninstalled_cd">%1$s (uninstalled)</string>
     <string name="overview_apps_summary_cd">Apps: %1$s</string>
     <string name="overview_plan_card_open_cd">Edit plan %1$s</string>

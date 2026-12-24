@@ -86,7 +86,7 @@ class SettingsRepositoryTest {
         val db: AppDatabase = inMemoryDatabase(ApplicationProvider.getApplicationContext())
         try {
             val plans = RoomPlanRepository(db.planDao())
-            val usage = RoomUsageRepository(db.usageSegmentDao(), TestClock())
+            val usage = RoomUsageRepository(db.usageSegmentDao())
             val id = plans.upsert(newPlan(apps = setOf("com.a", "com.b"), periods = listOf(de.stundentakt.domain.ActivePeriod(weekdays, 0, 60))))
             usage.append(segment(id, 1_000, 5_000))
             settings.update { it.copy(unlockWindowSeconds = 60, warningsEnabled = false) }

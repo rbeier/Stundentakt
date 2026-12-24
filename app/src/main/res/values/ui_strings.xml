@@ -31,7 +31,6 @@
     <string name="overview_reset_sliding_hours_minutes">in %1$d Std. %2$d Min. wieder 1 Min. verfügbar</string>
     <string name="overview_reset_sliding_idle">gleitendes Fenster (%1$s)</string>
     <string name="overview_applicable_from">gilt ab %1$s</string>
-    <string name="overview_consumed_today">Heute: %1$s</string>
     <string name="overview_app_uninstalled_cd">%1$s (deinstalliert)</string>
     <string name="overview_apps_summary_cd">Apps: %1$s</string>
     <string name="overview_plan_card_open_cd">Plan %1$s bearbeiten</string>

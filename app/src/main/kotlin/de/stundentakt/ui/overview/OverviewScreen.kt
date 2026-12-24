@@ -76,7 +76,6 @@ object OverviewTags {
     fun planCard(id: Long) = "overview_plan_card_$id"
     fun planStatus(id: Long) = "overview_plan_status_$id"
     fun planReset(id: Long) = "overview_plan_reset_$id"
-    fun planToday(id: Long) = "overview_plan_today_$id"
     fun planMenu(id: Long) = "overview_plan_menu_$id"
     fun planPauseResume(id: Long) = "overview_plan_pause_resume_$id"
     fun planDelete(id: Long) = "overview_plan_delete_$id"
@@ -477,15 +476,6 @@ private fun PlanOverviewCard(
                         }
                     }
                 }
-
-                // UI-16: heutiger Gesamtverbrauch als kleine Zeile
-                val todayStr = PlanFormatting.formatConsumedDuration(resources, item.consumedTodaySeconds)
-                Text(
-                    text = stringResource(R.string.overview_consumed_today, todayStr),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = secondaryContentColor,
-                    modifier = Modifier.testTag(OverviewTags.planToday(plan.id.value)),
-                )
             }
         }
     }

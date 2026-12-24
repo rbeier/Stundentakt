@@ -29,7 +29,7 @@ class PlanRepositoryTest {
     fun setUp() {
         db = inMemoryDatabase(ApplicationProvider.getApplicationContext())
         plans = RoomPlanRepository(db.planDao())
-        usage = RoomUsageRepository(db.usageSegmentDao(), TestClock())
+        usage = RoomUsageRepository(db.usageSegmentDao())
     }
 
     @After

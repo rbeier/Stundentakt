@@ -64,7 +64,7 @@ class MigrationTest {
             assertEquals(setOf(PackageName("com.alt.a"), PackageName("com.alt.b")), plan.apps)
             assertEquals(7200, plan.windowLengthSeconds)
             assertEquals(setOf(java.time.DayOfWeek.MONDAY, java.time.DayOfWeek.TUESDAY), plan.activePeriods.single().days)
-            val segments = RoomUsageRepository(db.usageSegmentDao(), TestClock()).segmentsBetween(PlanId(1), 0, 10_000)
+            val segments = RoomUsageRepository(db.usageSegmentDao()).segmentsBetween(PlanId(1), 0, 10_000)
             assertEquals("7", segments.single().bootId)
         } finally {
             db.close()

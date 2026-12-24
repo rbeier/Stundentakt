@@ -52,7 +52,6 @@ Instrumentierte Tests gegen echtes SQLite:
 - `segmentsBetween` liefert auch Segmente, die das Intervall nur **schneiden**, nicht nur
   vollständig enthaltene — klassischer Randfehler.
 - `pruneOlderThan`: Segment mit 23 h 59 min bleibt, mit 24 h 01 min verschwindet.
-- `consumedTodaySeconds` rechnet an der Tagesgrenze der Ortszeit, nicht in UTC.
 - Migrationstest von Version 1 auf die aktuelle Version mit echten Daten.
 - `observePlans` liefert nach einem `upsert` einen neuen Wert (mit Turbine geprüft).
 - DataStore: Standardwerte, Aktualisierung, Beobachtung.
@@ -118,10 +117,7 @@ Instrumentierte Tests gegen echtes SQLite:
   mitten im Segment lässt es nicht aus dem Blick geraten.
 - **`pruneOlderThan(t)`:** löscht Segmente, deren (wirksames) Ende **vor** `t` liegt; liefert die
   Anzahl. Der `RetentionCleaner` übergibt `jetzt - 24 h`.
-- **`consumedTodaySeconds`:** Tag = Ortsmitternacht bis nächste Ortsmitternacht in der Zone der
-  `Clock` (23-/25-h-Tage stimmen). Ein Segment über Mitternacht zählt nur mit seinem heutigen
-  Anteil; Dauer = monotones Delta, platziert ab `startWallMillis`; Summe in Millisekunden, dann
-  aufgerundet.
+- **`consumedTodaySeconds`:** nachträglich entfernt, da die Tagesanzeige (`UI-16`) entfallen ist.
 - **`append` für gelöschten Plan:** wird still verworfen (die Engine kann mit dem Löschen
   wettlaufen; ein Fremdschlüsselfehler darf sie nicht abstürzen lassen).
 - **`RetentionCleaner`:** `run()` löscht einmal; `runPeriodically()` löscht sofort und dann alle

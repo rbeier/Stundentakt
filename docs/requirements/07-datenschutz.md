@@ -49,7 +49,7 @@ Entscheidungen: [ADR-0006](../adr/0006-kein-netzwerkzugriff.md),
 |---|---|---|
 | Pläne (Name, Apps, Kontingent, Fenster, Geltungszeiten) | Kernfunktion | bis zum Löschen durch den Nutzer |
 | Verbrauch je Plan im aktuellen Fenster | Abrechnung | bis zum Fensterwechsel |
-| Nutzungssegmente (Plan-ID, Start, Ende) | gleitende Fenster, Tagesanzeige | **maximal 24 Stunden**, dann gelöscht |
+| Nutzungssegmente (Plan-ID, Start, Ende) | gleitende Fenster und Restkontingent | **maximal 24 Stunden**, dann gelöscht |
 | Einstellungen (Freigabefenster, Vorwarnung) | Konfiguration | bis zur Änderung |
 
 - **PRIV-20** (MUSS) Segmente speichern die **Plan-ID**, nicht den Paketnamen. Wer die
@@ -65,8 +65,8 @@ Entscheidungen: [ADR-0006](../adr/0006-kein-netzwerkzugriff.md),
 
 ## Keine Langzeitstatistik
 
-- **PRIV-30** (MUSS) Sichtbar ist nur der Verbrauch des aktuellen Fensters und die Summe
-  des heutigen Tages je Plan.
+- **PRIV-30** (MUSS) Sichtbar ist nur das Restkontingent des aktuellen Fensters je Plan;
+  es gibt keine Tages- oder Verbrauchsübersicht.
 - **PRIV-31** (MUSS) Es gibt keinen Verlauf über mehrere Tage, keine Diagramme, keinen
   Export. Begründung: Ein Nutzungsprofil auf dem Gerät ist ein Datenschutzrisiko ohne
   Gegenwert für das Ziel der App.

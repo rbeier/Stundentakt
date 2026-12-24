@@ -39,7 +39,6 @@ internal class FakePlanRepository(initial: List<Plan> = emptyList()) : PlanRepos
 
 internal class FakeUsageRepository(
     private val segments: MutableList<UsageSegment> = mutableListOf(),
-    private val consumedTodayByPlan: MutableMap<PlanId, Int> = mutableMapOf(),
 ) : UsageRepository {
     override suspend fun segmentsBetween(planId: PlanId, fromWallMillis: Long, toWallMillis: Long): List<UsageSegment> =
         segments.filter { it.planId == planId && it.endWallMillis >= fromWallMillis && it.startWallMillis <= toWallMillis }
@@ -53,8 +52,6 @@ internal class FakeUsageRepository(
         segments.removeAll { it.endWallMillis < wallMillis }
         return before - segments.size
     }
-
-    override suspend fun consumedTodaySeconds(planId: PlanId): Int = consumedTodayByPlan[planId] ?: 0
 }
 
 internal class FakeSettingsRepository(initial: Settings = Settings()) : SettingsRepository {

@@ -21,5 +21,4 @@ internal class FakeUsageRepository(private val segments: List<UsageSegment>) : U
 
     override suspend fun append(segment: UsageSegment) = Unit
     override suspend fun pruneOlderThan(wallMillis: Long): Int = 0
-    override suspend fun consumedTodaySeconds(planId: PlanId): Int = 0
 }

@@ -51,7 +51,7 @@ open class AppContainer(context: Context, private val scope: CoroutineScope) {
     }
 
     open val planRepository: PlanRepository by lazy { RoomPlanRepository(database.planDao()) }
-    open val usageRepository: UsageRepository by lazy { RoomUsageRepository(database.usageSegmentDao(), clock) }
+    open val usageRepository: UsageRepository by lazy { RoomUsageRepository(database.usageSegmentDao()) }
     open val settingsRepository: SettingsRepository by lazy { DataStoreSettingsRepository(settingsStore) }
     open val appFlagsRepository: AppFlagsRepository by lazy { DataStoreAppFlagsRepository(settingsStore) }
     open val retentionCleaner: RetentionCleaner by lazy { RetentionCleaner(usageRepository, clock) }

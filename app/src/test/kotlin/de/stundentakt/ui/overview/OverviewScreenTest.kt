@@ -75,11 +75,10 @@ class OverviewScreenTest {
     private fun createViewModel(
         plans: List<Plan>,
         segments: MutableList<UsageSegment> = mutableListOf(),
-        consumedToday: MutableMap<PlanId, Int> = mutableMapOf(),
     ): Triple<OverviewViewModel, FakePlanRepository, GatedPlanRepository> {
         val repo = FakePlanRepository(plans)
         val gated = GatedPlanRepository(repo, gate)
-        val usage = FakeUsageRepository(segments, consumedToday)
+        val usage = FakeUsageRepository(segments)
         val context = ApplicationProvider.getApplicationContext<Context>()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val vm = OverviewViewModel(
@@ -98,7 +97,7 @@ class OverviewScreenTest {
     }
 
     @Test
-    fun `zeigt Restzeit, erschoepft, pausiert, gilt ab und heutigen Verbrauch korrekt`() {
+    fun `zeigt Restzeit, erschoepft, pausiert und gilt ab korrekt`() {
         val activePlan = Plan(
             id = PlanId(1),
             name = "Social Media",
@@ -159,8 +158,7 @@ class OverviewScreenTest {
                 bootId = clock.bootId(),
             ),
         )
-        val consumedToday = mutableMapOf(PlanId(1) to 720, PlanId(2) to 300)
-        val (vm, _, _) = createViewModel(listOf(activePlan, exhaustedPlan, pausedPlan, inactivePeriodPlan), segments, consumedToday)
+        val (vm, _, _) = createViewModel(listOf(activePlan, exhaustedPlan, pausedPlan, inactivePeriodPlan), segments)
 
         rule.setContent {
             MaterialTheme {
@@ -177,10 +175,9 @@ class OverviewScreenTest {
         }
         rule.waitForIdle()
 
-        // Aktiv mit Restzeit + Reset + Heute
+        // Aktiv mit Restzeit + Reset
         rule.onNodeWithTag(OverviewTags.planStatus(1), useUnmergedTree = true).assertTextContains("3 min übrig", substring = true)
         rule.onNodeWithTag(OverviewTags.planReset(1), useUnmergedTree = true).assertTextContains("11:00", substring = true)
-        rule.onNodeWithTag(OverviewTags.planToday(1), useUnmergedTree = true).assertTextContains("12 min", substring = true)
 
         // Erschöpft
         rule.onNodeWithTag(OverviewTags.planStatus(2), useUnmergedTree = true).assertTextContains("Kontingent erschöpft", substring = true)
