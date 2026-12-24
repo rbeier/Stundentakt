@@ -60,8 +60,11 @@
     <string name="warning_accessibility_disabled_title">Enforcement not active</string>
     <string name="warning_accessibility_disabled_body">The Accessibility permission is turned off. While it is missing, no plan is enforced.</string>
     <string name="warning_accessibility_disconnected_title">Accessibility service not connected</string>
-    <string name="warning_accessibility_disconnected_body">The service is enabled, but currently not connected to the system. Check the system setting if this persists.</string>
+    <string name="warning_accessibility_disconnected_body">The service appears enabled in Android, but is not connected (e.g. after an update or dev build). Turn "Stundentakt" off and back on in Accessibility settings.</string>
     <string name="warning_accessibility_action">Open Accessibility</string>
+    <string name="alert_permission_rebind_title">Re-enable permission</string>
+    <string name="alert_permission_rebind_body">The Accessibility permission is shown as enabled in Android, but the service is not connected (common after an update or dev build). Please turn "Stundentakt" off and back on in Accessibility settings.</string>
+    <string name="alert_permission_rebind_dismiss">Close</string>
 
     <string name="warning_overlay_missing_title">Overlay permission missing</string>
     <string name="warning_overlay_missing_body">Without Display over other apps, the blocking screen cannot be shown; when a quota runs out, Stundentakt returns to the home screen.</string>

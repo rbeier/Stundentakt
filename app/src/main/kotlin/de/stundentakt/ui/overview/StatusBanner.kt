@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -20,6 +21,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -38,6 +44,9 @@ object StatusBannerTags {
     const val BATTERY_HINT = "banner_battery_hint"
     const val BATTERY_ACTION = "banner_battery_action"
     const val BATTERY_DISMISS = "banner_battery_dismiss"
+    const val PERMISSION_REBIND_DIALOG = "dialog_permission_rebind"
+    const val PERMISSION_REBIND_CONFIRM = "dialog_permission_rebind_confirm"
+    const val PERMISSION_REBIND_DISMISS = "dialog_permission_rebind_dismiss"
 }
 
 /**
@@ -57,6 +66,46 @@ fun OverviewStatusHeader(
 ) {
     val showAccessibilityWarning = !enforcementStatus.enforcing
     val showOverlayWarning = !enforcementStatus.overlayPermissionGranted
+    val needsAccessibilityRebind = enforcementStatus.serviceEnabled && !enforcementStatus.serviceConnected
+
+    var rebindAlertDismissed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(needsAccessibilityRebind) {
+        if (!needsAccessibilityRebind) {
+            rebindAlertDismissed = false
+        }
+    }
+
+    if (needsAccessibilityRebind && !rebindAlertDismissed) {
+        AlertDialog(
+            modifier = Modifier.testTag(StatusBannerTags.PERMISSION_REBIND_DIALOG),
+            onDismissRequest = { rebindAlertDismissed = true },
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_warning),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            },
+            title = { Text(stringResource(R.string.alert_permission_rebind_title)) },
+            text = { Text(stringResource(R.string.alert_permission_rebind_body)) },
+            confirmButton = {
+                Button(
+                    onClick = onOpenAccessibilitySettings,
+                    modifier = Modifier.testTag(StatusBannerTags.PERMISSION_REBIND_CONFIRM),
+                ) {
+                    Text(stringResource(R.string.warning_accessibility_action))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { rebindAlertDismissed = true },
+                    modifier = Modifier.testTag(StatusBannerTags.PERMISSION_REBIND_DISMISS),
+                ) {
+                    Text(stringResource(R.string.alert_permission_rebind_dismiss))
+                }
+            },
+        )
+    }
 
     if (!showAccessibilityWarning && !showOverlayWarning && !showBatteryHint) return
 

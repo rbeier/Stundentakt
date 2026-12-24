@@ -163,4 +163,53 @@ class StatusBannerTest {
         assertTrue(flags.state.value.batteryHintDismissed)
         rule.onNodeWithTag(StatusBannerTags.BATTERY_HINT).assertDoesNotExist()
     }
+
+    @Test
+    fun `Alert erscheint wenn Dienst angehakt aber nicht verbunden ist und verschwindet nach Verbindung`() {
+        val clock = FakeClock()
+        val plans = FakePlanRepository(listOf(samplePlan(1, "Social")))
+        val gate = TimedFrictionGate(clock) { 300 }
+        val flags = FakeAppFlagsRepository(AppFlags(onboardingCompleted = true))
+        val status = MutableStateFlow(
+            EnforcementStatus(serviceEnabled = true, serviceConnected = false, overlayPermissionGranted = true),
+        )
+        var accClicks = 0
+
+        rule.setContent {
+            StundentaktAppRoot(
+                clock = clock,
+                planRepository = plans,
+                gatedPlanRepository = GatedPlanRepository(plans, gate),
+                usageRepository = FakeUsageRepository(),
+                settingsRepository = FakeSettingsRepository(),
+                appFlagsRepository = flags,
+                enforcementStatusFlow = status,
+                frictionCoordinator = FrictionCoordinator(),
+                frictionGate = gate,
+                appCatalog = FakeAppCatalog(),
+                manufacturer = "Google",
+                onOpenAccessibilitySettings = { accClicks++ },
+            )
+        }
+        rule.waitForIdle()
+
+        rule.onNodeWithTag(StatusBannerTags.PERMISSION_REBIND_DIALOG).assertIsDisplayed()
+        rule.onNodeWithTag(StatusBannerTags.PERMISSION_REBIND_CONFIRM).performClick()
+        assertEquals(1, accClicks)
+
+        // Wegklicken schließt den Dialog, Warnkarte bleibt bestehen
+        rule.onNodeWithTag(StatusBannerTags.PERMISSION_REBIND_DISMISS).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag(StatusBannerTags.PERMISSION_REBIND_DIALOG).assertDoesNotExist()
+        rule.onNodeWithTag(StatusBannerTags.ACCESSIBILITY_WARNING).assertIsDisplayed()
+
+        // Verbindung wiederhergestellt → Warnkarte weg; bei erneutem Abbruch erscheint der Alert wieder
+        status.value = EnforcementStatus(serviceEnabled = true, serviceConnected = true, overlayPermissionGranted = true)
+        rule.waitForIdle()
+        rule.onNodeWithTag(StatusBannerTags.ACCESSIBILITY_WARNING).assertDoesNotExist()
+
+        status.value = EnforcementStatus(serviceEnabled = true, serviceConnected = false, overlayPermissionGranted = true)
+        rule.waitForIdle()
+        rule.onNodeWithTag(StatusBannerTags.PERMISSION_REBIND_DIALOG).assertIsDisplayed()
+    }
 }

@@ -60,8 +60,11 @@
     <string name="warning_accessibility_disabled_title">Durchsetzung nicht aktiv</string>
     <string name="warning_accessibility_disabled_body">Die Bedienungshilfen-Berechtigung ist ausgeschaltet. Solange sie fehlt, wird kein Plan durchgesetzt.</string>
     <string name="warning_accessibility_disconnected_title">Bedienungshilfen-Dienst nicht verbunden</string>
-    <string name="warning_accessibility_disconnected_body">Der Dienst ist eingeschaltet, aber derzeit nicht mit dem System verbunden. Prüfe die Systemeinstellung, falls das bestehen bleibt.</string>
+    <string name="warning_accessibility_disconnected_body">Der Dienst wird in Android zwar als eingeschaltet angezeigt, ist aber nicht verbunden (z. B. nach einem Update oder Dev-Build). Schalte „Stundentakt“ in den Bedienungshilfen einmal aus und wieder ein.</string>
     <string name="warning_accessibility_action">Bedienungshilfen öffnen</string>
+    <string name="alert_permission_rebind_title">Berechtigung neu setzen</string>
+    <string name="alert_permission_rebind_body">Die Bedienungshilfen-Berechtigung ist in Android zwar angehakt, der Dienst ist aber nicht aktiv verbunden (häufig nach einem Update oder Dev-Build). Bitte schalte „Stundentakt“ in den Bedienungshilfen einmal aus und wieder ein.</string>
+    <string name="alert_permission_rebind_dismiss">Schließen</string>
 
     <string name="warning_overlay_missing_title">Overlay-Berechtigung fehlt</string>
     <string name="warning_overlay_missing_body">Ohne die Berechtigung zum Einblenden über anderen Apps kann kein Sperrbildschirm angezeigt werden; bei erschöpftem Kontingent wird zum Startbildschirm gewechselt.</string>
