@@ -2,9 +2,9 @@ package de.stundentakt.enforcement.overlay
 
 import android.content.Context
 import android.content.res.Configuration
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,15 +17,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,15 +39,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -66,9 +63,9 @@ object OverlayTags {
     const val ROOT = "overlay_root"
     const val APP_LOGO = "overlay_app_logo"
     const val APP_NAME = "overlay_app_name"
-    const val LIMIT_MESSAGE = "overlay_limit_message"
     const val PLAN_NAME = "overlay_plan_name"
     const val AVAILABILITY = "overlay_availability"
+    const val AVAILABILITY_VALUE = "overlay_availability_value"
     const val GO_HOME = "overlay_go_home"
     const val BANNER = "overlay_banner"
 }
@@ -92,10 +89,7 @@ private fun colorScheme(context: Context, dark: Boolean): ColorScheme = runCatch
 }.getOrElse { if (dark) darkColorScheme() else lightColorScheme() }
 
 /**
- * Das Blockier-Overlay (ENF-12, UI-50 bis UI-52). Zustandslos: App-Logo & -Name, klarer Hinweis
- * auf das erreichte Limit, Planname, Verfügbarkeitstext und ein einziger Rückruf.
- * Kein Zähler, kein Vorwurf, kein Bedienelement außer "Zum Startbildschirm".
- * Die Spalte scrollt, damit bei Schriftgröße 200 % nichts abgeschnitten wird.
+ * Das Blockier-Overlay (ENF-12, UI-50 bis UI-52). Die Spalte scrollt bei wenig Platz.
  */
 @Composable
 fun BlockScreen(planName: String, availability: AvailabilityText, onGoHome: () -> Unit) {
@@ -103,144 +97,120 @@ fun BlockScreen(planName: String, availability: AvailabilityText, onGoHome: () -
         color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxSize().testTag(OverlayTags.ROOT),
     ) {
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 32.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .safeDrawingPadding(),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            // Ruhiger Absender-Kopf mit App-Logo und -Name
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .testTag(OverlayTags.APP_LOGO),
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_launcher_background),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    Image(
-                        painter = painterResource(R.drawable.ic_launcher_foreground),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize().scale(1.35f),
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag(OverlayTags.APP_NAME),
-                )
-            }
-
-            Spacer(Modifier.height(28.dp))
-
-            // Zentrale Informationskarte: erreichtes Limit, Planname und nächste Verfügbarkeit
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        shape = CircleShape,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_schedule),
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                            )
-                            Text(
-                                text = stringResource(R.string.overlay_limit_reached_badge),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Medium,
-                            )
-                        }
-                    }
-
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = stringResource(R.string.overlay_blocked_by),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.testTag(OverlayTags.LIMIT_MESSAGE),
-                        )
-                        Text(
-                            text = planName,
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier
-                                .semantics { heading() }
-                                .testTag(OverlayTags.PLAN_NAME),
-                        )
-                    }
-
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-
-                    Text(
-                        text = availabilityString(availability),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.testTag(OverlayTags.AVAILABILITY),
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(28.dp))
-
-            Button(
-                onClick = onGoHome,
-                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
+                    .widthIn(max = 480.dp)
                     .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .testTag(OverlayTags.GO_HOME),
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
+                    .padding(horizontal = 24.dp, vertical = 32.dp),
+                verticalArrangement = Arrangement.Center,
             ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    HourPiece(
+                        modifier = Modifier.size(36.dp).testTag(OverlayTags.APP_LOGO),
+                    )
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag(OverlayTags.APP_NAME),
+                    )
+                }
+
+                Spacer(Modifier.height(56.dp))
                 Text(
-                    text = stringResource(R.string.overlay_go_home),
-                    style = MaterialTheme.typography.labelLarge,
+                    text = stringResource(R.string.overlay_plan_name, planName),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag(OverlayTags.PLAN_NAME),
                 )
+                Spacer(Modifier.height(20.dp))
+
+                val (intro, value) = availabilityStrings(availability)
+                Column(
+                    modifier = Modifier
+                        .semantics(mergeDescendants = true) {}
+                        .testTag(OverlayTags.AVAILABILITY),
+                ) {
+                    if (intro != null) {
+                        Text(
+                            text = intro,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    Text(
+                        text = value,
+                        style = if (intro == null) MaterialTheme.typography.headlineSmall
+                            else MaterialTheme.typography.displayLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.testTag(OverlayTags.AVAILABILITY_VALUE),
+                    )
+                }
+
+                Spacer(Modifier.height(56.dp))
+                Button(
+                    onClick = onGoHome,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .testTag(OverlayTags.GO_HOME),
+                ) {
+                    Text(
+                        text = stringResource(R.string.overlay_go_home),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun availabilityString(text: AvailabilityText): String = when (text) {
-    is AvailabilityText.Today -> stringResource(R.string.overlay_available_today, text.time)
-    is AvailabilityText.Tomorrow -> stringResource(R.string.overlay_available_tomorrow, text.time)
-    is AvailabilityText.OnDate -> stringResource(R.string.overlay_available_on_date, text.date, text.time)
-    AvailabilityText.InLessThanMinute -> stringResource(R.string.overlay_available_in_less_than_minute)
+private fun HourPiece(modifier: Modifier = Modifier) {
+    val ring = remember { PathParser().parsePathString("M0,-55A55,55 0,1 0,44.5,-32.3L24.3,-17.6A30,30 0,1 1,0,-30Z").toPath() }
+    val piece = remember { PathParser().parsePathString("M7,-6V-60A54,54 0,0 1,50.7,-37.7Z").toPath() }
+    val ringColor = MaterialTheme.colorScheme.onSurface
+    val pieceColor = MaterialTheme.colorScheme.primary
+    Canvas(modifier) {
+        scale(size.minDimension / 120f, pivot = Offset.Zero) {
+            translate(60f, 60f) {
+                drawPath(ring, ringColor)
+                drawPath(piece, pieceColor)
+            }
+        }
+    }
+}
+
+@Composable
+private fun availabilityStrings(text: AvailabilityText): Pair<String?, String> = when (text) {
+    is AvailabilityText.Today -> stringResource(R.string.overlay_available_today) to text.time
+    is AvailabilityText.Tomorrow -> stringResource(R.string.overlay_available_tomorrow) to text.time
+    is AvailabilityText.OnDate -> stringResource(R.string.overlay_available_on_date, text.date) to text.time
+    AvailabilityText.InLessThanMinute ->
+        stringResource(R.string.overlay_available_in) to stringResource(R.string.overlay_less_than_minute)
     is AvailabilityText.InMinutes ->
-        pluralStringResource(R.plurals.overlay_available_in_minutes, text.minutes, text.minutes)
-    is AvailabilityText.InHours -> pluralStringResource(R.plurals.overlay_available_in_hours, text.hours, text.hours)
+        stringResource(R.string.overlay_available_in) to
+            pluralStringResource(R.plurals.overlay_minutes, text.minutes, text.minutes)
+    is AvailabilityText.InHours ->
+        stringResource(R.string.overlay_available_in) to
+            pluralStringResource(R.plurals.overlay_hours, text.hours, text.hours)
     is AvailabilityText.InHoursMinutes ->
-        stringResource(R.string.overlay_available_in_hours_minutes, text.hours, text.minutes)
-    AvailabilityText.Unknown -> stringResource(R.string.overlay_available_unknown)
+        stringResource(R.string.overlay_available_in) to
+            stringResource(R.string.overlay_hours_minutes, text.hours, text.minutes)
+    AvailabilityText.Unknown -> null to stringResource(R.string.overlay_available_unknown)
 }
 
 /**
@@ -260,7 +230,8 @@ internal fun LiveBlockScreen(content: State<BlockContent?>, clock: Clock, onGoHo
             }
         }
     }
-    val text = AvailabilityText.describe(current.availability, clock.wallClockMillis(), nowMono, clock.zone())
+    val locale = LocalConfiguration.current.locales[0]
+    val text = AvailabilityText.describe(current.availability, clock.wallClockMillis(), nowMono, clock.zone(), locale)
     BlockScreen(current.planName, text, onGoHome)
 }
 

@@ -32,8 +32,8 @@ class BlockScreenTest {
         rule.setContent {
             OverlayTheme { BlockScreen("Abends", AvailabilityText.Today("18:05")) { homeClicks++ } }
         }
-        rule.onNodeWithTag(OverlayTags.PLAN_NAME).assertTextEquals("Abends")
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar um 18:05")
+        rule.onNodeWithTag(OverlayTags.PLAN_NAME).assertTextEquals("Plan: Abends")
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar um", "18:05")
         rule.onNodeWithTag(OverlayTags.GO_HOME).assertIsDisplayed().assertTextEquals("Zum Startbildschirm")
         rule.onNodeWithTag(OverlayTags.GO_HOME).performClick()
         assertEquals(1, homeClicks)
@@ -42,23 +42,24 @@ class BlockScreenTest {
     @Test
     fun remainingDurationVariantShowsMinutes() {
         rule.setContent { OverlayTheme { BlockScreen("Tag", AvailabilityText.InMinutes(12)) {} } }
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in 12 Minuten")
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "12 Minuten")
     }
 
     @Test
     fun otherTextVariants() {
         val text = mutableStateOf<AvailabilityText>(AvailabilityText.InMinutes(1))
         rule.setContent { OverlayTheme { BlockScreen("P", text.value) {} } }
-        fun check(variant: AvailabilityText, expected: String) {
+        fun check(variant: AvailabilityText, vararg expected: String) {
             text.value = variant
-            rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals(expected)
+            rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals(*expected)
         }
-        check(AvailabilityText.InMinutes(1), "Wieder verfügbar in 1 Minute")
-        check(AvailabilityText.InLessThanMinute, "Wieder verfügbar in weniger als einer Minute")
-        check(AvailabilityText.InHours(2), "Wieder verfügbar in 2 Stunden")
-        check(AvailabilityText.InHoursMinutes(1, 5), "Wieder verfügbar in 1 Std. 5 Min.")
-        check(AvailabilityText.Tomorrow("00:00"), "Wieder verfügbar morgen um 00:00")
-        check(AvailabilityText.OnDate("25.12.", "06:30"), "Wieder verfügbar am 25.12. um 06:30")
+        check(AvailabilityText.InMinutes(1), "Wieder verfügbar in", "1 Minute")
+        check(AvailabilityText.InLessThanMinute, "Wieder verfügbar in", "weniger als einer Minute")
+        check(AvailabilityText.InHours(2), "Wieder verfügbar in", "2 Stunden")
+        check(AvailabilityText.InHoursMinutes(1, 5), "Wieder verfügbar in", "1 Std. 5 Min.")
+        check(AvailabilityText.Tomorrow("00:00"), "Wieder verfügbar morgen um", "00:00")
+        check(AvailabilityText.OnDate("25.12.", "06:30"), "Wieder verfügbar am 25.12. um", "06:30")
+        check(AvailabilityText.Unknown, "Dieser Plan lässt gerade keine Nutzung zu.")
     }
 
     @Test
@@ -96,13 +97,13 @@ class BlockScreenTest {
             BlockContent("Tag", Availability.SlidingAt(clock.mono + 5 * 60_000L)),
         )
         rule.setContent { OverlayTheme { LiveBlockScreen(content, clock) {} } }
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in 5 Minuten")
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "5 Minuten")
         clock.mono += 2 * 60_000L
         rule.mainClock.advanceTimeBy(1_100)
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in 3 Minuten")
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "3 Minuten")
         clock.mono += 3 * 60_000L - 30_000
         rule.mainClock.advanceTimeBy(1_100)
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in weniger als einer Minute")
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "weniger als einer Minute")
     }
 
     @Test

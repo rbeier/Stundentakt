@@ -164,11 +164,15 @@ sie ins Leere. Nachrüsten ist klein: `BlockScreen` um einen optionalen zweiten 
 Presenter ein `openEditor(planId)` einhängen, das die `MainActivity` mit der Plan-ID startet. Das
 Overlay selbst ändert dadurch nie einen Plan. Keine Abhängigkeit zu `FrictionGate`.
 
-**Inhalt.** Kleine Überschrift „Gerade nicht verfügbar durch", Planname, Verfügbarkeitstext,
-Schaltfläche „Zum Startbildschirm". Texte: fest „Wieder verfügbar um HH:MM"; liegt der Zeitpunkt nicht
-am heutigen Tag, „… morgen um HH:MM" bzw. „… am TT.MM. um HH:MM" (die Anforderung nennt nur die Uhrzeit;
+**Inhalt.** Kleiner Absender „Stundentakt" mit statischem zweifarbigen Stundenstück-Ring, darunter
+linksbündig „Plan: …", Verfügbarkeit und eine volle pillenförmige Schaltfläche „Zum Startbildschirm".
+Ohne Informationskarte, Trenner oder Limit-Hinweis. Einleitung und hervorgehobene Zeit beziehungsweise
+Restdauer stehen in getrennten typografischen Zeilen und bilden für TalkBack eine Einheit. Die Fläche
+und beide Ringfarben verwenden Material-Systemfarben; die Spalte scrollt bei wenig Platz.
+Texte: fest „Wieder verfügbar um HH:MM"; liegt der Zeitpunkt nicht
+am heutigen Tag, „… morgen um HH:MM" bzw. „… am Datum um HH:MM" (die Anforderung nennt nur die Uhrzeit;
 bei einem Tagesfenster um Mitternacht wäre „um 00:00" sonst missverständlich; nach der `Clock`-Zone
-gerechnet). Gleitend: „in N Minuten" (aufgerundet), „in weniger als einer Minute", ab 60 Minuten
+gerechnet, Datum und Uhrzeit folgen der Spracheinstellung). Gleitend: „in N Minuten" (aufgerundet), „in weniger als einer Minute", ab 60 Minuten
 „in H Std. M Min.". Liefert die Engine weder Zeit noch Dauer (z. B. Kontingent 0), steht „Dieser
 Plan lässt gerade keine Nutzung zu." **Das ist ein Text, den die Anforderungen nicht vorgeben**; bitte
 bestätigen oder ändern. Die Texte der Vorwarnung nennen keinen Plannamen, weil `ShowWarning` ihn nicht

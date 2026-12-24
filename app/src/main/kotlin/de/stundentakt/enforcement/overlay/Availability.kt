@@ -4,6 +4,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 
 /** Wann wieder Zeit verfügbar ist, so wie die Engine es meldet (`ShowBlock`). */
 sealed interface Availability {
@@ -37,9 +39,6 @@ sealed interface AvailabilityText {
     data object Unknown : AvailabilityText
 
     companion object {
-        private val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-        private val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.")
-
         /**
          * Reine Funktion; die Zeitwerte kommen von außen (`Clock`), hier wird nie die Systemuhr gelesen.
          * Restdauer wird aufgerundet, unter einer Minute heißt es "weniger als eine Minute".
@@ -49,17 +48,18 @@ sealed interface AvailabilityText {
             nowWallMillis: Long,
             nowMonotonicMillis: Long,
             zone: ZoneId,
+            locale: Locale = Locale.getDefault(),
         ): AvailabilityText = when (availability) {
             Availability.Unknown -> Unknown
             is Availability.FixedAt -> {
                 val at = Instant.ofEpochMilli(availability.wallMillis).atZone(zone)
                 val today = Instant.ofEpochMilli(nowWallMillis).atZone(zone).toLocalDate()
                 val day: LocalDate = at.toLocalDate()
-                val time = TIME.format(at)
+                val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(at)
                 when (day) {
                     today -> Today(time)
                     today.plusDays(1) -> Tomorrow(time)
-                    else -> OnDate(DATE.format(at), time)
+                    else -> OnDate(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(at), time)
                 }
             }
             is Availability.SlidingAt -> {

@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Locale
 
 class AvailabilityTextTest {
     private val berlin = ZoneId.of("Europe/Berlin")
@@ -11,7 +12,7 @@ class AvailabilityTextTest {
         ZonedDateTime.of(y, m, d, h, min, 0, 0, berlin).toInstant().toEpochMilli()
 
     private fun fixed(resetAt: Long, now: Long) =
-        AvailabilityText.describe(Availability.FixedAt(resetAt), now, 0, berlin)
+        AvailabilityText.describe(Availability.FixedAt(resetAt), now, 0, berlin, Locale.GERMANY)
 
     private fun sliding(seconds: Long) =
         AvailabilityText.describe(Availability.SlidingAt(1_000_000 + seconds * 1000), 0, 1_000_000, berlin)
@@ -25,7 +26,18 @@ class AvailabilityTextTest {
     fun fixedWindowNextDayAndLaterSay() {
         val now = wall(2026, 12, 22, 23, 0)
         assertEquals(AvailabilityText.Tomorrow("00:00"), fixed(wall(2026, 12, 23, 0, 0), now))
-        assertEquals(AvailabilityText.OnDate("25.12.", "06:30"), fixed(wall(2026, 12, 25, 6, 30), now))
+        assertEquals(AvailabilityText.OnDate("25.12.2026", "06:30"), fixed(wall(2026, 12, 25, 6, 30), now))
+    }
+
+    @Test
+    fun fixedDateAndTimeFollowLocale() {
+        val now = wall(2026, 12, 22, 9, 0)
+        val result = AvailabilityText.describe(
+            Availability.FixedAt(wall(2026, 12, 25, 18, 30)), now, 0, berlin, Locale.US,
+        )
+        val date = result as AvailabilityText.OnDate
+        assertEquals("Dec 25, 2026", date.date)
+        assertEquals("6:30 PM", date.time.replace('\u202f', ' ').replace('\u00a0', ' '))
     }
 
     @Test
