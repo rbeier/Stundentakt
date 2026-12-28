@@ -13,6 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.isFocusable
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import de.stundentakt.R
 import de.stundentakt.domain.Clock
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -26,15 +28,20 @@ class BlockScreenTest {
     @get:Rule
     val rule = createComposeRule()
 
+    private val resources get() = InstrumentationRegistry.getInstrumentation().targetContext.resources
+    private fun str(id: Int, vararg args: Any): String = resources.getString(id, *args)
+    private fun plur(id: Int, quantity: Int): String = resources.getQuantityString(id, quantity, quantity)
+
     @Test
     fun showsPlanNameRemainingDurationAndHomeButton() {
         var homeClicks = 0
         rule.setContent {
             OverlayTheme { BlockScreen("Abends", AvailabilityText.InMinutes(15)) { homeClicks++ } }
         }
-        rule.onNodeWithTag(OverlayTags.PLAN_NAME).assertTextEquals("Plan: Abends")
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "15 Minuten")
-        rule.onNodeWithTag(OverlayTags.GO_HOME).assertIsDisplayed().assertTextEquals("Zum Startbildschirm")
+        rule.onNodeWithTag(OverlayTags.PLAN_NAME).assertTextEquals(str(R.string.overlay_plan_name, "Abends"))
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY)
+            .assertTextEquals(str(R.string.overlay_available_in), plur(R.plurals.overlay_minutes, 15))
+        rule.onNodeWithTag(OverlayTags.GO_HOME).assertIsDisplayed().assertTextEquals(str(R.string.overlay_go_home))
         rule.onNodeWithTag(OverlayTags.GO_HOME).performClick()
         assertEquals(1, homeClicks)
     }
@@ -42,7 +49,8 @@ class BlockScreenTest {
     @Test
     fun remainingDurationVariantShowsMinutes() {
         rule.setContent { OverlayTheme { BlockScreen("Tag", AvailabilityText.InMinutes(12)) {} } }
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "12 Minuten")
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY)
+            .assertTextEquals(str(R.string.overlay_available_in), plur(R.plurals.overlay_minutes, 12))
     }
 
     @Test
@@ -53,11 +61,12 @@ class BlockScreenTest {
             text.value = variant
             rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals(*expected)
         }
-        check(AvailabilityText.InMinutes(1), "Wieder verfügbar in", "1 Minute")
-        check(AvailabilityText.InLessThanMinute, "Wieder verfügbar in", "weniger als einer Minute")
-        check(AvailabilityText.InHours(2), "Wieder verfügbar in", "2 Stunden")
-        check(AvailabilityText.InHoursMinutes(1, 5), "Wieder verfügbar in", "1 Std. 5 Min.")
-        check(AvailabilityText.Unknown, "Dieser Plan lässt gerade keine Nutzung zu.")
+        val availableIn = str(R.string.overlay_available_in)
+        check(AvailabilityText.InMinutes(1), availableIn, plur(R.plurals.overlay_minutes, 1))
+        check(AvailabilityText.InLessThanMinute, availableIn, str(R.string.overlay_less_than_minute))
+        check(AvailabilityText.InHours(2), availableIn, plur(R.plurals.overlay_hours, 2))
+        check(AvailabilityText.InHoursMinutes(1, 5), availableIn, str(R.string.overlay_hours_minutes, 1, 5))
+        check(AvailabilityText.Unknown, str(R.string.overlay_available_unknown))
     }
 
     @Test
@@ -94,23 +103,24 @@ class BlockScreenTest {
         val content = mutableStateOf<BlockContent?>(
             BlockContent("Tag", Availability.SlidingAt(clock.mono + 5 * 60_000L)),
         )
+        val availableIn = str(R.string.overlay_available_in)
         rule.setContent { OverlayTheme { LiveBlockScreen(content, clock) {} } }
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "5 Minuten")
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals(availableIn, plur(R.plurals.overlay_minutes, 5))
         clock.mono += 2 * 60_000L
         rule.mainClock.advanceTimeBy(1_100)
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "3 Minuten")
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals(availableIn, plur(R.plurals.overlay_minutes, 3))
         clock.mono += 3 * 60_000L - 30_000
         rule.mainClock.advanceTimeBy(1_100)
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "weniger als einer Minute")
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals(availableIn, str(R.string.overlay_less_than_minute))
     }
 
     @Test
     fun warningBannerTextsAndNoControls() {
         val seconds = mutableStateOf(60)
         rule.setContent { OverlayTheme { WarningBanner(seconds.value) } }
-        rule.onNodeWithTag(OverlayTags.BANNER).assertTextEquals("Noch 1 Minute Zeit")
+        rule.onNodeWithTag(OverlayTags.BANNER).assertTextEquals(plur(R.plurals.overlay_warning_minutes, 1))
         seconds.value = 45
-        rule.onNodeWithTag(OverlayTags.BANNER).assertTextEquals("Noch 45 Sekunden Zeit")
+        rule.onNodeWithTag(OverlayTags.BANNER).assertTextEquals(plur(R.plurals.overlay_warning_seconds, 45))
         rule.onAllNodes(hasClickAction()).assertCountEquals(0)
         rule.onAllNodes(isFocusable()).assertCountEquals(0)
     }
