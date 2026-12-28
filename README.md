@@ -16,10 +16,10 @@ Usage records stay on the device and expire after 24 hours.
 ## Screenshots
 
 <p>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200" alt="Plan overview showing remaining hourly quota" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="200" alt="Onboarding explaining hourly limits" />
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200" alt="Plan editor with fixed or sliding window and active periods" />
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="200" alt="90-second waiting screen before changing an existing plan" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="200" alt="Onboarding explaining hourly limits" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200" alt="Plan overview showing remaining hourly quota" />
 </p>
 
 ## Tech stack
