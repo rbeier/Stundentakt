@@ -3,50 +3,61 @@
     <!-- Onboarding (ONB-01 to ONB-06) -->
     <string name="onboarding_step_indicator">Step %1$d of %2$d</string>
     <string name="onboarding_next">Next</string>
+    <string name="onboarding_next_setup">Continue to setup</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_finish">Done</string>
     <string name="onboarding_finish_create_plan">Create first plan</string>
     <string name="onboarding_open_settings">Open setting</string>
     <string name="onboarding_check_settings">Review setting</string>
+    <string name="onboarding_setting_action_cd">%1$s: %2$s</string>
+    <string name="onboarding_state_expanded">expanded</string>
+    <string name="onboarding_state_collapsed">collapsed</string>
+    <string name="onboarding_action_expand">expand</string>
+    <string name="onboarding_action_collapse">collapse</string>
 
-    <!-- Step 1: at most 3 sentences (ONB-01) -->
-    <string name="onboarding_intro_title">Welcome to Stundentakt</string>
-    <string name="onboarding_intro_body">Stundentakt helps you stick to your own time limits for individual apps or groups of apps. To do this, the app needs two Android permissions: one to see which app is currently open, and one to show a calm pause screen when your time is up. Everything stays on your device — no account and no internet access.</string>
-    <string name="onboarding_intro_point_limits">Time limits for single apps or whole groups</string>
-    <string name="onboarding_intro_point_privacy">No internet access — all data stays on your device</string>
-    <string name="onboarding_intro_point_quick">Set up in two quick steps</string>
+    <!-- Step 1: time limit example, at most 3 explanatory sentences (ONB-01) -->
+    <string name="onboarding_intro_title_line1">You decide</string>
+    <string name="onboarding_intro_title_line2">when to pause.</string>
+    <string name="onboarding_intro_body">With Stundentakt, you choose which apps share how much time.</string>
+    <string name="onboarding_intro_example_header">Example · Social media</string>
+    <string name="onboarding_intro_example_amount">5 minutes</string>
+    <string name="onboarding_intro_example_unit">" per hour"</string>
+    <string name="onboarding_intro_example_used">10:00–10:05 used</string>
+    <string name="onboarding_intro_example_pause">Pause until 11:00</string>
+    <string name="onboarding_intro_example_note">In this example, after five minutes you continue at 11:00.</string>
+    <string name="onboarding_intro_permissions_note">To spot open apps and show the pause screen, Stundentakt needs two Android permissions.</string>
 
-    <!-- Step 2: each permission individually (ONB-02, ONB-03) -->
-    <string name="onboarding_permissions_title">Why these permissions are needed</string>
-    <string name="onboarding_permissions_subtitle">Before you turn anything on, here is a quick overview of what each permission is for.</string>
-    <string name="onboarding_permissions_group_setup">You will turn these two on next</string>
-    <string name="onboarding_permissions_group_background">Handled automatically (nothing to do)</string>
-
-    <string name="onboarding_perm_accessibility_title">See which app is open</string>
-    <string name="onboarding_perm_accessibility_badge">Accessibility</string>
-    <string name="onboarding_perm_accessibility_without">Without this permission, Stundentakt cannot tell when a limited app is open and cannot enforce your time limits.</string>
-    <string name="onboarding_perm_accessibility_honest">Good to know: Android\'s Accessibility feature could theoretically read screen content, text, and input. Stundentakt has explicitly turned off reading screen content, only sees when you switch apps, and has no network access.</string>
-
-    <string name="onboarding_perm_overlay_title">Show the pause screen</string>
-    <string name="onboarding_perm_overlay_badge">Display over other apps</string>
-    <string name="onboarding_perm_overlay_without">Without this permission, Stundentakt cannot show a calm pause screen over a blocked app and simply sends you back to the home screen instead.</string>
-
-    <string name="onboarding_perm_boot_title">Keep working after a restart</string>
-    <string name="onboarding_perm_boot_badge">Automatic</string>
-    <string name="onboarding_perm_boot_without">Without this, your active time limits would not automatically resume after restarting your device.</string>
-
-    <string name="onboarding_perm_notifications_title">Status notices</string>
-    <string name="onboarding_perm_notifications_badge">Optional</string>
-    <string name="onboarding_perm_notifications_without">Without notifications, optional status notices will not appear — your time limits still work normally.</string>
+    <!-- Step 2: privacy and expandable details (ONB-02, ONB-03) -->
+    <string name="onboarding_privacy_title">Everything stays on your device</string>
+    <string name="onboarding_privacy_lead">Stundentakt sends no data and records neither screen content nor input.</string>
+    <string name="onboarding_privacy_box_title">What does Stundentakt see?</string>
+    <string name="onboarding_perm_accessibility_honest_prefix">"Stundentakt sees which app is open. Android\'s Accessibility feature could also read screen content. "</string>
+    <string name="onboarding_perm_accessibility_honest_bold">Stundentakt has turned this capability off.</string>
+    <string name="onboarding_perm_accessibility_honest_suffix">" The app has no network access."</string>
+    <string name="onboarding_storage_toggle">What is stored?</string>
+    <string name="onboarding_storage_detail_1">Your plans and settings stay on your device. You can delete them at any time in Settings.</string>
+    <string name="onboarding_storage_detail_2">To enforce limits, Stundentakt stores usage times per plan, not individual app names in a usage history. Entries older than 24 hours are deleted automatically.</string>
+    <string name="onboarding_storage_detail_3">No account, no long-term statistics, and no recording of screen content or input.</string>
+    <string name="onboarding_permissions_info_toggle">About permissions</string>
+    <string name="onboarding_perm_accessibility_without">This lets Stundentakt recognize when you use a limited app. Without it, your limits do not take effect.</string>
+    <string name="onboarding_perm_overlay_without">The pause screen shows when you can continue. Without it, Stundentakt returns to the home screen when time is up.</string>
 
     <!-- Step 3: set up permissions (ONB-04) -->
-    <string name="onboarding_setup_title">Two quick steps in Settings</string>
-    <string name="onboarding_setup_body">Tap each card below to open the right Android setting. When you come back, the status updates automatically.</string>
-    <string name="onboarding_setup_step_number">Step %1$d</string>
-    <string name="onboarding_setup_accessibility_tip">Look for "Stundentakt" on the next screen (often under "Installed apps") and turn the switch on.</string>
-    <string name="onboarding_setup_overlay_tip">Allow Stundentakt to display over other apps on the next screen.</string>
+    <string name="onboarding_setup_title">Set up Stundentakt</string>
+    <string name="onboarding_setup_title_ready">All set</string>
+    <string name="onboarding_setup_body">Open each setting in turn and come back here afterward.</string>
+    <string name="onboarding_setup_body_ready_create">Both permissions are active. Now you decide which apps to limit.</string>
+    <string name="onboarding_setup_body_ready_done">Both permissions are active. Stundentakt can now enforce your limits.</string>
+    <string name="onboarding_setup_accessibility_tip">Turn on "Stundentakt" so the app can enforce your limits. It is often listed under "Installed apps".</string>
+    <string name="onboarding_setup_accessibility_disconnected_tip">Turn "Stundentakt" off and back on once in Accessibility settings.</string>
+    <string name="onboarding_setup_overlay_tip">Allow the pause screen. Otherwise you will be sent to the home screen when time runs out.</string>
     <string name="onboarding_setup_pending">Not set up yet</string>
-    <string name="onboarding_setup_all_ready">All set — you are ready to go.</string>
+    <string name="onboarding_setup_disconnected">Enabled, but not connected</string>
+    <string name="onboarding_setup_notice_missing_accessibility_create">You can already create a plan. Your limits only take effect once Accessibility is active.</string>
+    <string name="onboarding_setup_notice_missing_accessibility_done">Without Accessibility active, your limits do not take effect yet.</string>
+    <string name="onboarding_setup_notice_missing_overlay">Your limits already take effect. Without the second permission, you return to the home screen instead of seeing the pause screen.</string>
+    <string name="onboarding_setup_notice_ready_create">You create your first plan right away. Later changes or pausing usually require a 60-second wait.</string>
+    <string name="onboarding_setup_notice_ready_done">New plans are created right away. Later changes or pausing existing plans usually require a 60-second wait.</string>
 
     <!-- Permission status (ONB-04, ONB-10, ONB-11) -->
     <string name="status_accessibility_label">Accessibility</string>

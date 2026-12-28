@@ -38,7 +38,7 @@ class BlockScreenRobolectricTest {
             OverlayTheme {
                 BlockScreen(
                     planName = "Social Media",
-                    availability = AvailabilityText.Today("09:00"),
+                    availability = AvailabilityText.InMinutes(15),
                     onGoHome = { homeClicks++ },
                 )
             }
@@ -47,9 +47,9 @@ class BlockScreenRobolectricTest {
         rule.onNodeWithTag(OverlayTags.APP_LOGO).assertIsDisplayed()
         rule.onNodeWithTag(OverlayTags.APP_NAME).assertIsDisplayed().assertTextEquals("Stundentakt")
         rule.onNodeWithTag(OverlayTags.PLAN_NAME).assertIsDisplayed().assertTextEquals("Plan: Social Media")
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar um", "09:00")
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "15 Minuten")
         rule.onNodeWithTag(OverlayTags.AVAILABILITY_VALUE, useUnmergedTree = true)
-            .assertIsDisplayed().assertTextEquals("09:00")
+            .assertIsDisplayed().assertTextEquals("15 Minuten")
         rule.onNodeWithTag(OverlayTags.GO_HOME).assertIsDisplayed().assertTextEquals("Zum Startbildschirm")
 
         // ENF-13, UI-52: exakt eine klickbare Fläche, keine Eingabefelder oder Schalter
@@ -70,10 +70,6 @@ class BlockScreenRobolectricTest {
         rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Available again in", "1 minute")
         text.value = AvailabilityText.InMinutes(12)
         rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Available again in", "12 minutes")
-        text.value = AvailabilityText.Tomorrow("12:00")
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Available again tomorrow at", "12:00")
-        text.value = AvailabilityText.OnDate("Dec 25, 2026", "6:30 PM")
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Available again on Dec 25, 2026 at", "6:30 PM")
         text.value = AvailabilityText.InHours(1)
         rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Available again in", "1 hour")
         text.value = AvailabilityText.InLessThanMinute
@@ -102,13 +98,30 @@ class BlockScreenRobolectricTest {
     }
 
     @Test
+    fun `feste Restdauer wird ebenfalls live aktualisiert`() {
+        val clock = object : Clock {
+            var wall = 1_766_400_000_000L
+            override fun wallClockMillis() = wall
+            override fun monotonicMillis() = 0L
+            override fun zone() = ZoneId.of("UTC")
+            override fun bootId() = "test"
+        }
+        val content = androidx.compose.runtime.mutableStateOf<BlockContent?>(
+            BlockContent("Plan", Availability.FixedAt(clock.wall + 5 * 60_000L)),
+        )
+        rule.setContent { OverlayTheme { LiveBlockScreen(content, clock) {} } }
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "5 Minuten")
+        clock.wall += 2 * 60_000L
+        rule.mainClock.advanceTimeBy(1_100)
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "3 Minuten")
+    }
+
+    @Test
     @Config(qualifiers = "de-w411dp-h915dp-night")
     fun `Dunkelmodus zeigt alternative Zeitangaben als eine semantische Einheit`() {
-        val text = androidx.compose.runtime.mutableStateOf<AvailabilityText>(AvailabilityText.Tomorrow("00:00"))
+        val text = androidx.compose.runtime.mutableStateOf<AvailabilityText>(AvailabilityText.InMinutes(1))
         rule.setContent { OverlayTheme { BlockScreen("Abends", text.value) {} } }
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar morgen um", "00:00")
-        text.value = AvailabilityText.OnDate("25.12.2026", "06:30")
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar am 25.12.2026 um", "06:30")
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "1 Minute")
         text.value = AvailabilityText.InHours(1)
         rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "1 Stunde")
         text.value = AvailabilityText.InHoursMinutes(1, 5)

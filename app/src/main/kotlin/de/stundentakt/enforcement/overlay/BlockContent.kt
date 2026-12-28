@@ -196,9 +196,6 @@ private fun HourPiece(modifier: Modifier = Modifier) {
 
 @Composable
 private fun availabilityStrings(text: AvailabilityText): Pair<String?, String> = when (text) {
-    is AvailabilityText.Today -> stringResource(R.string.overlay_available_today) to text.time
-    is AvailabilityText.Tomorrow -> stringResource(R.string.overlay_available_tomorrow) to text.time
-    is AvailabilityText.OnDate -> stringResource(R.string.overlay_available_on_date, text.date) to text.time
     AvailabilityText.InLessThanMinute ->
         stringResource(R.string.overlay_available_in) to stringResource(R.string.overlay_less_than_minute)
     is AvailabilityText.InMinutes ->
@@ -214,24 +211,25 @@ private fun availabilityStrings(text: AvailabilityText): Pair<String?, String> =
 }
 
 /**
- * Wie [BlockScreen], aber mit Live-Aktualisierung der Restdauer (UI-53): bei gleitendem Fenster
- * wird einmal pro Sekunde neu gerechnet. Die Zeit kommt aus der `Clock`; `delay` taktet nur die
- * Anzeige und ist im Test mit virtueller Zeit steuerbar.
+ * Wie [BlockScreen], aber mit Live-Aktualisierung der Restdauer (UI-53): für feste und gleitende
+ * Fenster wird einmal pro Sekunde neu gerechnet. Die Zeit kommt aus der `Clock`; `delay` taktet
+ * nur die Anzeige und ist im Test mit virtueller Zeit steuerbar.
  */
 @Composable
 internal fun LiveBlockScreen(content: State<BlockContent?>, clock: Clock, onGoHome: () -> Unit) {
     val current = content.value ?: return
+    var nowWall by remember { mutableLongStateOf(clock.wallClockMillis()) }
     var nowMono by remember { mutableLongStateOf(clock.monotonicMillis()) }
-    if (current.availability is Availability.SlidingAt) {
+    if (current.availability !is Availability.Unknown) {
         LaunchedEffect(current.availability) {
             while (true) {
+                nowWall = clock.wallClockMillis()
                 nowMono = clock.monotonicMillis()
                 delay(TICK_MILLIS)
             }
         }
     }
-    val locale = LocalConfiguration.current.locales[0]
-    val text = AvailabilityText.describe(current.availability, clock.wallClockMillis(), nowMono, clock.zone(), locale)
+    val text = AvailabilityText.describe(current.availability, nowWall, nowMono)
     BlockScreen(current.planName, text, onGoHome)
 }
 

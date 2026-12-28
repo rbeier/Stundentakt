@@ -1,6 +1,6 @@
 # ADR-0004 — Blockade als Vollbild-Overlay
 
-Status: akzeptiert
+Status: akzeptiert (ergänzt durch [ADR-0015](0015-minimieren-beim-blockieren.md))
 Datum: 2026-12-22
 
 ## Kontext

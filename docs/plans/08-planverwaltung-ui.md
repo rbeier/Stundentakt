@@ -31,15 +31,20 @@ Plan 02, Plan 03, Plan 07.
 ## Zu erstellende Artefakte
 
 - Material-3-Theme mit dynamischer Farbgebung, Hell/Dunkel nach System, Rand-zu-Rand.
-- **Übersicht**: Liste der Pläne mit Restkontingent, Zurücksetzzeitpunkt, heutigem
-  Verbrauch; erschöpfte Pläne in der Fehler-Farbrolle, pausierte gedämpft, Pläne außerhalb
-  ihrer Geltungszeit mit „gilt ab …"; Platz für die Warnkarte aus Plan 09; Leerzustand;
+- **Übersicht**: kompakte Gruppenzeilen „Jetzt“, „Später“ und „Pausiert“ mit Restkontingent
+  und Zurücksetzen beziehungsweise Verfügbarkeit; erschöpfte Pläne in der Fehler-Farbrolle,
+  pausierte gedämpft, Pläne außerhalb ihrer Geltungszeit mit „gilt ab …“ oder explizitem
+  Hinweis bei unbekanntem Beginn; kleiner Logo-Absender im Kopf; Platz für die Warnkarte
+  aus Plan 09; Leerzustand;
   schwebende Schaltfläche „Plan hinzufügen"; Live-Aktualisierung bei sichtbarem Bildschirm.
-- **Plan-Editor**: Felder in der festgelegten Reihenfolge, Segmentschalter für den
-  Fenstermodus mit je einem erklärenden Satz, Fensterlängen aus der festen Liste,
-  Kontingent-Schieberegler mit „gesperrt" an unterster Stelle, Geltungszeit-Chips mit
-  aufklappbarem Benutzerdefiniert-Bereich, dauerhaft sichtbare Zusammenfassung in
-  Alltagssprache.
+- **Plan-Editor**: Felder in der festgelegten Reihenfolge — kompakte Planfläche (direkt
+  editierbarer Name mit Platzhalter aus erster App, ganze App-Zeile öffnet `AppPickerScreen`),
+  Zeitlimit-Fläche mit Segmentschalter für den Fenstermodus samt kontextabhängigem Satz zu
+  Modus und Länge, Fensterlängen-Auswahl über scrollbares `ModalBottomSheet` aus der festen
+  Liste, Kontingent mit Minus-/Plus-Tasten und durchgehendem Schieberegler („gesperrt“ an
+  unterster Stelle), Geltungszeit-Chips ohne Zusatzkarte mit aufklappbarem
+  Benutzerdefiniert-Bereich, dauerhaft sichtbare (bei viel Inhalt separat scrollbare)
+  Zusammenfassung in Alltagssprache mit typografisch betonter Zeitregel.
 - **App-Auswahl**: alphabetisch, Icons, Suchfeld, Mehrfachauswahl; Abfrage der
   Launcher-Apps über `<queries>` mit `CATEGORY_LAUNCHER`, **kein** `QUERY_ALL_PACKAGES`;
   geschützte Apps ausgeblendet.
@@ -104,19 +109,22 @@ mitbenutzt.
   `sealed interface AppScreen` (`Overview`, `Editor(planId, fromExternalEntry)`,
   `AppPicker`) ohne zusätzliche Navigationsbibliothek; der Entwurf im `EditorViewModel`
   bleibt beim Wechsel zur App-Auswahl erhalten.
-- **Formulierungsdetails der Zusammenfassung (`PlanFormatting.formatPlanSummary`).**
+- **Formulierungsdetails der Zusammenfassung (`PlanFormatting.formatPlanSummaryParts` / `formatPlanSummary`).**
+  - Strukturierte Teile (`prefix`, `highlightedRule`, `suffix`) ermöglichen typografische
+    Betonung der zentralen Zeitregel ohne String-Suche.
   - Apps: `<App>`, `<App1> und <App2>`, bzw. `<App1>, <App2> und <N> weitere` (ohne App:
-    „Noch keine App gewählt“).
+    „Noch keine App gewählt“); „zusammen“ bei mehreren Apps und Kontingent > 0.
   - Kontingent/Fenster: `0` → „gesperrt“; `FIXED` Sonderformen „je halber Stunde“ (30 min),
-    „je voller Stunde“ (1 h), „je Tag“ (24 h), sonst „je <Länge>“; `SLIDING` → „in gleitenden
-    <Länge>“.
-  - Geltungszeit stets explizit: „gilt immer“ bei leerer Liste, sonst kommaseparierte
-    Kurzzeilen (inkl. „ganztägig“ und „(über Mitternacht)“).
+    „je voller Stunde“ (1 h), „pro Tag“ (24 h), sonst „je <Länge>“; `SLIDING` → „in der
+    letzten Stunde“ (1 h) bzw. „in den letzten <Länge>“.
+  - Geltungszeit stets explizit: „Der Plan gilt immer.“ bei leerer Liste, sonst mit ` · `
+    getrennte Kurzzeilen (inkl. „ganztägig“ und „(über Mitternacht)“).
 - **Vorlagen für Geltungszeiten (`ActivePeriodPreset`).** `WEEKDAYS` = Mo–Fr ganztägig
   (`0/0`), `WEEKEND` = Sa–So ganztägig (`0/0`), `DAILY_7_20` = täglich 07:00–20:00,
   `NIGHTLY` = täglich 22:00–07:00 (über Mitternacht).
-- **Schieberegler bei langen Fenstern (> 60 min).** Weiterhin exakte 1-Min-Schritte über
-  `roundToInt()`, visuelle Teilstriche über 60 min auf `steps = 0` reduziert.
+- **Schieberegler bei allen Fenstern.** Durchgehender Slider (`steps = 0`) mit exakten
+  1-Min-Schritten über `roundToInt()` sowie flankierenden Minus-/Plus-Tasten für 1-Min-Schritte
+  auch bei 24 Stunden.
 - **Erweiterungspunkte für Plan 09.** `OverviewScreen` bietet `onOpenSettings`,
   `headerContent` (Warnkarten-Slot) und `enforcementReady` („Nicht durchgesetzt“-Markierung).
 - **Eigene Vektor-Icons.** `res/drawable/ic_*.xml` ohne zusätzliche Icon-Abhängigkeit und

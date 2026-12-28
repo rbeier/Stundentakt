@@ -25,11 +25,14 @@ Plan 08. Die Statusquelle stammt aus Plan 05.
 
 ## Zu erstellende Artefakte
 
-- Onboarding in drei Schritten: was die App tut, welche Berechtigungen wofür, erste
-  Berechtigung anfordern. Erklärung **vor** jeder Abfrage.
-- Ehrlicher Absatz zur Bedienungshilfen-Berechtigung: was damit möglich *wäre*, was
-  Stundentakt abgeschaltet hat, dass es keinen Netzwerkzugriff gibt
-  ([ONB-03](../requirements/06-berechtigungen-und-onboarding.md)).
+- Onboarding in drei Schritten: (1) Zeitlimit am statischen Beispiel in höchstens drei
+  erklärenden Sätzen, (2) Datenschutz auf dem Gerät mit immer sichtbarem ehrlichem Hinweis
+  zu den Bedienungshilfen ([ONB-03](../requirements/06-berechtigungen-und-onboarding.md))
+  sowie zwei unabhängigen Aufklappbereichen („Was wird gespeichert?“ und „Informationen zu
+  Berechtigungen“ für Bedienungshilfen und Einblenden über anderen Apps), (3) geführte
+  Einrichtung in den Android-Einstellungen mit realem Statusabgleich und direkter
+  Rückmeldung zu ausstehendem, getrenntem, teilweisem und vollständig aktivem Zustand.
+  Erklärung **vor** jeder Abfrage.
 - Direkte Intents in die passenden Systemeinstellungen, Statusaktualisierung bei Rückkehr
   ohne Neustart.
 - Warnkarte in der Übersicht bei fehlender Berechtigung, mit Direktlink; alle Pläne

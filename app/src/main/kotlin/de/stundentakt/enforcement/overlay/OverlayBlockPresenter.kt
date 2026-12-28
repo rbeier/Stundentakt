@@ -53,6 +53,9 @@ class OverlayBlockPresenter(
     /** Was die Engine gerade angezeigt haben will; bleibt über einen Anruf hinweg erhalten. */
     private var wanted: BlockContent? = null
 
+    /** true, sobald die blockierte App beim Anzeigen bereits in den Hintergrund geschickt wurde. */
+    private var minimizedToHome = false
+
     override fun showBlock(planId: PlanId, planName: String, resetAtWallMillis: Long?, nextFreeInSeconds: Int?) {
         if (!canDrawOverlays()) {
             // ENF-18: ohne Overlay-Berechtigung zum Startbildschirm wechseln.
@@ -100,6 +103,8 @@ class OverlayBlockPresenter(
         ) { LiveBlockScreen(blockContent, clock, ::goHomeAndClose) }
         if (window.show()) {
             blockWindow = window
+            // Blockierte App sofort minimieren, damit Medien (Reels/TikTok) per onPause/onStop stoppen.
+            minimizedToHome = goHome()
         } else {
             // Berechtigung zwischen Prüfung und Anzeigen entzogen: dieselbe Rückfallebene.
             discardBlock()
@@ -107,16 +112,22 @@ class OverlayBlockPresenter(
         }
     }
 
-    /** Zurück-Taste und Schaltfläche: genau ein Wechsel zum Startbildschirm, dann ist das Overlay weg (ENF-15). */
+    /** Zurück-Taste und Schaltfläche: Overlay schließen und ggf. noch zum Startbildschirm wechseln (ENF-15). */
     private fun goHomeAndClose() {
         if (wanted == null) return // schon erledigt (zweites Ereignis derselben Geste)
+        val needsHome = !minimizedToHome
         discardBlock()
-        goHome()
+        if (needsHome) goHome()
     }
 
     private fun onCallChanged(active: Boolean) {
         if (active) {
-            removeBlockWindow()
+            if (minimizedToHome) {
+                // Die blockierte App liegt schon im Hintergrund; nach dem Anruf nicht über dem Launcher neu öffnen.
+                discardBlock()
+            } else {
+                removeBlockWindow()
+            }
         } else if (wanted != null && canDrawOverlays()) {
             ensureBlockWindow()
         }
@@ -124,6 +135,7 @@ class OverlayBlockPresenter(
 
     private fun discardBlock() {
         wanted = null
+        minimizedToHome = false
         blockContent.value = null
         removeBlockWindow()
         callState.stop()
@@ -175,12 +187,16 @@ internal object OverlayWindowParams {
         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
         // Absichtlich NICHT gesetzt: FLAG_NOT_TOUCHABLE (Berührungen würden zur App durchgehen,
         // ENF-11) und FLAG_NOT_FOCUSABLE (dann bekäme das Fenster die Zurück-Taste nicht, ENF-15).
-        WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+        // FLAG_LAYOUT_IN_SCREEN + fitInsetsTypes = 0: randlos hinter Status- und Navigationsleiste
+        // (UI-04). Bei TYPE_APPLICATION_OVERLAY liegen die Systemleisten weiterhin darüber und
+        // bleiben bedienbar (ENF-17); der Inhalt hält über safeDrawingPadding() Abstand.
+        WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
         PixelFormat.OPAQUE,
     ).apply {
         title = BLOCK_TITLE
-        // Status- und Navigationsleiste bleiben frei (ENF-17): das Fenster füllt nur den Rest.
-        fitInsetsTypes = WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+        fitInsetsTypes = 0
+        layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
     }
 
     fun warning(): WindowManager.LayoutParams = WindowManager.LayoutParams(

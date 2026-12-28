@@ -59,15 +59,19 @@ class OverlayPresenterContractTest {
     }
 
     @Test
-    fun blockWindowLeavesSystemBarsFreeTakesTouchesAndKeys() {
+    fun blockWindowDrawsEdgeToEdgeBehindSystemBarsTakesTouchesAndKeys() {
         val p = OverlayWindowParams.block()
         val flags = p.flags
         assertEquals(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, p.type)
         assertEquals(0, flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) // ENF-11
         assertEquals(0, flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) // ENF-15: Zurück-Taste
-        assertEquals(0, flags and WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN) // ENF-17: Statusleiste frei
+        assertTrue(flags and WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN != 0) // UI-04: randlos
         assertEquals(0, flags and WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
-        assertTrue(p.fitInsetsTypes and android.view.WindowInsets.Type.statusBars() != 0)
+        assertEquals(0, p.fitInsetsTypes)
+        assertEquals(
+            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS,
+            p.layoutInDisplayCutoutMode,
+        )
         assertEquals(android.graphics.PixelFormat.OPAQUE, p.format)
     }
 

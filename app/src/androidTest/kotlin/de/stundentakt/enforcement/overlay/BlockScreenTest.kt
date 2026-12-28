@@ -27,13 +27,13 @@ class BlockScreenTest {
     val rule = createComposeRule()
 
     @Test
-    fun fixedTimeVariantShowsPlanNameTimeAndHomeButton() {
+    fun showsPlanNameRemainingDurationAndHomeButton() {
         var homeClicks = 0
         rule.setContent {
-            OverlayTheme { BlockScreen("Abends", AvailabilityText.Today("18:05")) { homeClicks++ } }
+            OverlayTheme { BlockScreen("Abends", AvailabilityText.InMinutes(15)) { homeClicks++ } }
         }
         rule.onNodeWithTag(OverlayTags.PLAN_NAME).assertTextEquals("Plan: Abends")
-        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar um", "18:05")
+        rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "15 Minuten")
         rule.onNodeWithTag(OverlayTags.GO_HOME).assertIsDisplayed().assertTextEquals("Zum Startbildschirm")
         rule.onNodeWithTag(OverlayTags.GO_HOME).performClick()
         assertEquals(1, homeClicks)
@@ -57,15 +57,13 @@ class BlockScreenTest {
         check(AvailabilityText.InLessThanMinute, "Wieder verfügbar in", "weniger als einer Minute")
         check(AvailabilityText.InHours(2), "Wieder verfügbar in", "2 Stunden")
         check(AvailabilityText.InHoursMinutes(1, 5), "Wieder verfügbar in", "1 Std. 5 Min.")
-        check(AvailabilityText.Tomorrow("00:00"), "Wieder verfügbar morgen um", "00:00")
-        check(AvailabilityText.OnDate("25.12.", "06:30"), "Wieder verfügbar am 25.12. um", "06:30")
         check(AvailabilityText.Unknown, "Dieser Plan lässt gerade keine Nutzung zu.")
     }
 
     @Test
     fun containsNoControlThatCouldChangeAPlan() {
         // ENF-13, UI-52: genau eine bedienbare Fläche (Startbildschirm), keine Eingabefelder, Schalter.
-        rule.setContent { OverlayTheme { BlockScreen("Abends", AvailabilityText.Today("18:05")) {} } }
+        rule.setContent { OverlayTheme { BlockScreen("Abends", AvailabilityText.InMinutes(15)) {} } }
         rule.onAllNodes(hasClickAction()).assertCountEquals(1)
         rule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
         rule.onAllNodes(isToggleable()).assertCountEquals(0)
@@ -79,7 +77,7 @@ class BlockScreenTest {
                 androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(
                     androidx.compose.ui.platform.LocalDensity.current.density, fontScale = 2f,
                 ),
-            ) { OverlayTheme { BlockScreen("Sehr langer Planname ".repeat(8), AvailabilityText.Today("18:05")) {} } }
+            ) { OverlayTheme { BlockScreen("Sehr langer Planname ".repeat(8), AvailabilityText.InMinutes(15)) {} } }
         }
         rule.onNodeWithTag(OverlayTags.GO_HOME).performClick() // scrollbar erreichbar genug zum Klicken
     }

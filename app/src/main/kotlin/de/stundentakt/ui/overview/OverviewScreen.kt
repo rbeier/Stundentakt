@@ -1,5 +1,6 @@
 package de.stundentakt.ui.overview
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,29 +14,27 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,18 +43,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -72,7 +69,11 @@ object OverviewTags {
     const val EMPTY_STATE = "overview_empty_state"
     const val EMPTY_ACTION = "overview_empty_action"
     const val FAB_ADD = "overview_fab_add"
+    const val TITLE = "overview_title"
     const val SETTINGS_BUTTON = "overview_settings_button"
+    const val SECTION_NOW = "overview_section_now"
+    const val SECTION_LATER = "overview_section_later"
+    const val SECTION_PAUSED = "overview_section_paused"
     fun planCard(id: Long) = "overview_plan_card_$id"
     fun planStatus(id: Long) = "overview_plan_status_$id"
     fun planReset(id: Long) = "overview_plan_reset_$id"
@@ -80,7 +81,6 @@ object OverviewTags {
     fun planPauseResume(id: Long) = "overview_plan_pause_resume_$id"
     fun planDelete(id: Long) = "overview_plan_delete_$id"
     fun planNotEnforced(id: Long) = "overview_plan_not_enforced_$id"
-    fun planBadgePaused(id: Long) = "overview_plan_paused_$id"
 }
 
 /**
@@ -103,24 +103,45 @@ fun OverviewScreen(
     onOpenSettings: () -> Unit = {},
     headerContent: (@Composable () -> Unit)? = null,
 ) {
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
 
     Scaffold(
         modifier = modifier
             .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection)
             .testTag(OverviewTags.SCREEN),
         topBar = {
-            TopAppBar(
-                title = {
+            Surface(color = MaterialTheme.colorScheme.surface) {
+                Row(
+                    modifier = Modifier
+                        .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+                        .heightIn(min = 64.dp)
+                        .padding(start = 16.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(8.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.ic_launcher_background),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        Image(
+                            painter = painterResource(R.drawable.ic_launcher_foreground),
+                            contentDescription = null,
+                            modifier = Modifier.requiredSize(52.dp),
+                        )
+                    }
                     Text(
                         stringResource(R.string.overview_title),
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.semantics { heading() },
+                        modifier = Modifier.weight(1f).padding(start = 12.dp)
+                            .semantics { heading() }.testTag(OverviewTags.TITLE),
                     )
-                },
-                actions = {
                     IconButton(
                         onClick = onOpenSettings,
                         modifier = Modifier.size(48.dp).testTag(OverviewTags.SETTINGS_BUTTON),
@@ -130,9 +151,8 @@ fun OverviewScreen(
                             contentDescription = stringResource(R.string.action_settings),
                         )
                     }
-                },
-                scrollBehavior = scrollBehavior,
-            )
+                }
+            }
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -159,11 +179,10 @@ fun OverviewScreen(
                 top = innerPadding.calculateTopPadding() + 8.dp,
                 bottom = innerPadding.calculateBottomPadding() + 96.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (headerContent != null) {
                 item(key = "header_slot") {
-                    headerContent()
+                    Box(Modifier.padding(bottom = 12.dp)) { headerContent() }
                 }
             }
 
@@ -172,18 +191,37 @@ fun OverviewScreen(
                     EmptyStateCard(onAddPlan = onAddPlan)
                 }
             } else {
-                items(
-                    items = state.items,
-                    key = { it.plan.id.value },
-                ) { item ->
-                    PlanOverviewCard(
-                        item = item,
-                        zone = zone,
-                        enforcementReady = enforcementReady,
-                        onClick = { onEditPlan(item.plan) },
-                        onToggleEnabled = { onToggleEnabled(item.plan) },
-                        onDelete = { onDeletePlan(item.plan) },
-                    )
+                val groups = listOf(
+                    Triple(R.string.overview_section_now, OverviewTags.SECTION_NOW, state.items.filter { it.plan.enabled && it.status.applicable }),
+                    Triple(R.string.overview_section_later, OverviewTags.SECTION_LATER, state.items.filter { it.plan.enabled && !it.status.applicable }),
+                    Triple(R.string.overview_status_paused, OverviewTags.SECTION_PAUSED, state.items.filter { !it.plan.enabled }),
+                )
+                groups.forEach { (title, tag, group) ->
+                    if (group.isNotEmpty()) {
+                        item(key = tag) {
+                            Text(
+                                text = stringResource(title),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier
+                                    .padding(start = 8.dp, top = 20.dp, bottom = 12.dp)
+                                    .semantics { heading() }
+                                    .testTag(tag),
+                            )
+                        }
+                        itemsIndexed(group, key = { _, plan -> plan.plan.id.value }) { index, item ->
+                            PlanOverviewRow(
+                                item = item,
+                                zone = zone,
+                                enforcementReady = enforcementReady,
+                                first = index == 0,
+                                last = index == group.lastIndex,
+                                onClick = { onEditPlan(item.plan) },
+                                onToggleEnabled = { onToggleEnabled(item.plan) },
+                                onDelete = { onDeletePlan(item.plan) },
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -235,10 +273,12 @@ private fun EmptyStateCard(onAddPlan: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlanOverviewCard(
+private fun PlanOverviewRow(
     item: PlanOverviewItem,
     zone: ZoneId,
     enforcementReady: Boolean,
+    first: Boolean,
+    last: Boolean,
     onClick: () -> Unit,
     onToggleEnabled: () -> Unit,
     onDelete: () -> Unit,
@@ -250,89 +290,39 @@ private fun PlanOverviewCard(
     val isInactiveWindow = plan.enabled && !status.applicable
     val isExhausted = plan.enabled && status.applicable && status.exhausted
 
-    val containerColor = when {
-        isExhausted -> MaterialTheme.colorScheme.errorContainer
-        isPaused -> MaterialTheme.colorScheme.surfaceContainerLow
-        else -> MaterialTheme.colorScheme.surfaceContainer
-    }
-    val primaryContentColor = when {
-        isExhausted -> MaterialTheme.colorScheme.onErrorContainer
-        isPaused -> MaterialTheme.colorScheme.onSurfaceVariant
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val secondaryContentColor = when {
-        isExhausted -> MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f)
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
+    val primaryContentColor = if (isPaused) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+    val secondaryContentColor = MaterialTheme.colorScheme.onSurfaceVariant
     val openCardCd = stringResource(R.string.overview_plan_card_open_cd, plan.name)
-    var menuExpanded by remember { mutableStateOf(false) }
+    val pausedDescription = stringResource(R.string.overview_status_paused)
+    var menuExpanded by remember(plan.id) { mutableStateOf(false) }
+    val shape = RoundedCornerShape(
+        topStart = if (first) 18.dp else 0.dp,
+        topEnd = if (first) 18.dp else 0.dp,
+        bottomStart = if (last) 18.dp else 0.dp,
+        bottomEnd = if (last) 18.dp else 0.dp,
+    )
 
-    Card(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (isPaused) Modifier.alpha(0.75f) else Modifier)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shape)
             .clickable(onClickLabel = openCardCd, onClick = onClick)
+            .semantics { if (isPaused) stateDescription = pausedDescription }
             .testTag(OverviewTags.planCard(plan.id.value)),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = containerColor,
-            contentColor = primaryContentColor,
-        ),
+        color = if (isPaused) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainer,
+        shape = shape,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 6.dp, top = 14.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = plan.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = primaryContentColor,
-                    )
-
-                    if (isPaused || !enforcementReady) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            if (isPaused) {
-                                StatusPill(
-                                    label = stringResource(R.string.overview_status_paused),
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.testTag(OverviewTags.planBadgePaused(plan.id.value)),
-                                )
-                            }
-                            if (!enforcementReady) {
-                                StatusPill(
-                                    label = stringResource(R.string.overview_status_not_enforced),
-                                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                                    modifier = Modifier.testTag(OverviewTags.planNotEnforced(plan.id.value)),
-                                )
-                            }
-                        }
-                    }
-
-                    // App-Symbole (UI-10, PLAN-14)
-                    val appLabelsSummary = item.apps.joinToString(", ") { it.label }
-                    val appsCd = stringResource(R.string.overview_apps_summary_cd, appLabelsSummary)
                     FlowRow(
-                        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = appsCd },
+                        modifier = Modifier.weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
                         item.apps.forEach { app ->
                             AppIcon(
@@ -345,137 +335,138 @@ private fun PlanOverviewCard(
                                 },
                             )
                         }
-                    }
-                }
-
-                Box {
-                    IconButton(
-                        onClick = { menuExpanded = true },
-                        modifier = Modifier
-                            .size(48.dp)
-                            .testTag(OverviewTags.planMenu(plan.id.value)),
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_more_vert),
-                            contentDescription = stringResource(R.string.action_more_options, plan.name),
-                            tint = secondaryContentColor,
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = menuExpanded,
-                        onDismissRequest = { menuExpanded = false },
-                    ) {
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(
-                                        if (plan.enabled) R.string.action_pause else R.string.action_resume,
-                                    ),
-                                )
-                            },
-                            onClick = {
-                                menuExpanded = false
-                                onToggleEnabled()
-                            },
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag(OverviewTags.planPauseResume(plan.id.value)),
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_delete)) },
-                            onClick = {
-                                menuExpanded = false
-                                onDelete()
-                            },
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag(OverviewTags.planDelete(plan.id.value)),
-                        )
-                    }
-                }
-            }
-
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(end = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                when {
-                    isPaused -> {
                         Text(
-                            text = stringResource(R.string.overview_status_paused),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = secondaryContentColor,
-                            modifier = Modifier.testTag(OverviewTags.planStatus(plan.id.value)),
-                        )
-                    }
-                    isInactiveWindow -> {
-                        val nextAt = item.nextApplicableAtWallMillis
-                        val text = if (nextAt != null) {
-                            PlanFormatting.formatApplicableFrom(resources, nextAt, zone)
-                        } else {
-                            stringResource(R.string.overview_status_paused)
-                        }
-                        Text(
-                            text = text,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = secondaryContentColor,
-                            modifier = Modifier.testTag(OverviewTags.planStatus(plan.id.value)),
-                        )
-                    }
-                    isExhausted -> {
-                        val statusText = if (plan.quotaSeconds == 0) {
-                            stringResource(R.string.overview_status_blocked)
-                        } else {
-                            stringResource(R.string.overview_status_exhausted)
-                        }
-                        Text(
-                            text = statusText,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.testTag(OverviewTags.planStatus(plan.id.value)),
-                        )
-                        val resetText = resetLine(resources, plan, status.resetAtWallMillis, status.nextFreeInSeconds, zone, exhausted = true)
-                        if (resetText != null) {
-                            Text(
-                                text = resetText,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = secondaryContentColor,
-                                modifier = Modifier.testTag(OverviewTags.planReset(plan.id.value)),
-                            )
-                        }
-                    }
-                    else -> {
-                        val remainingStr = PlanFormatting.formatRemainingDuration(resources, status.remainingSeconds)
-                        Text(
-                            text = stringResource(R.string.overview_status_remaining, remainingStr),
+                            text = plan.name,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = primaryContentColor,
-                            modifier = Modifier.testTag(OverviewTags.planStatus(plan.id.value)),
                         )
-                        if (plan.quotaSeconds > 0) {
-                            val fraction = (status.remainingSeconds.toFloat() / plan.quotaSeconds.toFloat())
-                                .coerceIn(0f, 1f)
-                            LinearProgressIndicator(
-                                progress = { fraction },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(CircleShape),
+                    }
+
+                    Box {
+                        IconButton(
+                            onClick = { menuExpanded = true },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag(OverviewTags.planMenu(plan.id.value)),
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_more_vert),
+                                contentDescription = stringResource(R.string.action_more_options, plan.name),
+                                tint = secondaryContentColor,
                             )
                         }
-                        val resetText = resetLine(resources, plan, status.resetAtWallMillis, status.nextFreeInSeconds, zone, exhausted = false)
-                        if (resetText != null) {
-                            Text(
-                                text = resetText,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = secondaryContentColor,
-                                modifier = Modifier.testTag(OverviewTags.planReset(plan.id.value)),
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false },
+                        ) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        stringResource(
+                                            if (plan.enabled) R.string.action_pause else R.string.action_resume,
+                                        ),
+                                    )
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    onToggleEnabled()
+                                },
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag(OverviewTags.planPauseResume(plan.id.value)),
+                            )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.action_delete)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    onDelete()
+                                },
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag(OverviewTags.planDelete(plan.id.value)),
                             )
                         }
                     }
                 }
+                if (!enforcementReady) {
+                    StatusPill(
+                        label = stringResource(R.string.overview_status_not_enforced),
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(bottom = 6.dp).testTag(OverviewTags.planNotEnforced(plan.id.value)),
+                    )
+                }
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(end = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    when {
+                        isPaused -> Unit
+                        isInactiveWindow -> {
+                            val nextAt = item.nextApplicableAtWallMillis
+                            val text = if (nextAt != null) {
+                                PlanFormatting.formatApplicableFrom(resources, nextAt, zone)
+                            } else {
+                                stringResource(R.string.overview_status_outside_period)
+                            }
+                            Text(
+                                text = text,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = secondaryContentColor,
+                                modifier = Modifier.testTag(OverviewTags.planStatus(plan.id.value)),
+                            )
+                        }
+                        isExhausted -> {
+                            val statusText = if (plan.quotaSeconds == 0) {
+                                stringResource(R.string.overview_status_blocked)
+                            } else {
+                                stringResource(R.string.overview_status_exhausted)
+                            }
+                            Text(
+                                text = statusText,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.testTag(OverviewTags.planStatus(plan.id.value)),
+                            )
+                            val resetText = resetLine(resources, plan, status.resetAtWallMillis, status.nextFreeInSeconds, zone, exhausted = true)
+                            if (resetText != null) {
+                                Text(
+                                    text = resetText,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = secondaryContentColor,
+                                    modifier = Modifier.testTag(OverviewTags.planReset(plan.id.value)),
+                                )
+                            }
+                        }
+                        else -> {
+                            val remainingStr = PlanFormatting.formatRemainingDuration(resources, status.remainingSeconds)
+                            Text(
+                                text = stringResource(R.string.overview_status_remaining, remainingStr),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = primaryContentColor,
+                                modifier = Modifier.testTag(OverviewTags.planStatus(plan.id.value)),
+                            )
+                            val resetText = resetLine(resources, plan, status.resetAtWallMillis, status.nextFreeInSeconds, zone, exhausted = false)
+                            if (resetText != null) {
+                                Text(
+                                    text = resetText,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = secondaryContentColor,
+                                    modifier = Modifier.testTag(OverviewTags.planReset(plan.id.value)),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            if (!last) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
             }
         }
     }
@@ -488,7 +479,9 @@ private fun resetLine(
     nextFreeInSeconds: Int?,
     zone: ZoneId,
     exhausted: Boolean,
-): String? = when (plan.windowMode) {
+): String? = if (plan.quotaSeconds == 0) {
+    resources.getString(R.string.overview_reset_blocked)
+} else when (plan.windowMode) {
     WindowMode.FIXED -> resetAtWallMillis?.let { wall ->
         val time = PlanFormatting.formatClockTime(wall, zone)
         if (exhausted) {

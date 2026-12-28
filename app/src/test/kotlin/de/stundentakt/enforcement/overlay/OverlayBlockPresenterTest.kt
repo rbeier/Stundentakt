@@ -44,9 +44,12 @@ class OverlayBlockPresenterTest {
         presenter.showBlock(PlanId(1), name, resetAt, free)
 
     @Test
-    fun showAddsExactlyOneWindowAndHideRemovesIt() {
+    fun showAddsExactlyOneWindowMinimizesAppAndHideRemovesIt() {
         show()
         assertEquals(1, host.views.size)
+        assertEquals(1, homeCalls)
+        show() // zweites showBlock minimiert nicht erneut
+        assertEquals(1, homeCalls)
         presenter.hideBlock()
         assertEquals(0, host.views.size)
         assertEquals(1, host.addCount)
@@ -98,15 +101,26 @@ class OverlayBlockPresenterTest {
     }
 
     @Test
-    fun backKeyClosesOverlayWithExactlyOneHomeSwitch() {
+    fun backKeyClosesOverlayWithoutSecondHomeSwitchWhenAlreadyMinimized() {
         show()
+        assertEquals(1, homeCalls)
         val root = host.views.single()
         assertTrue(root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK)))
-        assertEquals(0, homeCalls) // erst beim Loslassen
+        assertEquals(1, homeCalls) // erst beim Loslassen
         assertTrue(root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK)))
         // zweiter Auslöser derselben Geste (z. B. Rückruf der Zurück-Geste) darf nichts mehr tun
         root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
         assertEquals(1, homeCalls)
+        assertEquals(0, host.views.size)
+    }
+
+    @Test
+    fun backKeyFallsBackToHomeSwitchWhenInitialMinimizeFailed() {
+        homeResult = false
+        show()
+        assertEquals(1, homeCalls)
+        host.views.single().dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
+        assertEquals(2, homeCalls)
         assertEquals(0, host.views.size)
     }
 
@@ -116,7 +130,7 @@ class OverlayBlockPresenterTest {
         val root = host.views.single()
         val up = KeyEvent(0, 0, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK, 0, 0, 0, 0, KeyEvent.FLAG_CANCELED)
         root.dispatchKeyEvent(up)
-        assertEquals(0, homeCalls)
+        assertEquals(1, homeCalls)
         assertEquals(1, host.views.size)
     }
 
@@ -125,7 +139,7 @@ class OverlayBlockPresenterTest {
         show()
         val root = host.views.single()
         root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_HOME))
-        assertEquals(0, homeCalls)
+        assertEquals(1, homeCalls)
         assertEquals(1, host.views.size)
     }
 
@@ -149,22 +163,36 @@ class OverlayBlockPresenterTest {
     // --- Anrufe (ENF-17) ------------------------------------------------------------------
 
     @Test
-    fun callBecomingActiveRemovesOverlayAndEndingItBringsItBack() {
+    fun callAfterMinimizingDismissesOverlayWithoutReappearingOverLauncher() {
+        show()
+        calls.changeTo(true)
+        assertEquals(0, host.views.size)
+        calls.changeTo(false)
+        assertEquals(0, host.views.size)
+        assertFalse(calls.isListening)
+        assertEquals(1, homeCalls)
+    }
+
+    @Test
+    fun callWhenInitialMinimizeFailedTemporarilyHidesOverlayAndBringsItBack() {
+        homeResult = false
         show()
         calls.changeTo(true)
         assertEquals(0, host.views.size)
         calls.changeTo(false)
         assertEquals(1, host.views.size)
-        assertEquals(0, homeCalls)
+        assertEquals(2, homeCalls) // beim erneuten Anzeigen wird das Minimieren erneut versucht
     }
 
     @Test
-    fun noOverlayIsShownWhileCallIsActive() {
+    fun noOverlayOrHomeSwitchWhileCallIsActive() {
         calls.active = true
         show()
         assertEquals(0, host.addCount)
+        assertEquals(0, homeCalls)
         calls.changeTo(false)
         assertEquals(1, host.views.size)
+        assertEquals(1, homeCalls)
     }
 
     @Test

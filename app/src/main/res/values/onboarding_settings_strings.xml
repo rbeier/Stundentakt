@@ -3,50 +3,61 @@
     <!-- Onboarding (ONB-01 bis ONB-06) -->
     <string name="onboarding_step_indicator">Schritt %1$d von %2$d</string>
     <string name="onboarding_next">Weiter</string>
+    <string name="onboarding_next_setup">Zur Einrichtung</string>
     <string name="onboarding_skip">Überspringen</string>
     <string name="onboarding_finish">Fertig</string>
     <string name="onboarding_finish_create_plan">Ersten Plan anlegen</string>
     <string name="onboarding_open_settings">Einstellung öffnen</string>
     <string name="onboarding_check_settings">Einstellung prüfen</string>
+    <string name="onboarding_setting_action_cd">%1$s: %2$s</string>
+    <string name="onboarding_state_expanded">ausgeklappt</string>
+    <string name="onboarding_state_collapsed">eingeklappt</string>
+    <string name="onboarding_action_expand">ausklappen</string>
+    <string name="onboarding_action_collapse">einklappen</string>
 
-    <!-- Schritt 1: höchstens 3 Sätze (ONB-01) -->
-    <string name="onboarding_intro_title">Willkommen bei Stundentakt</string>
-    <string name="onboarding_intro_body">Stundentakt hilft dir, deine eigenen Zeitgrenzen für einzelne Apps oder App-Gruppen einzuhalten. Dafür braucht die App zwei Android-Freigaben: um zu erkennen, welche App gerade offen ist, und um bei Ablauf der Zeit einen ruhigen Pausenbildschirm einzublenden. Alles bleibt auf deinem Gerät — ohne Konto und ohne Internetzugriff.</string>
-    <string name="onboarding_intro_point_limits">Zeitgrenzen für einzelne Apps oder ganze Gruppen</string>
-    <string name="onboarding_intro_point_privacy">Kein Internetzugriff — alle Daten bleiben auf deinem Gerät</string>
-    <string name="onboarding_intro_point_quick">In zwei kurzen Schritten eingerichtet</string>
+    <!-- Schritt 1: Zeitlimit am Beispiel, höchstens 3 erklärende Sätze (ONB-01) -->
+    <string name="onboarding_intro_title_line1">Du bestimmst,</string>
+    <string name="onboarding_intro_title_line2">wann Pause ist.</string>
+    <string name="onboarding_intro_body">Mit Stundentakt legst du fest, welche Apps sich wie viel Zeit teilen.</string>
+    <string name="onboarding_intro_example_header">Beispiel · Soziale Medien</string>
+    <string name="onboarding_intro_example_amount">5 Minuten</string>
+    <string name="onboarding_intro_example_unit">" pro Stunde"</string>
+    <string name="onboarding_intro_example_used">10:00–10:05 genutzt</string>
+    <string name="onboarding_intro_example_pause">Pause bis 11:00</string>
+    <string name="onboarding_intro_example_note">In diesem Beispiel kannst du nach fünf Minuten erst um 11 Uhr weitermachen.</string>
+    <string name="onboarding_intro_permissions_note">Damit Stundentakt offene Apps erkennt und die Pause einblendet, braucht es zwei Android-Freigaben.</string>
 
-    <!-- Schritt 2: jede Berechtigung einzeln (ONB-02, ONB-03) -->
-    <string name="onboarding_permissions_title">Warum diese Freigaben nötig sind</string>
-    <string name="onboarding_permissions_subtitle">Bevor du etwas einschaltest, siehst du hier kurz, wofür Stundentakt welche Freigabe braucht.</string>
-    <string name="onboarding_permissions_group_setup">Das schaltest du gleich selbst ein</string>
-    <string name="onboarding_permissions_group_background">Läuft im Hintergrund (nichts zu tun)</string>
-
-    <string name="onboarding_perm_accessibility_title">Erkennen, welche App offen ist</string>
-    <string name="onboarding_perm_accessibility_badge">Bedienungshilfen</string>
-    <string name="onboarding_perm_accessibility_without">Ohne diese Freigabe weiß Stundentakt nicht, wann eine begrenzte App geöffnet ist, und kann deine Zeitgrenzen nicht einhalten.</string>
-    <string name="onboarding_perm_accessibility_honest">Gut zu wissen: Die Android-Bedienungshilfen könnten theoretisch Bildschirminhalte, Texte und Eingaben lesen. Stundentakt hat das Lesen von Bildschirminhalten ausdrücklich abgeschaltet, sieht nur den Wechsel zwischen Apps und hat keinen Netzwerkzugriff.</string>
-
-    <string name="onboarding_perm_overlay_title">Pausenbildschirm anzeigen</string>
-    <string name="onboarding_perm_overlay_badge">Über anderen Apps</string>
-    <string name="onboarding_perm_overlay_without">Ohne diese Freigabe kann Stundentakt keinen ruhigen Pausenbildschirm über einer gesperrten App anzeigen und schickt dich stattdessen nur zum Startbildschirm zurück.</string>
-
-    <string name="onboarding_perm_boot_title">Nach einem Neustart weiterlaufen</string>
-    <string name="onboarding_perm_boot_badge">Automatisch</string>
-    <string name="onboarding_perm_boot_without">Ohne dieses Recht würden deine laufenden Zeitfenster nach einem Neustart des Geräts nicht automatisch fortgesetzt.</string>
-
-    <string name="onboarding_perm_notifications_title">Kurze Hinweise</string>
-    <string name="onboarding_perm_notifications_badge">Optional</string>
-    <string name="onboarding_perm_notifications_without">Ohne Benachrichtigungen erscheinen keine optionalen Statushinweise — deine Zeitgrenzen funktionieren trotzdem ganz normal.</string>
+    <!-- Schritt 2: Datenschutz und aufklappbare Details (ONB-02, ONB-03) -->
+    <string name="onboarding_privacy_title">Alles bleibt auf deinem Gerät</string>
+    <string name="onboarding_privacy_lead">Stundentakt sendet keine Daten und zeichnet weder Bildschirminhalte noch Eingaben auf.</string>
+    <string name="onboarding_privacy_box_title">Was sieht Stundentakt?</string>
+    <string name="onboarding_perm_accessibility_honest_prefix">"Stundentakt erkennt, welche App offen ist. Androids Bedienungshilfen könnten auch Bildschirminhalte lesen. "</string>
+    <string name="onboarding_perm_accessibility_honest_bold">Stundentakt hat diese Funktion abgeschaltet.</string>
+    <string name="onboarding_perm_accessibility_honest_suffix">" Die App hat keinen Netzwerkzugriff."</string>
+    <string name="onboarding_storage_toggle">Was wird gespeichert?</string>
+    <string name="onboarding_storage_detail_1">Deine Pläne und Einstellungen bleiben auf deinem Gerät. Du kannst sie in den Einstellungen jederzeit löschen.</string>
+    <string name="onboarding_storage_detail_2">Für die Limits speichert Stundentakt Nutzungszeiten pro Plan, nicht die Namen einzelner Apps im Nutzungsverlauf. Einträge älter als 24 Stunden werden automatisch gelöscht.</string>
+    <string name="onboarding_storage_detail_3">Kein Konto, keine Langzeitstatistik und keine Aufzeichnung von Bildschirminhalten oder Eingaben.</string>
+    <string name="onboarding_permissions_info_toggle">Informationen zu Berechtigungen</string>
+    <string name="onboarding_perm_accessibility_without">So erkennt Stundentakt, wann du eine ausgewählte App nutzt. Ohne diese Freigabe greifen deine Limits nicht.</string>
+    <string name="onboarding_perm_overlay_without">Der Pausenbildschirm zeigt dir, wann es weitergeht. Ohne diese Freigabe landest du bei Zeitablauf auf dem Startbildschirm.</string>
 
     <!-- Schritt 3: Berechtigungen einrichten (ONB-04) -->
-    <string name="onboarding_setup_title">Zwei kurze Schritte in den Einstellungen</string>
-    <string name="onboarding_setup_body">Tippe nacheinander auf beide Karten. Sobald du zurückkehrst, erkennt Stundentakt den Status automatisch.</string>
-    <string name="onboarding_setup_step_number">Schritt %1$d</string>
-    <string name="onboarding_setup_accessibility_tip">Suche auf der nächsten Seite nach „Stundentakt“ (oft unter „Installierte Apps“) und schalte den Dienst ein.</string>
-    <string name="onboarding_setup_overlay_tip">Erlaube Stundentakt auf der nächsten Seite das Einblenden über anderen Apps.</string>
+    <string name="onboarding_setup_title">Stundentakt einrichten</string>
+    <string name="onboarding_setup_title_ready">Alles eingerichtet</string>
+    <string name="onboarding_setup_body">Öffne die Einstellungen nacheinander und komm jeweils hierher zurück.</string>
+    <string name="onboarding_setup_body_ready_create">Beide Freigaben sind aktiv. Jetzt entscheidest du, welche Apps du begrenzen möchtest.</string>
+    <string name="onboarding_setup_body_ready_done">Beide Freigaben sind aktiv. Stundentakt kann deine Limits jetzt einhalten.</string>
+    <string name="onboarding_setup_accessibility_tip">Schalte „Stundentakt“ ein, damit die App deine Limits einhalten kann. Du findest sie oft unter „Installierte Apps“.</string>
+    <string name="onboarding_setup_accessibility_disconnected_tip">Schalte „Stundentakt“ in den Bedienungshilfen einmal aus und wieder ein.</string>
+    <string name="onboarding_setup_overlay_tip">Erlaube den Pausenbildschirm. Sonst landest du bei Zeitablauf auf dem Startbildschirm.</string>
     <string name="onboarding_setup_pending">Noch offen</string>
-    <string name="onboarding_setup_all_ready">Alles eingerichtet — du kannst jetzt loslegen.</string>
+    <string name="onboarding_setup_disconnected">Eingeschaltet, aber nicht verbunden</string>
+    <string name="onboarding_setup_notice_missing_accessibility_create">Du kannst schon einen Plan anlegen. Deine Limits greifen erst, wenn die Bedienungshilfen aktiv sind.</string>
+    <string name="onboarding_setup_notice_missing_accessibility_done">Ohne aktive Bedienungshilfen greifen deine Limits noch nicht.</string>
+    <string name="onboarding_setup_notice_missing_overlay">Deine Limits greifen bereits. Ohne die zweite Freigabe landest du bei Zeitablauf auf dem Startbildschirm statt auf dem Pausenbildschirm.</string>
+    <string name="onboarding_setup_notice_ready_create">Deinen ersten Plan legst du sofort an. Wenn du ihn später änderst oder pausierst, wartest du in der Regel 60 Sekunden.</string>
+    <string name="onboarding_setup_notice_ready_done">Neue Pläne legst du sofort an. Wenn du bestehende Pläne später änderst oder pausierst, wartest du in der Regel 60 Sekunden.</string>
 
     <!-- Berechtigungsstatus (ONB-04, ONB-10, ONB-11) -->
     <string name="status_accessibility_label">Bedienungshilfen</string>

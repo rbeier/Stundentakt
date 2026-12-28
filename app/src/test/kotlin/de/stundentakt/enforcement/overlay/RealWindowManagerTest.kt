@@ -41,6 +41,6 @@ class RealWindowManagerTest {
         assertEquals(2, windowCount()) // Banner (läuft noch 4 s) und Overlay sind getrennte Fenster
         presenter.hideBlock()
         assertEquals(1, windowCount())
-        assertEquals(0, home)
+        assertEquals(21, home)
     }
 }

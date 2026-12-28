@@ -51,6 +51,15 @@ enum class ActivePeriodPreset {
     }
 }
 
+/** Strukturierte Teile der Live-Zusammenfassung für typografische Betonung ohne String-Suche. */
+data class FormattedPlanSummary(
+    val prefix: String,
+    val highlightedRule: String,
+    val suffix: String,
+) {
+    val fullText: String get() = prefix + highlightedRule + suffix
+}
+
 /** Formatierungshilfen für Zeitangaben, Geltungszeiten und die Klartext-Zusammenfassung. */
 object PlanFormatting {
     private val TIME_FMT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
@@ -180,18 +189,44 @@ object PlanFormatting {
         }
     }
 
+    /** Erklärender Satz passend zu Modus und Fensterlänge (UI-21). */
+    fun formatWindowModeHint(
+        resources: Resources,
+        windowMode: WindowMode,
+        windowLengthSeconds: Int,
+    ): String = when (windowMode) {
+        WindowMode.FIXED -> when (windowLengthSeconds) {
+            900 -> resources.getString(R.string.editor_hint_fixed_15m)
+            1800 -> resources.getString(R.string.editor_hint_fixed_30m)
+            3600 -> resources.getString(R.string.editor_hint_fixed_1h)
+            86400 -> resources.getString(R.string.editor_hint_fixed_24h)
+            else -> resources.getString(
+                R.string.editor_hint_fixed_other,
+                formatWindowLengthLong(resources, windowLengthSeconds),
+            )
+        }
+        WindowMode.SLIDING -> when (windowLengthSeconds) {
+            3600 -> resources.getString(R.string.editor_hint_sliding_1h)
+            else -> resources.getString(
+                R.string.editor_hint_sliding_other,
+                formatWindowLengthLong(resources, windowLengthSeconds),
+            )
+        }
+    }
+
     /**
-     * UI-23, PLAN-38: Zusammenfassung in Alltagssprache über dem Speichern-Knopf.
+     * UI-23, PLAN-38: Zusammenfassung in Alltagssprache in strukturierten Teilen,
+     * damit die zentrale Zeitregel ohne String-Suche typografisch betont werden kann.
      * Nennt die Geltungszeit immer ausdrücklich, auch wenn sie „gilt immer“ lautet.
      */
-    fun formatPlanSummary(
+    fun formatPlanSummaryParts(
         resources: Resources,
         appLabels: List<String>,
         windowMode: WindowMode,
         windowLengthSeconds: Int,
         quotaSeconds: Int,
         activePeriods: List<ActivePeriod>,
-    ): String {
+    ): FormattedPlanSummary {
         val appsPart = when (appLabels.size) {
             0 -> resources.getString(R.string.summary_no_apps)
             1 -> appLabels[0]
@@ -199,7 +234,13 @@ object PlanFormatting {
             else -> resources.getString(R.string.summary_apps_more, appLabels[0], appLabels[1], appLabels.size - 2)
         }
 
-        val quotaPart = if (quotaSeconds == 0) {
+        val prefix = if (quotaSeconds > 0 && appLabels.size > 1) {
+            resources.getString(R.string.summary_prefix_shared, appsPart)
+        } else {
+            resources.getString(R.string.summary_prefix_single, appsPart)
+        }
+
+        val highlightedRule = if (quotaSeconds == 0) {
             resources.getString(R.string.summary_quota_blocked)
         } else {
             val quotaMinutes = quotaSeconds / 60
@@ -215,22 +256,50 @@ object PlanFormatting {
                         formatWindowLengthLong(resources, windowLengthSeconds),
                     )
                 }
-                WindowMode.SLIDING -> resources.getString(
-                    R.string.summary_quota_sliding,
-                    quotaText,
-                    formatWindowLengthLong(resources, windowLengthSeconds),
-                )
+                WindowMode.SLIDING -> when (windowLengthSeconds) {
+                    3600 -> resources.getString(R.string.summary_quota_sliding_hour, quotaText)
+                    else -> resources.getString(
+                        R.string.summary_quota_sliding_other,
+                        quotaText,
+                        formatWindowLengthLong(resources, windowLengthSeconds),
+                    )
+                }
             }
         }
 
-        val periodsPart = if (activePeriods.isEmpty()) {
-            resources.getString(R.string.summary_always)
+        val suffix = if (activePeriods.isEmpty()) {
+            resources.getString(R.string.summary_suffix_always)
         } else {
-            activePeriods.joinToString(", ") { formatActivePeriod(resources, it) }
+            val joined = activePeriods.joinToString(" · ") { formatActivePeriod(resources, it) }
+            resources.getString(R.string.summary_suffix_periods, joined)
         }
 
-        return resources.getString(R.string.summary_template, appsPart, quotaPart, periodsPart)
+        return FormattedPlanSummary(
+            prefix = prefix,
+            highlightedRule = highlightedRule,
+            suffix = suffix,
+        )
     }
+
+    /**
+     * UI-23, PLAN-38: Zusammenfassung in Alltagssprache über dem Speichern-Knopf.
+     * Nennt die Geltungszeit immer ausdrücklich, auch wenn sie „gilt immer“ lautet.
+     */
+    fun formatPlanSummary(
+        resources: Resources,
+        appLabels: List<String>,
+        windowMode: WindowMode,
+        windowLengthSeconds: Int,
+        quotaSeconds: Int,
+        activePeriods: List<ActivePeriod>,
+    ): String = formatPlanSummaryParts(
+        resources = resources,
+        appLabels = appLabels,
+        windowMode = windowMode,
+        windowLengthSeconds = windowLengthSeconds,
+        quotaSeconds = quotaSeconds,
+        activePeriods = activePeriods,
+    ).fullText
 
     fun formatViolation(resources: Resources, violation: PlanViolation): String = when (violation) {
         PlanViolation.NO_APPS -> resources.getString(R.string.validation_no_apps)

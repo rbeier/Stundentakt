@@ -278,7 +278,6 @@ fun StundentaktAppRoot(
                             onBack = { navigator.openOverview() },
                             onNameChange = editorViewModel::setName,
                             onOpenAppPicker = { navigator.openAppPicker() },
-                            onRemoveApp = editorViewModel::removeApp,
                             onWindowModeChange = editorViewModel::setWindowMode,
                             onWindowLengthChange = editorViewModel::setWindowLength,
                             onQuotaMinutesChange = editorViewModel::setQuotaMinutes,

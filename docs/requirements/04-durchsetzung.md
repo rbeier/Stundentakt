@@ -34,7 +34,7 @@ Entscheidungen: [ADR-0002](../adr/0002-vordergrunderkennung-accessibility.md),
   darunterliegende App weiter.
 - **ENF-12** (MUSS) Das Overlay zeigt:
   - den Namen des auslösenden Plans,
-  - wann wieder Zeit verfügbar ist (Uhrzeit bei festem, Wartedauer bei gleitendem Fenster),
+  - wann wieder Zeit verfügbar ist (relative Wartedauer für feste und gleitende Fenster),
   - eine Schaltfläche **„Zum Startbildschirm"**.
 - **ENF-13** (MUSS) Das Overlay ändert **nie selbst** einen Plan. Es enthält keine
   Möglichkeit, Zeit zu verlängern, zu überspringen, zu pausieren oder Werte zu bearbeiten.
@@ -48,11 +48,13 @@ Entscheidungen: [ADR-0002](../adr/0002-vordergrunderkennung-accessibility.md),
 - **ENF-15** (MUSS) Die Zurück-Taste schließt das Overlay und löst gleichzeitig einen
   Wechsel zum Startbildschirm aus. Sie darf nicht dazu führen, dass die blockierte App
   ohne Overlay sichtbar wird.
-- **ENF-16** (MUSS) Das Overlay verschwindet automatisch, sobald die Vordergrund-App
-  wechselt oder der Plan wieder Kontingent hat.
-- **ENF-17** (MUSS) Das Overlay darf die Statusleiste nicht verdecken und keine
-  eingehenden Anrufe oder Notrufe behindern. Wird ein Telefongespräch aktiv oder erscheint
-  eine Vollbild-Intent-Benachrichtigung, wird das Overlay entfernt.
+- **ENF-16** (MUSS) Das Overlay verschwindet automatisch, sobald zu einer anderen App
+  (außer dem durch das automatische Minimieren geöffneten Startbildschirm) gewechselt wird,
+  der Bildschirm ausgeht oder der Plan wieder Kontingent hat.
+- **ENF-17** (MUSS) Das Overlay darf die Bedienbarkeit von Status- und Navigationsleiste
+  sowie eingehende Anrufe oder Notrufe nicht behindern (seine Hintergrundfläche darf
+  randlos *hinter* den Systemleisten liegen, [UI-04](09-ui.md)). Wird ein Telefongespräch
+  aktiv oder erscheint eine Vollbild-Intent-Benachrichtigung, wird das Overlay entfernt.
 - **ENF-18** (MUSS) Fehlt die Overlay-Berechtigung, fällt die App auf einen Wechsel zum
   Startbildschirm zurück und weist in der Übersicht auf die fehlende Berechtigung hin.
 - **ENF-19** (SOLL) Wird die blockierte App in weniger als 2 Sekunden erneut geöffnet,

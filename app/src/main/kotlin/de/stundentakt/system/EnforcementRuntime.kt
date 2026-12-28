@@ -4,6 +4,7 @@ import de.stundentakt.data.PlanRepository
 import de.stundentakt.data.SettingsRepository
 import de.stundentakt.data.UsageRepository
 import de.stundentakt.domain.Clock
+import de.stundentakt.domain.PackageName
 import de.stundentakt.domain.Plan
 import de.stundentakt.domain.UsageSegment
 import de.stundentakt.enforcement.EnforcementAction
@@ -72,6 +73,12 @@ class EnforcementRuntime(
 
     private val _restoredPlans = MutableStateFlow<List<Plan>?>(null)
 
+    /** Zustand für das automatische Minimieren einer blockierten App (Option A). */
+    private var lastForeground: PackageName? = null
+    private var blockedForeground: PackageName? = null
+    private var minimizePendingUntilMono: Long? = null
+    private var pinnedHomePackage: PackageName? = null
+
     /** `null`, bis die Pläne nach Start oder Neustart aus der Datenbank in der Engine angekommen sind (ROB-20). */
     val restoredPlans: StateFlow<List<Plan>?> = _restoredPlans
 
@@ -128,6 +135,8 @@ class EnforcementRuntime(
                     Command.Reset -> {
                         pendingTicks.values.forEach { it.cancel() }
                         pendingTicks.clear()
+                        clearMinimizeState()
+                        lastForeground = null
                         _restoredPlans.value = null
                         engine = engineFactory()
                         deliver(engine, EnforcementEvent.PlansChanged(plans.observePlans().first()))
@@ -143,9 +152,81 @@ class EnforcementRuntime(
     }
 
     private suspend fun CoroutineScope.deliver(engine: EnforcementEngine, event: EnforcementEvent) {
+        if (event is EnforcementEvent.ForegroundChanged) lastForeground = event.pkg
         val actions = engine.onEvent(event)
         if (event is EnforcementEvent.PlansChanged) _restoredPlans.value = event.plans
-        for (action in actions) execute(action)
+
+        val hasShowBlock = actions.any { it is EnforcementAction.ShowBlock }
+        val hasHideBlock = actions.any { it is EnforcementAction.HideBlock }
+        val suppressHide = shouldSuppressHide(event, hasShowBlock, hasHideBlock)
+        val hideAfterLeavingHome = shouldHideAfterLeavingHome(event, hasShowBlock, hasHideBlock)
+
+        for (action in actions) {
+            if (suppressHide && action is EnforcementAction.HideBlock) continue
+            execute(action)
+        }
+        if (hideAfterLeavingHome) withContext(mainDispatcher) { presenter.hideBlock() }
+
+        if (hasShowBlock) {
+            blockedForeground = lastForeground
+            pinnedHomePackage = null
+            minimizePendingUntilMono = clock.monotonicMillis() + MINIMIZE_HIDE_GRACE_MILLIS
+        } else if (event is EnforcementEvent.ScreenOff || (hasHideBlock && !suppressHide)) {
+            clearMinimizeState()
+        }
+    }
+
+    /**
+     * Nach `ShowBlock` schickt das Overlay die blockierte App direkt in den Hintergrund (`goHome`).
+     * Der dadurch ausgelöste Wechsel zum Launcher darf das Overlay nicht sofort wieder schließen.
+     */
+    private fun shouldSuppressHide(
+        event: EnforcementEvent,
+        hasShowBlock: Boolean,
+        hasHideBlock: Boolean,
+    ): Boolean {
+        if (event !is EnforcementEvent.ForegroundChanged || hasShowBlock || !hasHideBlock) return false
+        val pkg = event.pkg ?: return false
+        val pinned = pinnedHomePackage
+        if (pinned != null && pkg == pinned) return true
+        val pendingUntil = minimizePendingUntilMono ?: return false
+        if (clock.monotonicMillis() <= pendingUntil && pkg != blockedForeground) {
+            pinnedHomePackage = pkg
+            minimizePendingUntilMono = null
+            return true
+        }
+        return false
+    }
+
+    /**
+     * Weil die Engine beim Wechsel zum Launcher ihren Zustand bereits auf "kein Block" gesetzt hat,
+     * schickt sie beim späteren Öffnen einer erlaubten App oder bei Bildschirm-aus kein zweites
+     * `HideBlock`. Das räumen wir hier nach.
+     */
+    private fun shouldHideAfterLeavingHome(
+        event: EnforcementEvent,
+        hasShowBlock: Boolean,
+        hasHideBlock: Boolean,
+    ): Boolean {
+        val pinned = pinnedHomePackage ?: return false
+        val leftHome = when (event) {
+            EnforcementEvent.ScreenOff -> true
+            is EnforcementEvent.ForegroundChanged -> event.pkg != pinned
+            else -> false
+        }
+        if (!leftHome) return false
+        clearMinimizeState()
+        return !hasShowBlock && !hasHideBlock
+    }
+
+    private fun clearMinimizeState() {
+        blockedForeground = null
+        minimizePendingUntilMono = null
+        pinnedHomePackage = null
+    }
+
+    companion object {
+        internal const val MINIMIZE_HIDE_GRACE_MILLIS: Long = 1_500L
     }
 
     private suspend fun CoroutineScope.execute(action: EnforcementAction) {

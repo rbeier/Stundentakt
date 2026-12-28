@@ -2,9 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="de">
     <string name="overlay_plan_name">Plan: %1$s</string>
     <string name="overlay_go_home">Zum Startbildschirm</string>
-    <string name="overlay_available_today">Wieder verfügbar um</string>
-    <string name="overlay_available_tomorrow">Wieder verfügbar morgen um</string>
-    <string name="overlay_available_on_date">Wieder verfügbar am %1$s um</string>
     <string name="overlay_available_in">Wieder verfügbar in</string>
     <string name="overlay_less_than_minute">weniger als einer Minute</string>
     <string name="overlay_hours_minutes">%1$d Std. %2$d Min.</string>

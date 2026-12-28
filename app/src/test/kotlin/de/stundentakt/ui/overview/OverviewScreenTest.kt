@@ -10,10 +10,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasTestTag
@@ -52,6 +56,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.DayOfWeek
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "de-w411dp-h915dp")
@@ -172,6 +177,7 @@ class OverviewScreenTest {
                     onDeletePlan = {},
                 )
             }
+
         }
         rule.waitForIdle()
 
@@ -185,12 +191,139 @@ class OverviewScreenTest {
 
         // Pausiert
         rule.onNodeWithTag(OverviewTags.LIST).performScrollToNode(hasTestTag(OverviewTags.planCard(3)))
-        rule.onNodeWithTag(OverviewTags.planBadgePaused(3), useUnmergedTree = true).assertIsDisplayed()
-        rule.onNodeWithTag(OverviewTags.planStatus(3), useUnmergedTree = true).assertTextContains("Pausiert", substring = true)
+        val paused = rule.onNodeWithTag(OverviewTags.planCard(3), useUnmergedTree = true).assertIsDisplayed()
+        assertEquals("Pausiert", paused.fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription))
 
         // Außerhalb der Geltungszeit (heute ist Samstag → gilt ab Mo 07:00)
         rule.onNodeWithTag(OverviewTags.LIST).performScrollToNode(hasTestTag(OverviewTags.planCard(4)))
         rule.onNodeWithTag(OverviewTags.planStatus(4), useUnmergedTree = true).assertTextContains("gilt ab Mo 07:00", substring = true)
+    }
+
+    @Test
+    fun `gruppiert stabil nach Geltung und verwechselt unbekannten Beginn nicht mit pausiert`() {
+        val base = Plan(
+            id = PlanId(1), name = "Jetzt eins", enabled = true,
+            apps = setOf(PackageName("com.example.insta")), windowMode = WindowMode.FIXED,
+            windowLengthSeconds = 3600, quotaSeconds = 300, activePeriods = emptyList(),
+        )
+        val later = base.copy(id = PlanId(2), name = "Arbeit", activePeriods = listOf(
+            ActivePeriod(ActivePeriodPreset.WEEKDAYS_SET, 7 * 60, 20 * 60),
+        ))
+        val paused = base.copy(id = PlanId(3), name = "Pausiert eins", enabled = false)
+        val blocked = base.copy(id = PlanId(4), name = "Gesperrt jetzt", quotaSeconds = 0)
+        val (vm, _, _) = createViewModel(listOf(paused, later, base, blocked))
+        val state = vm.uiState.value.copy(items = vm.uiState.value.items.map {
+            if (it.plan.id == later.id) it.copy(nextApplicableAtWallMillis = null) else it
+        })
+
+        rule.setContent {
+            MaterialTheme {
+                OverviewScreen(state, zone, {}, {}, {}, {})
+            }
+        }
+
+        rule.onNodeWithText("Jetzt").assertIsDisplayed()
+        rule.onNodeWithText("Später").assertExists()
+        rule.onNodeWithText("Pausiert").assertExists()
+        rule.onNodeWithTag(OverviewTags.planStatus(4), useUnmergedTree = true)
+            .assertTextContains("Gesperrt")
+        rule.onNodeWithTag(OverviewTags.planReset(4), useUnmergedTree = true)
+            .assertTextContains("Während der Geltungszeit gesperrt")
+        listOf(1L, 2L, 3L, 4L).forEach {
+            rule.onAllNodesWithTag(OverviewTags.planCard(it), useUnmergedTree = true).assertCountEquals(1)
+        }
+        val first = rule.onNodeWithTag(OverviewTags.planCard(1), useUnmergedTree = true)
+            .getUnclippedBoundsInRoot().top
+        val second = rule.onNodeWithTag(OverviewTags.planCard(4), useUnmergedTree = true)
+            .getUnclippedBoundsInRoot().top
+        assertTrue(first < second)
+        rule.onNodeWithTag(OverviewTags.LIST).performScrollToNode(hasTestTag(OverviewTags.planCard(2)))
+        rule.onNodeWithTag(OverviewTags.planStatus(2), useUnmergedTree = true)
+            .assertTextContains("Außerhalb der Geltungszeit")
+    }
+
+    @Test
+    fun `wechselnde Geltungszeit verschiebt Plan live und entfernt leere Gruppen`() {
+        val plan = Plan(
+            id = PlanId(1), name = "Arbeit", enabled = true,
+            apps = setOf(PackageName("com.example.insta")), windowMode = WindowMode.FIXED,
+            windowLengthSeconds = 3600, quotaSeconds = 300,
+            activePeriods = listOf(ActivePeriod(setOf(DayOfWeek.SATURDAY), 10 * 60 + 16, 20 * 60)),
+        )
+        val (vm, _, _) = createViewModel(listOf(plan))
+        rule.setContent {
+            MaterialTheme {
+                val state by vm.uiState.collectAsState()
+                OverviewScreen(state, zone, {}, {}, {}, {})
+            }
+        }
+        rule.onNodeWithTag(OverviewTags.SECTION_LATER).assertIsDisplayed()
+        rule.onNodeWithTag(OverviewTags.SECTION_NOW).assertDoesNotExist()
+        rule.onNodeWithTag(OverviewTags.SECTION_PAUSED).assertDoesNotExist()
+        rule.onNodeWithTag(OverviewTags.planStatus(1), useUnmergedTree = true)
+            .assertTextContains("10:16", substring = true)
+
+        rule.runOnIdle {
+            clock.advanceMinutes(1)
+            runBlocking { vm.refresh() }
+        }
+
+        rule.onNodeWithTag(OverviewTags.SECTION_LATER).assertDoesNotExist()
+        rule.onNodeWithTag(OverviewTags.SECTION_NOW).assertIsDisplayed()
+        rule.onNodeWithTag(OverviewTags.planStatus(1), useUnmergedTree = true)
+            .assertTextContains("übrig", substring = true)
+    }
+
+    @Test
+    fun `viele Apps bleiben bei grosser Schrift und mit Planaktionen erreichbar`() {
+        val apps = (1..18).map { PackageName("com.example.app$it") }.toSet()
+        val plan = Plan(
+            id = PlanId(1), name = "Ein langer gut lesbarer Planname", enabled = true,
+            apps = apps, windowMode = WindowMode.FIXED, windowLengthSeconds = 3600,
+            quotaSeconds = 300, activePeriods = emptyList(),
+        )
+        val (vm, _, _) = createViewModel(listOf(plan))
+        var edited: Plan? = null
+        var toggled: Plan? = null
+        rule.setContent {
+            val base = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale = 2f)) {
+                MaterialTheme {
+                    val state by vm.uiState.collectAsState()
+                    OverviewScreen(state, zone, {}, { edited = it }, { toggled = it }, {})
+                }
+            }
+        }
+        rule.onNodeWithContentDescription("com.example.app18 (deinstalliert)", useUnmergedTree = true)
+            .assertExists()
+        rule.onNodeWithText(plan.name, useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag(OverviewTags.planMenu(1)).performClick()
+        rule.onNodeWithTag(OverviewTags.planPauseResume(1)).performClick()
+        assertEquals(plan, toggled)
+        rule.onNodeWithTag(OverviewTags.planCard(1)).performClick()
+        assertEquals(plan, edited)
+    }
+
+    @Test
+    @Config(qualifiers = "en-w411dp-h915dp")
+    fun `englische Uebersicht benennt unbekannte Geltungszeit nicht als Pause`() {
+        val plan = Plan(
+            id = PlanId(1), name = "Work", enabled = true,
+            apps = setOf(PackageName("com.example.insta")), windowMode = WindowMode.FIXED,
+            windowLengthSeconds = 3600, quotaSeconds = 300,
+            activePeriods = listOf(ActivePeriod(ActivePeriodPreset.WEEKDAYS_SET, 7 * 60, 20 * 60)),
+        )
+        val (vm, _, _) = createViewModel(listOf(plan))
+        val state = vm.uiState.value.copy(items = vm.uiState.value.items.map {
+            it.copy(nextApplicableAtWallMillis = null)
+        })
+        rule.setContent {
+            MaterialTheme { OverviewScreen(state, zone, {}, {}, {}, {}) }
+        }
+        rule.onNodeWithText("My plans").assertIsDisplayed()
+        rule.onNodeWithText("Later").assertIsDisplayed()
+        rule.onNodeWithTag(OverviewTags.planStatus(1), useUnmergedTree = true)
+            .assertTextContains("Outside active hours")
     }
 
     @Test
@@ -308,6 +441,8 @@ class OverviewScreenTest {
         assertTrue(settings.getUnclippedBoundsInRoot().width >= 48.dp)
         assertTrue(settings.getUnclippedBoundsInRoot().height >= 48.dp)
         assertNotNull(settings.fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription))
+        val title = rule.onNodeWithTag(OverviewTags.TITLE).assertIsDisplayed()
+        assertTrue(title.getUnclippedBoundsInRoot().right <= settings.getUnclippedBoundsInRoot().left)
 
         val menu = rule.onNodeWithTag(OverviewTags.planMenu(1)).assertIsDisplayed()
         assertTrue(menu.getUnclippedBoundsInRoot().width >= 48.dp)

@@ -224,4 +224,84 @@ class EnforcementRuntimeTest {
         assertEquals(0, built)
         assertTrue(!rt.isStarted)
     }
+
+    @Test
+    fun hideFromMinimizeToLauncherIsSuppressedUntilLeavingHome() = runTest {
+        val blocked = PackageName("com.instagram.android")
+        val launcher = PackageName("com.example.launcher")
+        val other = PackageName("com.example.alarm")
+        val engine = RecordingEngine { e ->
+            when (e) {
+                is EnforcementEvent.ForegroundChanged -> when (e.pkg) {
+                    blocked -> listOf(EnforcementAction.ShowBlock(PlanId(1), "Social", 10_000L, null))
+                    launcher -> listOf(EnforcementAction.HideBlock)
+                    else -> emptyList()
+                }
+                else -> emptyList()
+            }
+        }
+        val rt = runtime { engine }
+        rt.start(); runCurrent()
+
+        rt.post(EnforcementEvent.ForegroundChanged(blocked)); runCurrent()
+        advance(200)
+        // Durch unser eigenes goHome() gemeldeter Launcher blendet das Overlay nicht aus.
+        rt.post(EnforcementEvent.ForegroundChanged(launcher)); runCurrent()
+        assertEquals(listOf("show:1:Social:10000:null"), presenter.calls)
+
+        // Öffnet der Nutzer danach eine andere App (z. B. Wecker), verschwindet das Overlay.
+        rt.post(EnforcementEvent.ForegroundChanged(other)); runCurrent()
+        assertEquals(listOf("show:1:Social:10000:null", "hide"), presenter.calls)
+    }
+
+    @Test
+    fun repeatedLauncherEventsStayPinnedUntilScreenOff() = runTest {
+        val blocked = PackageName("com.zhiliaoapp.musically")
+        val launcher = PackageName("com.example.launcher")
+        val engine = RecordingEngine { e ->
+            when (e) {
+                is EnforcementEvent.ForegroundChanged -> when (e.pkg) {
+                    blocked -> listOf(EnforcementAction.ShowBlock(PlanId(1), "Video", 10_000L, null))
+                    launcher -> listOf(EnforcementAction.HideBlock)
+                    else -> emptyList()
+                }
+                else -> emptyList()
+            }
+        }
+        val rt = runtime { engine }
+        rt.start(); runCurrent()
+
+        rt.post(EnforcementEvent.ForegroundChanged(blocked)); runCurrent()
+        advance(100)
+        rt.post(EnforcementEvent.ForegroundChanged(launcher)); runCurrent()
+        advance(3_000)
+        rt.post(EnforcementEvent.ForegroundChanged(launcher)); runCurrent()
+        assertEquals(listOf("show:1:Video:10000:null"), presenter.calls)
+
+        rt.post(EnforcementEvent.ScreenOff); runCurrent()
+        assertEquals(listOf("show:1:Video:10000:null", "hide"), presenter.calls)
+    }
+
+    @Test
+    fun hideAfterGraceWindowIsNotSuppressed() = runTest {
+        val blocked = PackageName("com.instagram.android")
+        val launcher = PackageName("com.example.launcher")
+        val engine = RecordingEngine { e ->
+            when (e) {
+                is EnforcementEvent.ForegroundChanged -> when (e.pkg) {
+                    blocked -> listOf(EnforcementAction.ShowBlock(PlanId(1), "Social", 10_000L, null))
+                    launcher -> listOf(EnforcementAction.HideBlock)
+                    else -> emptyList()
+                }
+                else -> emptyList()
+            }
+        }
+        val rt = runtime { engine }
+        rt.start(); runCurrent()
+
+        rt.post(EnforcementEvent.ForegroundChanged(blocked)); runCurrent()
+        advance(EnforcementRuntime.MINIMIZE_HIDE_GRACE_MILLIS + 1)
+        rt.post(EnforcementEvent.ForegroundChanged(launcher)); runCurrent()
+        assertEquals(listOf("show:1:Social:10000:null", "hide"), presenter.calls)
+    }
 }

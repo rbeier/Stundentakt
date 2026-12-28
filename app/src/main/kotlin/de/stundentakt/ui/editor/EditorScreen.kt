@@ -1,7 +1,10 @@
 package de.stundentakt.ui.editor
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -19,56 +22,76 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.stundentakt.R
 import de.stundentakt.domain.ActivePeriod
-import de.stundentakt.domain.PackageName
 import de.stundentakt.domain.PlanValidator
 import de.stundentakt.domain.PlanViolation
 import de.stundentakt.domain.WindowMode
@@ -92,7 +115,14 @@ object EditorTags {
     const val MODE_FIXED = "editor_mode_fixed"
     const val MODE_SLIDING = "editor_mode_sliding"
     const val MODE_HINT = "editor_mode_hint"
+    const val WINDOW_LENGTH_ROW = "editor_window_length_row"
+    const val WINDOW_LENGTH_VALUE = "editor_window_length_value"
+    const val WINDOW_SHEET = "editor_window_sheet"
+    const val WINDOW_SHEET_CANCEL = "editor_window_sheet_cancel"
     const val QUOTA_VALUE = "editor_quota_value"
+    const val QUOTA_MINUS = "editor_quota_minus"
+    const val QUOTA_PLUS = "editor_quota_plus"
+    const val QUOTA_MAX = "editor_quota_max"
     const val QUOTA_SLIDER = "editor_quota_slider"
     const val QUOTA_SLIDER_CONTAINER = "editor_quota_slider_container"
     const val CUSTOM_SECTION = "editor_custom_section"
@@ -109,6 +139,8 @@ object EditorTags {
     fun periodDay(index: Int, day: DayOfWeek) = "editor_period_${index}_day_${day.name}"
     fun periodStart(index: Int) = "editor_period_${index}_start"
     fun periodEnd(index: Int) = "editor_period_${index}_end"
+    fun periodDaysError(index: Int) = "editor_period_${index}_days_error"
+    fun periodTimeError(index: Int) = "editor_period_${index}_time_error"
 }
 
 /**
@@ -130,7 +162,6 @@ fun EditorScreen(
     onBack: () -> Unit,
     onNameChange: (String) -> Unit,
     onOpenAppPicker: () -> Unit,
-    onRemoveApp: (PackageName) -> Unit,
     onWindowModeChange: (WindowMode) -> Unit,
     onWindowLengthChange: (Int) -> Unit,
     onQuotaMinutesChange: (Int) -> Unit,
@@ -144,8 +175,19 @@ fun EditorScreen(
     modifier: Modifier = Modifier,
 ) {
     val resources = LocalContext.current.resources
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.surface.luminance() < 0.5f
+    val screenBg = if (isDark) colorScheme.surface else colorScheme.surfaceContainerLow
+    val cardBg = if (isDark) colorScheme.surfaceContainer else colorScheme.surfaceContainerLowest
+    val railBg = if (isDark) colorScheme.surfaceContainerHigh else colorScheme.surfaceContainer
+    val dividerColor = colorScheme.outlineVariant.copy(alpha = 0.55f)
+
     val draft = state.draft
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showWindowSheet by remember { mutableStateOf(false) }
+    var pendingWindowFocusReturn by remember { mutableStateOf(false) }
+    var invalidTimePeriodIndices by remember { mutableStateOf(emptySet<Int>()) }
+    val windowRowFocusRequester = remember { FocusRequester() }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     val selectedAppInfos = remember(draft.apps, state.resolvedApps) {
@@ -153,7 +195,7 @@ fun EditorScreen(
             state.resolvedApps[pkg] ?: InstalledAppInfo(pkg, pkg.value, null, isInstalled = false)
         }
     }
-    val summaryText = PlanFormatting.formatPlanSummary(
+    val summaryParts = PlanFormatting.formatPlanSummaryParts(
         resources = resources,
         appLabels = selectedAppInfos.map { it.label },
         windowMode = draft.windowMode,
@@ -161,6 +203,30 @@ fun EditorScreen(
         quotaSeconds = draft.quotaSeconds,
         activePeriods = draft.activePeriods,
     )
+    val summaryAnnotated = buildAnnotatedString {
+        append(summaryParts.prefix)
+        withStyle(
+            SpanStyle(
+                color = colorScheme.onSurface,
+                fontWeight = FontWeight.SemiBold,
+            ),
+        ) {
+            append(summaryParts.highlightedRule)
+        }
+        append(summaryParts.suffix)
+    }
+
+    LaunchedEffect(showWindowSheet, pendingWindowFocusReturn) {
+        if (!showWindowSheet && pendingWindowFocusReturn) {
+            pendingWindowFocusReturn = false
+            runCatching { windowRowFocusRequester.requestFocus() }
+        }
+    }
+
+    fun closeWindowSheet() {
+        showWindowSheet = false
+        pendingWindowFocusReturn = true
+    }
 
     if (showDeleteDialog) {
         val displayName = draft.name.ifBlank { selectedAppInfos.firstOrNull()?.label.orEmpty() }
@@ -178,7 +244,7 @@ fun EditorScreen(
                 ) {
                     Text(
                         stringResource(R.string.action_delete),
-                        color = MaterialTheme.colorScheme.error,
+                        color = colorScheme.error,
                     )
                 }
             },
@@ -193,11 +259,25 @@ fun EditorScreen(
         )
     }
 
+    if (showWindowSheet) {
+        WindowLengthSheet(
+            selectedSeconds = draft.windowLengthSeconds,
+            containerColor = cardBg,
+            dividerColor = dividerColor,
+            onSelect = { seconds ->
+                onWindowLengthChange(seconds)
+                closeWindowSheet()
+            },
+            onDismiss = ::closeWindowSheet,
+        )
+    }
+
     Scaffold(
         modifier = modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection)
             .testTag(EditorTags.SCREEN),
+        containerColor = screenBg,
         topBar = {
             TopAppBar(
                 title = {
@@ -229,18 +309,26 @@ fun EditorScreen(
                             Icon(
                                 painter = painterResource(R.drawable.ic_delete),
                                 contentDescription = stringResource(R.string.editor_delete_plan),
+                                tint = colorScheme.onSurfaceVariant,
                             )
                         }
                     }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = screenBg,
+                    scrolledContainerColor = colorScheme.surfaceContainer,
+                ),
                 scrollBehavior = scrollBehavior,
             )
         },
         bottomBar = {
             // UI-23, PLAN-38: Zusammenfassung dauerhaft sichtbar über dem Speichern-Knopf.
             // Surface reicht bis zum unteren Bildschirmrand; Insets liegen innen (UI-04).
+            val summaryMaxHeight = (LocalConfiguration.current.screenHeightDp * 0.18f)
+                .dp
+                .coerceIn(72.dp, 160.dp)
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = cardBg,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
@@ -248,26 +336,44 @@ fun EditorScreen(
                         .fillMaxWidth()
                         .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
                 ) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    HorizontalDivider(color = dividerColor)
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(
-                            text = summaryText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.testTag(EditorTags.SUMMARY),
-                        )
-                        Button(
-                            onClick = onSave,
-                            enabled = state.violations.isEmpty(),
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(min = 48.dp)
+                                .heightIn(max = summaryMaxHeight)
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            Text(
+                                text = summaryAnnotated,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag(EditorTags.SUMMARY),
+                            )
+                        }
+                        Button(
+                            onClick = onSave,
+                            enabled = state.violations.isEmpty() && invalidTimePeriodIndices.isEmpty(),
+                            shape = RoundedCornerShape(28.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 52.dp)
                                 .testTag(EditorTags.SAVE),
                         ) {
-                            Text(stringResource(R.string.action_save))
+                            Text(
+                                text = stringResource(R.string.action_save),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
                         }
                     }
                 }
@@ -280,161 +386,130 @@ fun EditorScreen(
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
         ) {
             if (!draft.isNew && frictionGate != null) {
                 UnlockWindowIndicator(
                     gate = frictionGate,
                     planId = draft.id,
-                    modifier = Modifier.testTag(EditorTags.UNLOCK_INDICATOR),
+                    modifier = Modifier
+                        .padding(bottom = 12.dp)
+                        .testTag(EditorTags.UNLOCK_INDICATOR),
                 )
             }
 
-            // 1. Name (UI-20, PLAN-02)
-            OutlinedTextField(
-                value = draft.name,
-                onValueChange = onNameChange,
-                label = { Text(stringResource(R.string.editor_field_name_label)) },
-                placeholder = { Text(stringResource(R.string.editor_field_name_hint)) },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().testTag(EditorTags.NAME_INPUT),
+            // 1. Name & 2. Apps (UI-20, PLAN-01, PLAN-02, PLAN-14)
+            ProfileCard(
+                name = draft.name,
+                selectedApps = selectedAppInfos,
+                showNoAppsError = PlanViolation.NO_APPS in state.violations,
+                cardBg = cardBg,
+                dividerColor = dividerColor,
+                onNameChange = onNameChange,
+                onOpenAppPicker = onOpenAppPicker,
             )
 
-            // 2. Apps (UI-20, PLAN-01, PLAN-14)
-            EditorSectionCard {
-                SectionLabel(stringResource(R.string.editor_field_apps_label))
-                if (selectedAppInfos.isNotEmpty()) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        selectedAppInfos.forEach { app ->
-                            val label = if (app.isInstalled) {
-                                app.label
-                            } else {
-                                stringResource(R.string.editor_app_uninstalled, app.label)
-                            }
-                            val removeCd = stringResource(R.string.editor_remove_app_cd, app.label)
-                            InputChip(
-                                selected = app.isInstalled,
-                                onClick = { onRemoveApp(app.packageName) },
-                                leadingIcon = {
-                                    AppIcon(app = app, modifier = Modifier.size(18.dp))
-                                },
-                                label = {
-                                    Text(
-                                        text = label,
-                                        color = if (app.isInstalled) {
-                                            MaterialTheme.colorScheme.onSurface
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
-                                        },
-                                    )
-                                },
-                                trailingIcon = {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_close),
-                                        contentDescription = removeCd,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                },
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag(EditorTags.appChip(app.packageName.value)),
-                            )
-                        }
-                    }
-                }
-                OutlinedButton(
-                    onClick = onOpenAppPicker,
-                    modifier = Modifier.heightIn(min = 48.dp).testTag(EditorTags.APPS_BUTTON),
-                ) {
-                    Text(
-                        stringResource(
-                            if (selectedAppInfos.isEmpty()) {
-                                R.string.editor_select_apps
-                            } else {
-                                R.string.editor_change_apps
-                            },
-                        ),
-                    )
-                }
-                if (PlanViolation.NO_APPS in state.violations) {
-                    Text(
-                        text = stringResource(R.string.validation_no_apps),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.testTag(EditorTags.APPS_ERROR),
-                    )
-                }
-            }
+            Spacer(Modifier.height(20.dp))
 
             // 3. Fenstermodus, 4. Fensterlänge, 5. Kontingent (UI-20 bis UI-22)
-            EditorSectionCard {
-                // 3. Fenstermodus (UI-20, UI-21)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionLabel(stringResource(R.string.editor_field_window_mode_label))
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        SegmentedButton(
-                            selected = draft.windowMode == WindowMode.FIXED,
-                            onClick = { onWindowModeChange(WindowMode.FIXED) },
-                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                            modifier = Modifier.heightIn(min = 48.dp).testTag(EditorTags.MODE_FIXED),
-                        ) {
-                            Text(stringResource(R.string.editor_window_mode_fixed))
-                        }
-                        SegmentedButton(
-                            selected = draft.windowMode == WindowMode.SLIDING,
-                            onClick = { onWindowModeChange(WindowMode.SLIDING) },
-                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                            modifier = Modifier.heightIn(min = 48.dp).testTag(EditorTags.MODE_SLIDING),
-                        ) {
-                            Text(stringResource(R.string.editor_window_mode_sliding))
-                        }
-                    }
+            SectionHeading(
+                iconRes = R.drawable.ic_schedule,
+                text = stringResource(R.string.editor_section_time_limit),
+            )
+            Spacer(Modifier.height(10.dp))
+
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                color = cardBg,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                ) {
+                    // 3. Fenstermodus (UI-20, UI-21)
+                    WindowModeSegmentedControl(
+                        selectedMode = draft.windowMode,
+                        railBg = railBg,
+                        onModeSelected = onWindowModeChange,
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+
                     Text(
-                        text = stringResource(
-                            if (draft.windowMode == WindowMode.FIXED) {
-                                R.string.editor_window_mode_fixed_hint
-                            } else {
-                                R.string.editor_window_mode_sliding_hint
-                            },
+                        text = PlanFormatting.formatWindowModeHint(
+                            resources = resources,
+                            windowMode = draft.windowMode,
+                            windowLengthSeconds = draft.windowLengthSeconds,
                         ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag(EditorTags.MODE_HINT),
                     )
-                }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    Spacer(Modifier.height(6.dp))
 
-                // 4. Fensterlänge (UI-20, PLAN-21)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionLabel(stringResource(R.string.editor_field_window_length_label))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        PlanValidator.ALLOWED_WINDOW_LENGTHS_SECONDS.forEach { seconds ->
-                            val label = PlanFormatting.formatWindowLengthShort(resources, seconds)
-                            FilterChip(
-                                selected = draft.windowLengthSeconds == seconds,
-                                onClick = { onWindowLengthChange(seconds) },
-                                label = { Text(label) },
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag(EditorTags.windowLength(seconds)),
+                    // 4. Fensterlänge (UI-20, PLAN-21)
+                    val windowOpenCd = stringResource(R.string.editor_window_length_open_cd)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .focusRequester(windowRowFocusRequester)
+                            .focusable()
+                            .clickable(
+                                role = Role.Button,
+                                onClickLabel = windowOpenCd,
+                                onClick = { showWindowSheet = true },
                             )
+                            .padding(vertical = 8.dp)
+                            .testTag(EditorTags.WINDOW_LENGTH_ROW),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.editor_field_window_length_label),
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium,
+                                color = colorScheme.onSurface,
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(
+                                    text = PlanFormatting.formatWindowLengthLong(
+                                        resources = resources,
+                                        seconds = draft.windowLengthSeconds,
+                                    ),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colorScheme.primary,
+                                    modifier = Modifier.testTag(EditorTags.WINDOW_LENGTH_VALUE),
+                                )
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_expand_more),
+                                    contentDescription = null,
+                                    tint = colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
                         }
                     }
-                }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 4.dp),
+                        color = dividerColor,
+                    )
 
-                // 5. Kontingent (UI-20, UI-22, PLAN-23, PLAN-24)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // 5. Kontingent / Erlaubte Zeit (UI-20, UI-22, PLAN-23, PLAN-24)
                     val maxMinutes = (draft.windowLengthSeconds / 60).coerceAtLeast(1)
                     val quotaMinutes = (draft.quotaSeconds / 60).coerceIn(0, maxMinutes)
                     val quotaLabel = if (quotaMinutes == 0) {
@@ -442,25 +517,63 @@ fun EditorScreen(
                     } else {
                         stringResource(R.string.editor_quota_minutes, quotaMinutes)
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        SectionLabel(stringResource(R.string.editor_field_quota_label))
-                        Text(
-                            text = quotaLabel,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (quotaMinutes == 0) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
-                            modifier = Modifier.testTag(EditorTags.QUOTA_VALUE),
-                        )
-                    }
                     val sliderCd = stringResource(R.string.editor_quota_slider_cd)
+                    val sliderValueDesc = if (quotaMinutes == 0) {
+                        stringResource(R.string.editor_quota_blocked)
+                    } else {
+                        resources.getQuantityString(R.plurals.summary_minutes, quotaMinutes, quotaMinutes)
+                    }
+
+                    FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.editor_field_quota_label),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                            color = colorScheme.onSurface,
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            QuotaStepButton(
+                                iconRes = R.drawable.ic_remove,
+                                contentDescription = stringResource(R.string.editor_quota_minus_cd),
+                                enabled = quotaMinutes > 0,
+                                onClick = { onQuotaMinutesChange((quotaMinutes - 1).coerceAtLeast(0)) },
+                                modifier = Modifier.testTag(EditorTags.QUOTA_MINUS),
+                            )
+                            Text(
+                                text = quotaLabel,
+                                style = if (quotaMinutes == 0) {
+                                    MaterialTheme.typography.titleMedium
+                                } else {
+                                    MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum")
+                                },
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (quotaMinutes == 0) colorScheme.error else colorScheme.primary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .widthIn(min = 84.dp)
+                                    .padding(horizontal = 4.dp)
+                                    .testTag(EditorTags.QUOTA_VALUE),
+                            )
+                            QuotaStepButton(
+                                iconRes = R.drawable.ic_add,
+                                contentDescription = stringResource(R.string.editor_quota_plus_cd),
+                                enabled = quotaMinutes < maxMinutes,
+                                onClick = { onQuotaMinutesChange((quotaMinutes + 1).coerceAtMost(maxMinutes)) },
+                                modifier = Modifier.testTag(EditorTags.QUOTA_PLUS),
+                            )
+                        }
+                    }
+
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -472,69 +585,148 @@ fun EditorScreen(
                             value = quotaMinutes.toFloat(),
                             onValueChange = { onQuotaMinutesChange(it.roundToInt()) },
                             valueRange = 0f..maxMinutes.toFloat(),
-                            // Bei Fenstern > 60 min keine hundertfachen Teilstriche zeichnen; Schrittweite bleibt 1 min per roundToInt().
-                            steps = if (maxMinutes <= 60) (maxMinutes - 1).coerceAtLeast(0) else 0,
+                            // Durchgehender Slider ohne Teilstriche; Schrittweite bleibt 1 min per roundToInt().
+                            steps = 0,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .semantics { contentDescription = sliderCd }
+                                .semantics {
+                                    contentDescription = sliderCd
+                                    stateDescription = sliderValueDesc
+                                }
                                 .testTag(EditorTags.QUOTA_SLIDER),
                         )
                     }
-                }
-            }
 
-            // 6. Geltungszeiten (UI-20, UI-25, UI-26, PLAN-34)
-            EditorSectionCard {
-                SectionLabel(stringResource(R.string.editor_field_periods_label))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ActivePeriodPreset.entries.forEach { preset ->
-                        FilterChip(
-                            selected = draft.selectedPreset == preset,
-                            onClick = { onPresetSelected(preset) },
-                            label = { Text(presetLabel(preset)) },
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag(EditorTags.preset(preset)),
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.editor_quota_blocked),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = stringResource(R.string.editor_quota_minutes, maxMinutes),
+                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                            color = colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag(EditorTags.QUOTA_MAX),
                         )
                     }
                 }
+            }
 
-                // Erst „Benutzerdefiniert“ klappt Wochentagsschalter und Uhrzeitfelder auf (UI-25).
-                if (draft.customExpanded) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().testTag(EditorTags.CUSTOM_SECTION),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+            Spacer(Modifier.height(20.dp))
+
+            // 6. Geltungszeiten (UI-20, UI-25, UI-26, PLAN-34)
+            SectionHeading(
+                iconRes = R.drawable.ic_calendar,
+                text = stringResource(R.string.editor_field_periods_label),
+            )
+            Spacer(Modifier.height(4.dp))
+
+            val presetsGroupCd = stringResource(R.string.editor_presets_group_cd)
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = presetsGroupCd },
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
+            ) {
+                ActivePeriodPreset.entries.forEach { preset ->
+                    val selected = draft.selectedPreset == preset
+                    FilterChip(
+                        selected = selected,
+                        onClick = { onPresetSelected(preset) },
+                        label = {
+                            Text(
+                                text = presetLabel(preset),
+                                fontWeight = FontWeight.Medium,
+                            )
+                        },
+                        leadingIcon = if (selected) {
+                            {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_check),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = cardBg,
+                            labelColor = colorScheme.onSurface,
+                            selectedContainerColor = colorScheme.secondaryContainer,
+                            selectedLabelColor = colorScheme.onSecondaryContainer,
+                            selectedLeadingIconColor = colorScheme.onSecondaryContainer,
+                        ),
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = selected,
+                            borderColor = colorScheme.outlineVariant,
+                            selectedBorderColor = Color.Transparent,
+                        ),
+                        modifier = Modifier.testTag(EditorTags.preset(preset)),
+                    )
+                }
+            }
+
+            // Erst „Benutzerdefiniert“ klappt Wochentagsschalter und Uhrzeitfelder auf (UI-25).
+            if (draft.customExpanded) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                        .testTag(EditorTags.CUSTOM_SECTION),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    draft.activePeriods.forEachIndexed { index, period ->
+                        CustomPeriodCard(
+                            index = index,
+                            period = period,
+                            cardBg = cardBg,
+                            onRemove = { onRemovePeriod(index) },
+                            onToggleDay = { day -> onTogglePeriodDay(index, day) },
+                            onUpdateTimes = { start, end -> onUpdatePeriodTimes(index, start, end) },
+                            onTimeValidityChange = { valid ->
+                                invalidTimePeriodIndices = if (valid) {
+                                    invalidTimePeriodIndices - index
+                                } else {
+                                    invalidTimePeriodIndices + index
+                                }
+                            },
+                        )
+                    }
+                    TextButton(
+                        onClick = onAddCustomPeriod,
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag(EditorTags.ADD_PERIOD),
                     ) {
-                        draft.activePeriods.forEachIndexed { index, period ->
-                            CustomPeriodCard(
-                                index = index,
-                                period = period,
-                                onRemove = { onRemovePeriod(index) },
-                                onToggleDay = { day -> onTogglePeriodDay(index, day) },
-                                onUpdateTimes = { start, end -> onUpdatePeriodTimes(index, start, end) },
-                            )
-                        }
-                        OutlinedButton(
-                            onClick = onAddCustomPeriod,
-                            modifier = Modifier.heightIn(min = 48.dp).testTag(EditorTags.ADD_PERIOD),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_add),
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.editor_period_add))
-                        }
+                        Icon(
+                            painter = painterResource(R.drawable.ic_add),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.editor_period_add),
+                            fontWeight = FontWeight.SemiBold,
+                        )
                     }
                 }
             }
 
-            val otherViolations = state.violations.filter { it != PlanViolation.NO_APPS }
+            val otherViolations = state.violations.filter {
+                it != PlanViolation.NO_APPS &&
+                    !(it == PlanViolation.PERIOD_WITHOUT_DAYS && draft.customExpanded)
+            }
             if (otherViolations.isNotEmpty()) {
+                Spacer(Modifier.height(12.dp))
                 Column(
                     modifier = Modifier.testTag(EditorTags.VALIDATION_MESSAGES),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -543,29 +735,458 @@ fun EditorScreen(
                         Text(
                             text = PlanFormatting.formatViolation(resources, violation),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
+                            color = colorScheme.error,
                         )
                     }
                 }
             }
+        }
+    }
+}
 
-            Spacer(Modifier.height(16.dp))
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ProfileCard(
+    name: String,
+    selectedApps: List<InstalledAppInfo>,
+    showNoAppsError: Boolean,
+    cardBg: Color,
+    dividerColor: Color,
+    onNameChange: (String) -> Unit,
+    onOpenAppPicker: () -> Unit,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    var nameFocused by remember { mutableStateOf(false) }
+    val nameLabel = stringResource(R.string.editor_field_name_label)
+    val namePlaceholder = selectedApps.firstOrNull()?.label ?: stringResource(R.string.editor_field_name_hint)
+    val appsClickLabel = stringResource(
+        if (selectedApps.isEmpty()) R.string.editor_select_apps else R.string.editor_change_apps,
+    )
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = cardBg,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // 1. Planname
+            val focusStrokeColor = colorScheme.primary
+            BasicTextField(
+                value = name,
+                onValueChange = onNameChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 18.sp,
+                    color = colorScheme.onSurface,
+                    fontWeight = FontWeight.Medium,
+                ),
+                cursorBrush = SolidColor(colorScheme.primary),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 60.dp)
+                    .onFocusChanged { nameFocused = it.isFocused }
+                    .drawBehind {
+                        if (nameFocused) {
+                            val stroke = 2.dp.toPx()
+                            drawLine(
+                                color = focusStrokeColor,
+                                start = Offset(18.dp.toPx(), size.height - stroke / 2f),
+                                end = Offset(size.width - 18.dp.toPx(), size.height - stroke / 2f),
+                                strokeWidth = stroke,
+                            )
+                        }
+                    }
+                    .semantics { contentDescription = nameLabel }
+                    .testTag(EditorTags.NAME_INPUT),
+                decorationBox = { innerTextField ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = nameLabel,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = colorScheme.onSurfaceVariant,
+                            )
+                            Box(contentAlignment = Alignment.CenterStart) {
+                                if (name.isEmpty()) {
+                                    Text(
+                                        text = namePlaceholder,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                innerTextField()
+                            }
+                        }
+                        Icon(
+                            painter = painterResource(R.drawable.ic_edit),
+                            contentDescription = null,
+                            tint = colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                },
+            )
+
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 18.dp),
+                color = dividerColor,
+            )
+
+            // 2. Apps
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 60.dp)
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = appsClickLabel,
+                        onClick = onOpenAppPicker,
+                    )
+                    .padding(
+                        start = 18.dp,
+                        end = 18.dp,
+                        top = 10.dp,
+                        bottom = if (showNoAppsError && selectedApps.isEmpty()) 4.dp else 10.dp,
+                    )
+                    .testTag(EditorTags.APPS_BUTTON),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.editor_field_apps_label),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = colorScheme.onSurfaceVariant,
+                    )
+                    if (selectedApps.isNotEmpty()) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            selectedApps.forEach { app ->
+                                val label = if (app.isInstalled) {
+                                    app.label
+                                } else {
+                                    stringResource(R.string.editor_app_uninstalled, app.label)
+                                }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                                ) {
+                                    AppIcon(
+                                        app = app,
+                                        modifier = Modifier
+                                            .size(22.dp)
+                                            .clearAndSetSemantics {},
+                                    )
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        color = if (app.isInstalled) {
+                                            colorScheme.onSurface
+                                        } else {
+                                            colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
+                                        },
+                                        modifier = Modifier.testTag(EditorTags.appChip(app.packageName.value)),
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Text(
+                            text = stringResource(R.string.editor_select_apps),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colorScheme.primary,
+                        )
+                    }
+                }
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    tint = colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+
+            if (showNoAppsError && selectedApps.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.validation_no_apps),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.error,
+                    modifier = Modifier
+                        .padding(start = 18.dp, end = 18.dp, bottom = 10.dp)
+                        .testTag(EditorTags.APPS_ERROR),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun EditorSectionCard(content: @Composable () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+private fun WindowModeSegmentedControl(
+    selectedMode: WindowMode,
+    railBg: Color,
+    onModeSelected: (WindowMode) -> Unit,
+) {
+    val groupLabel = stringResource(R.string.editor_field_window_mode_label)
+    val fontScale = LocalDensity.current.fontScale
+
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val stacked = maxWidth < 300.dp || fontScale >= 1.6f
+        val railShape = RoundedCornerShape(if (stacked) 22.dp else 28.dp)
+        val itemShape = RoundedCornerShape(if (stacked) 18.dp else 24.dp)
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = railShape,
+            color = railBg,
+        ) {
+            if (stacked) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(4.dp)
+                        .selectableGroup()
+                        .semantics { contentDescription = groupLabel },
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    WindowModeSegment(
+                        label = stringResource(R.string.editor_window_mode_fixed),
+                        selected = selectedMode == WindowMode.FIXED,
+                        shape = itemShape,
+                        onClick = { onModeSelected(WindowMode.FIXED) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(EditorTags.MODE_FIXED),
+                    )
+                    WindowModeSegment(
+                        label = stringResource(R.string.editor_window_mode_sliding),
+                        selected = selectedMode == WindowMode.SLIDING,
+                        shape = itemShape,
+                        onClick = { onModeSelected(WindowMode.SLIDING) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(EditorTags.MODE_SLIDING),
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(4.dp)
+                        .selectableGroup()
+                        .semantics { contentDescription = groupLabel },
+                ) {
+                    WindowModeSegment(
+                        label = stringResource(R.string.editor_window_mode_fixed),
+                        selected = selectedMode == WindowMode.FIXED,
+                        shape = itemShape,
+                        onClick = { onModeSelected(WindowMode.FIXED) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag(EditorTags.MODE_FIXED),
+                    )
+                    WindowModeSegment(
+                        label = stringResource(R.string.editor_window_mode_sliding),
+                        selected = selectedMode == WindowMode.SLIDING,
+                        shape = itemShape,
+                        onClick = { onModeSelected(WindowMode.SLIDING) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag(EditorTags.MODE_SLIDING),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WindowModeSegment(
+    label: String,
+    selected: Boolean,
+    shape: RoundedCornerShape,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = onClick,
+            ),
+        shape = shape,
+        color = if (selected) colorScheme.primary else Color.Transparent,
+        contentColor = if (selected) colorScheme.onPrimary else colorScheme.onSurface,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (selected) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuotaStepButton(
+    iconRes: Int,
+    contentDescription: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val alpha = if (enabled) 1f else 0.4f
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.size(48.dp),
+    ) {
+        Surface(
+            modifier = Modifier.size(36.dp),
+            shape = CircleShape,
+            color = colorScheme.secondaryContainer.copy(alpha = alpha),
+            contentColor = colorScheme.onSecondaryContainer.copy(alpha = alpha),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = contentDescription,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun WindowLengthSheet(
+    selectedSeconds: Int,
+    containerColor: Color,
+    dividerColor: Color,
+    onSelect: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val resources = LocalContext.current.resources
+    val colorScheme = MaterialTheme.colorScheme
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = containerColor,
+        modifier = Modifier.testTag(EditorTags.WINDOW_SHEET),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
         ) {
-            content()
+            Text(
+                text = stringResource(R.string.editor_field_window_length_label),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
+                    .semantics { heading() },
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .selectableGroup(),
+            ) {
+                PlanValidator.ALLOWED_WINDOW_LENGTHS_SECONDS.forEachIndexed { index, seconds ->
+                    val selected = seconds == selectedSeconds
+                    val label = PlanFormatting.formatWindowLengthLong(resources, seconds)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 52.dp)
+                            .selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = { onSelect(seconds) },
+                            )
+                            .padding(horizontal = 24.dp, vertical = 12.dp)
+                            .testTag(EditorTags.windowLength(seconds)),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (selected) colorScheme.primary else colorScheme.onSurface,
+                        )
+                        if (selected) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_check),
+                                contentDescription = null,
+                                tint = colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                    if (index < PlanValidator.ALLOWED_WINDOW_LENGTHS_SECONDS.lastIndex) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 24.dp),
+                            color = dividerColor,
+                        )
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag(EditorTags.WINDOW_SHEET_CANCEL),
+                ) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
         }
     }
 }
@@ -575,11 +1196,15 @@ private fun EditorSectionCard(content: @Composable () -> Unit) {
 private fun CustomPeriodCard(
     index: Int,
     period: ActivePeriod,
+    cardBg: Color,
     onRemove: () -> Unit,
     onToggleDay: (DayOfWeek) -> Unit,
     onUpdateTimes: (Int, Int) -> Unit,
+    onTimeValidityChange: (Boolean) -> Unit,
 ) {
     val resources = LocalContext.current.resources
+    val colorScheme = MaterialTheme.colorScheme
+    val fontScale = LocalDensity.current.fontScale
     val formatted = PlanFormatting.formatActivePeriod(resources, period)
 
     // Lokaler Textzustand für flüssige Eingabe von "HH:MM".
@@ -591,13 +1216,26 @@ private fun CustomPeriodCard(
     }
     val startValid = PlanFormatting.parseMinuteOfDay(startText) != null
     val endValid = PlanFormatting.parseMinuteOfDay(endText) != null
+    val timesValid = startValid && endValid
 
-    OutlinedCard(
-        modifier = Modifier.fillMaxWidth().testTag(EditorTags.periodRow(index)),
-        shape = RoundedCornerShape(12.dp),
+    LaunchedEffect(timesValid) {
+        onTimeValidityChange(timesValid)
+    }
+    DisposableEffect(index) {
+        onDispose { onTimeValidityChange(true) }
+    }
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(EditorTags.periodRow(index)),
+        shape = RoundedCornerShape(20.dp),
+        color = cardBg,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
@@ -609,15 +1247,19 @@ private fun CustomPeriodCard(
                     text = formatted,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
+                    color = if (period.days.isEmpty() || !timesValid) colorScheme.error else colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(
                     onClick = onRemove,
-                    modifier = Modifier.size(48.dp).testTag(EditorTags.periodRemove(index)),
+                    modifier = Modifier
+                        .size(48.dp)
+                        .testTag(EditorTags.periodRemove(index)),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_delete),
                         contentDescription = stringResource(R.string.editor_period_remove_cd, formatted),
+                        tint = colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -625,69 +1267,117 @@ private fun CustomPeriodCard(
             Text(
                 text = stringResource(R.string.editor_period_days_label),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = colorScheme.onSurfaceVariant,
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 DayOfWeek.entries.forEach { day ->
                     FilterChip(
                         selected = day in period.days,
                         onClick = { onToggleDay(day) },
                         label = { Text(PlanFormatting.formatDayShort(resources, day)) },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag(EditorTags.periodDay(index, day)),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.testTag(EditorTags.periodDay(index, day)),
                     )
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                OutlinedTextField(
-                    value = startText,
-                    onValueChange = { input ->
-                        startText = input
-                        val parsedStart = PlanFormatting.parseMinuteOfDay(input)
-                        val parsedEnd = PlanFormatting.parseMinuteOfDay(endText) ?: period.endMinuteOfDay
-                        if (parsedStart != null) onUpdateTimes(parsedStart, parsedEnd)
-                    },
-                    label = { Text(stringResource(R.string.editor_period_start_label)) },
-                    isError = !startValid,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f).testTag(EditorTags.periodStart(index)),
-                )
-                OutlinedTextField(
-                    value = endText,
-                    onValueChange = { input ->
-                        endText = input
-                        val parsedStart = PlanFormatting.parseMinuteOfDay(startText) ?: period.startMinuteOfDay
-                        val parsedEnd = PlanFormatting.parseMinuteOfDay(input)
-                        if (parsedEnd != null) onUpdateTimes(parsedStart, parsedEnd)
-                    },
-                    label = { Text(stringResource(R.string.editor_period_end_label)) },
-                    isError = !endValid,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f).testTag(EditorTags.periodEnd(index)),
+            if (period.days.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.validation_period_without_days),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.error,
+                    modifier = Modifier.testTag(EditorTags.periodDaysError(index)),
                 )
             }
 
-            if (!startValid || !endValid) {
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val stackTimes = maxWidth < 280.dp || fontScale >= 1.6f
+                if (stackTimes) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        TimeField(
+                            value = startText,
+                            label = stringResource(R.string.editor_period_start_label),
+                            isError = !startValid,
+                            onValueChange = { input ->
+                                startText = input
+                                val parsedStart = PlanFormatting.parseMinuteOfDay(input)
+                                val parsedEnd = PlanFormatting.parseMinuteOfDay(endText) ?: period.endMinuteOfDay
+                                if (parsedStart != null) onUpdateTimes(parsedStart, parsedEnd)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(EditorTags.periodStart(index)),
+                        )
+                        TimeField(
+                            value = endText,
+                            label = stringResource(R.string.editor_period_end_label),
+                            isError = !endValid,
+                            onValueChange = { input ->
+                                endText = input
+                                val parsedStart = PlanFormatting.parseMinuteOfDay(startText) ?: period.startMinuteOfDay
+                                val parsedEnd = PlanFormatting.parseMinuteOfDay(input)
+                                if (parsedEnd != null) onUpdateTimes(parsedStart, parsedEnd)
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(EditorTags.periodEnd(index)),
+                        )
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        TimeField(
+                            value = startText,
+                            label = stringResource(R.string.editor_period_start_label),
+                            isError = !startValid,
+                            onValueChange = { input ->
+                                startText = input
+                                val parsedStart = PlanFormatting.parseMinuteOfDay(input)
+                                val parsedEnd = PlanFormatting.parseMinuteOfDay(endText) ?: period.endMinuteOfDay
+                                if (parsedStart != null) onUpdateTimes(parsedStart, parsedEnd)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag(EditorTags.periodStart(index)),
+                        )
+                        TimeField(
+                            value = endText,
+                            label = stringResource(R.string.editor_period_end_label),
+                            isError = !endValid,
+                            onValueChange = { input ->
+                                endText = input
+                                val parsedStart = PlanFormatting.parseMinuteOfDay(startText) ?: period.startMinuteOfDay
+                                val parsedEnd = PlanFormatting.parseMinuteOfDay(input)
+                                if (parsedEnd != null) onUpdateTimes(parsedStart, parsedEnd)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag(EditorTags.periodEnd(index)),
+                        )
+                    }
+                }
+            }
+
+            if (!timesValid) {
                 Text(
                     text = stringResource(R.string.editor_period_time_invalid),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
+                    color = colorScheme.error,
+                    modifier = Modifier.testTag(EditorTags.periodTimeError(index)),
                 )
             } else if (period.startMinuteOfDay > period.endMinuteOfDay) {
                 Text(
                     text = stringResource(R.string.editor_period_overnight_hint),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -695,14 +1385,54 @@ private fun CustomPeriodCard(
 }
 
 @Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.semantics { heading() },
+private fun TimeField(
+    value: String,
+    label: String,
+    isError: Boolean,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        isError = isError,
+        singleLine = true,
+        shape = RoundedCornerShape(10.dp),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = modifier,
     )
+}
+
+@Composable
+private fun SectionHeading(
+    iconRes: Int,
+    text: String,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp)
+            .semantics(mergeDescendants = true) { heading() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(9.dp),
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(21.dp),
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 19.sp,
+                lineHeight = 25.sp,
+            ),
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+    }
 }
 
 @Composable

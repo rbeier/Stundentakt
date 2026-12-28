@@ -117,16 +117,17 @@ und beim Entfernen zerstört wird (Komposition wird vorher abgebaut, damit nicht
 
 | Fenster | Typ | Flags / Format | Wirkung |
 |---|---|---|---|
-| Blockade | `TYPE_APPLICATION_OVERLAY`, `MATCH_PARENT` × `MATCH_PARENT` | nur `FLAG_HARDWARE_ACCELERATED`; `PixelFormat.OPAQUE`; `fitInsetsTypes = systemBars | displayCutout` | berührbar und fokussierbar |
+| Blockade | `TYPE_APPLICATION_OVERLAY`, `MATCH_PARENT` × `MATCH_PARENT` | `FLAG_HARDWARE_ACCELERATED | FLAG_LAYOUT_IN_SCREEN`; `PixelFormat.OPAQUE`; `fitInsetsTypes = 0`; `layoutInDisplayCutoutMode = ALWAYS` | berührbar, fokussierbar, randlos hinter Systemleisten |
 | Vorwarnung | `TYPE_APPLICATION_OVERLAY`, `MATCH_PARENT` × `WRAP_CONTENT`, `Gravity.TOP` | `NOT_FOCUSABLE | NOT_TOUCHABLE | NOT_TOUCH_MODAL | HARDWARE_ACCELERATED`; `TRANSLUCENT`; gleiche Insets | fängt nichts ab |
 
 Begründung Blockade: *kein* `FLAG_NOT_TOUCHABLE` (sonst gingen Berührungen zur App durch, ENF-11);
 *kein* `FLAG_NOT_FOCUSABLE` (sonst bekäme das Fenster die Zurück-Taste nicht, ENF-15);
-*kein* `FLAG_LAYOUT_IN_SCREEN`/`FLAG_LAYOUT_NO_LIMITS` (das Fenster füllt nur den Bereich innerhalb der
-Systemleisten, Statusleiste und Navigationsleiste bleiben frei, ENF-17). Die Navigationsleiste
-bleibt bewusst auch frei: Startbildschirm- und Übersichtstaste/-geste funktionieren immer, das Overlay
-sperrt den Nutzer nie ein. `OPAQUE`, weil nichts durchscheinen darf (ENF-11, Abnahme „Inhalt nicht
-lesbar"). Die Flags sind als Unit-Test festgehalten (`OverlayPresenterContractTest`).
+`FLAG_LAYOUT_IN_SCREEN`, `fitInsetsTypes = 0` und `LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS`, damit
+die Hintergrundfläche randlos hinter Status-, Navigationsleiste und Display-Cutout liegt (UI-04) —
+der Inhalt selbst hält über `safeDrawingPadding()` Abstand. *Kein* `FLAG_LAYOUT_NO_LIMITS`.
+Android zeichnet Systemleisten bei `TYPE_APPLICATION_OVERLAY` weiterhin darüber, sodass Status-
+und Navigationsleiste bedienbar bleiben (ENF-17). `OPAQUE`, weil nichts durchscheinen darf (ENF-11,
+Abnahme „Inhalt nicht lesbar"). Die Flags sind als Unit-Test festgehalten (`OverlayPresenterContractTest`).
 **Ungeprüft:** das tatsächliche Verhalten der Insets auf einem Gerät mit Statusleiste. Das ATD-Emulator-Image
 hat keine (Inset 0); der Gerätetest prüft die Position nur, wenn eine Statusleiste gemeldet wird.
 Das gehört ins Protokoll von Plan 10, ebenso Verhalten bei Gesten-Navigation, Splitscreen und
@@ -137,15 +138,21 @@ Hersteller-ROMs.
 des Pakets und die Titel durch den echten `ForegroundEventFilter`: Ergebnis immer `Ignore`. Was das
 Android-System als Klassenname ins Ereignis schreibt, ist dadurch nicht bewiesen (Plan 10, Messprotokoll).
 
-**Zurück-Taste und Schaltfläche (ENF-15).** Beide rufen dieselbe Funktion: erst Startbildschirm-Wechsel
-(`systemActions.goHome()`), dann Fenster entfernen, genau einmal (zweites Ereignis derselben Geste
-wird ignoriert, weil das Overlay dann nicht mehr „gewollt" ist). Die Taste wird als Tastenereignis
+**Zurück-Taste und Schaltfläche (ENF-15).** Sobald das Blockier-Overlay erscheint, schickt
+`OverlayBlockPresenter` die blockierte App direkt per `systemActions.goHome()` in den Hintergrund,
+damit Medien-Apps (z. B. Instagram Reels, TikTok) zuverlässig per `onPause()`/`onStop()` pausieren.
+`EnforcementRuntime` unterdrückt den direkt darauf folgenden `HideBlock`-Aufruf des Startbildschirms
+(innerhalb eines kurzen Zeitfensters von 1,5 s), schließt das Overlay aber weiterhin sofort bei
+`ScreenOff` oder beim Wechsel zu jeder anderen App. Die Schaltfläche „Zum Startbildschirm“ und die
+Zurück-Taste schließen das Overlay (und rufen `goHome()` nur erneut auf, falls das erste Minimieren
+fehlgeschlagen ist). Bei eingehendem Anruf während eines bereits minimierten Overlays wird das Overlay
+dauerhaft verworfen, damit es nach dem Gespräch nicht über dem Startbildschirm zurückkehrt.
+Der experimentelle `AudioFocusRequest`-Ansatz (`MediaAudioFocus`) wurde dadurch abgelöst und entfernt.
+Die Taste wird als Tastenereignis
 (beim Loslassen, nicht bei abgebrochenem) *und*, ab Android 13, als Rückruf am `OnBackInvokedDispatcher`
 angenommen, weil die Zurück-Geste je nach App-Einstellung nur noch dort ankommt. Ob die Geste bei
 dieser Konstellation wirklich beim Fenster ankommt, ist ungeprüft (Gerät). Schlägt `goHome()` fehl (Dienst
 getrennt), wird das Overlay trotzdem entfernt, sonst bliebe es ohne Dienst für immer stehen.
-Mögliche Schwäche: zwischen Entfernen und Startbildschirm kann die gesperrte App für einen Moment
-sichtbar sein; auf dem Gerät beobachten.
 
 **Anrufe und Vollbild-Intents (ENF-17).** Ohne `READ_PHONE_STATE` (nicht erlaubt) nutzt das Overlay den
 Audiomodus (`AudioManager.OnModeChangedListener`, ab API 31, keine Berechtigung): Klingeln,
@@ -169,19 +176,17 @@ linksbündig „Plan: …", Verfügbarkeit und eine volle pillenförmige Schaltf
 Ohne Informationskarte, Trenner oder Limit-Hinweis. Einleitung und hervorgehobene Zeit beziehungsweise
 Restdauer stehen in getrennten typografischen Zeilen und bilden für TalkBack eine Einheit. Die Fläche
 und beide Ringfarben verwenden Material-Systemfarben; die Spalte scrollt bei wenig Platz.
-Texte: fest „Wieder verfügbar um HH:MM"; liegt der Zeitpunkt nicht
-am heutigen Tag, „… morgen um HH:MM" bzw. „… am Datum um HH:MM" (die Anforderung nennt nur die Uhrzeit;
-bei einem Tagesfenster um Mitternacht wäre „um 00:00" sonst missverständlich; nach der `Clock`-Zone
-gerechnet, Datum und Uhrzeit folgen der Spracheinstellung). Gleitend: „in N Minuten" (aufgerundet), „in weniger als einer Minute", ab 60 Minuten
-„in H Std. M Min.". Liefert die Engine weder Zeit noch Dauer (z. B. Kontingent 0), steht „Dieser
+Texte: sowohl feste als auch gleitende Fenster zeigen eine relative Restdauer: „Wieder verfügbar in“
+mit „N Minuten“ (aufgerundet), „weniger als einer Minute“, „N Stunden“ bzw. ab 60 Minuten
+„H Std. M Min.“. Liefert die Engine weder Zeit noch Dauer (z. B. Kontingent 0), steht „Dieser
 Plan lässt gerade keine Nutzung zu." **Das ist ein Text, den die Anforderungen nicht vorgeben**; bitte
 bestätigen oder ändern. Die Texte der Vorwarnung nennen keinen Plannamen, weil `ShowWarning` ihn nicht
 trägt (Vertrag, nicht verändert); ein Namensverweis bräuchte eine lesende Plan-Abhängigkeit im Presenter.
 Der Text lautet „Noch N Minute(n)/Sekunde(n) Zeit".
 
-**Live-Aktualisierung (UI-53).** Bei gleitendem Fenster rechnet die Oberfläche jede Sekunde aus der
-`Clock` neu (Anker: monotone Zeit beim Eintreffen von `showBlock`). Bei festem Fenster ändert sich
-der Text nicht. `delay` taktet nur die Anzeige; der Test steuert sie über die Compose-Testuhr.
+**Live-Aktualisierung (UI-53).** Sowohl bei festem als auch bei gleitendem Fenster rechnet die
+Oberfläche jede Sekunde aus der `Clock` neu (Wanduhr für feste, monotone Zeit für gleitende Fenster).
+`delay` taktet nur die Anzeige; der Test steuert sie über die Compose-Testuhr.
 
 **Vorwarnung (ENF-20, ENF-21).** Ein zweites Fenster, 4 s sichtbar (`delay` im Hauptthread-Scope, im Test
 mit virtueller Zeit). Eine weitere Warnung währenddessen aktualisiert den Text und startet die Frist

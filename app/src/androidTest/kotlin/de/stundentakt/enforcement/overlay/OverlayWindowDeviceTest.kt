@@ -123,7 +123,7 @@ class OverlayWindowDeviceTest {
         // wenn das Fenster überhaupt eine Statusleiste meldet. Auf einem echten Gerät manuell prüfen (Plan 10).
         val statusBar = root.rootWindowInsets?.getInsets(android.view.WindowInsets.Type.statusBars())?.top ?: 0
         println("OVERLAY-MESSUNG: Statusleiste=$statusBar, y=${loc[1]}")
-        if (statusBar > 0) assertTrue("Overlay beginnt bei y=${loc[1]}, Statusleiste ist $statusBar hoch", loc[1] >= statusBar)
+        if (statusBar > 0) assertEquals("Overlay sollte randlos bei y=0 beginnen, liegt aber bei y=${loc[1]}", 0, loc[1])
         assertTrue("Overlay ist leer", root.width > 0 && root.height > 0)
         println("OVERLAY-LATENZ: sichtbar nach ${shownAfter} ms; Position y=${loc[1]}, ${root.width}x${root.height}, Statusleiste=$statusBar")
         assertTrue("sichtbar nach ${shownAfter} ms (ENF-05: < 1000)", shownAfter < 1000)
