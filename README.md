@@ -41,20 +41,17 @@ Kontrollinstrument.
 
 ## Stand
 
-**Spezifikation fertig, Projektgerüst steht** ([Plan 01](docs/plans/01-projektgeruest.md)):
-leeres Android-Projekt mit Build-Wächtern und Teststack, noch ohne Fachlogik.
+**Fassung 1.0.0** — alle Arbeitspakete umgesetzt, automatisierte Tests und Build-Wächter
+grün, reproduzierbarer Release-Build für F-Droid vorbereitet.
 
 | Ordner | Inhalt |
 |---|---|
-| [docs/requirements/](docs/requirements/) | 183 nummerierte Anforderungen mit Abnahmekriterien |
-| [docs/adr/](docs/adr/README.md) | 13 Entscheidungen mit Kontext und verworfenen Alternativen |
-| [docs/plans/](docs/plans/README.md) | 11 Arbeitspakete mit Schnittstellenverträgen und Testfällen |
-| [docs/messungen/](docs/messungen/) | Messberichte, derzeit der ausstehende Spike-Bericht |
-| [docs/bildsprache.md](docs/bildsprache.md) | App-Icon „Stundenstück“ und Gestaltungsregeln für weitere Projektgrafiken |
-
-Nächster Schritt ist [Plan 00](docs/plans/00-spike-vordergrunderkennung.md): eine Messung
-auf echtem Gerät, ob Androids Fensterwechsel-Ereignisse zuverlässig genug sind. Davon hängt
-das Design der Durchsetzung ab, deshalb kommt sie vor Plan 04.
+| [docs/requirements/](docs/requirements/) | Nummerierte Anforderungen mit Abnahmekriterien |
+| [docs/adr/](docs/adr/README.md) | 15 Architekturentscheidungen mit Kontext und Alternativen |
+| [docs/plans/](docs/plans/README.md) | Arbeitspakete mit Schnittstellenverträgen und Testfällen |
+| [docs/pruefprotokoll.md](docs/pruefprotokoll.md) | Abnahmeprotokoll und Anforderungsabgleich |
+| [docs/bildsprache.md](docs/bildsprache.md) | App-Icon „Stundenstück“ und Gestaltungsregeln für Projektgrafiken |
+| [fastlane/metadata/android/](fastlane/metadata/android/) | F-Droid-Store-Metadaten (DE/EN), Changelogs, Icon und Screenshots |
 
 ## Technik
 

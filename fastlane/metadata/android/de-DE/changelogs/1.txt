@@ -1,0 +1,6 @@
+Erste Veröffentlichung von Stundentakt:
+- Zeitpläne für eine oder mehrere Apps mit gemeinsamem Kontingent pro Fenster
+- Feste oder gleitende Zeitfenster sowie Geltungszeiten nach Wochentag und Uhrzeit
+- Vollbild-Sperrbildschirm per Overlay ohne Verlängerungs-Knopf
+- Feste 90 Sekunden Wartezeit vor jeder Änderung bestehender Pläne
+- Keine Internet-Berechtigung, kein Backup, automatische Löschung von Nutzungsdaten nach 24 Stunden

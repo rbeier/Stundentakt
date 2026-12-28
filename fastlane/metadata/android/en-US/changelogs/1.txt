@@ -1,0 +1,6 @@
+Initial release of Stundentakt:
+- Plans for one or more apps sharing a quota per time window
+- Fixed or sliding windows plus active periods by weekday and time of day
+- Full-screen blocking overlay with no snooze or extend button
+- Fixed 90-second waiting period before modifying existing plans
+- No internet permission, no backup, automatic deletion of usage data after 24 hours
