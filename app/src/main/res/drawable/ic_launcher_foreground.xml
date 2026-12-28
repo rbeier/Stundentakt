@@ -5,13 +5,13 @@
     android:viewportWidth="288"
     android:viewportHeight="288">
     <group
-        android:translateX="144"
-        android:translateY="144">
+        android:translateX="142"
+        android:translateY="148">
         <path
             android:fillColor="#F4F0D8"
             android:pathData="M0,-55A55,55 0,1 0,44.5,-32.3L24.3,-17.6A30,30 0,1 1,0,-30Z" />
         <path
             android:fillColor="#AEE773"
-            android:pathData="M7,-6V-60A54,54 0,0 1,50.7,-37.7Z" />
+            android:pathData="M5.5,-10.8V-65.8A55,55 0,0 1,50,-43.1Z" />
     </group>
 </vector>

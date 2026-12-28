@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-96 -96 192 192" width="512" height="512" role="img" aria-labelledby="title">
   <title id="title">Stundentakt – Stundenstück</title>
   <rect x="-96" y="-96" width="192" height="192" rx="43" fill="#163F3B"/>
-  <path fill="#F4F0D8" d="M0 -55A55 55 0 1 0 44.5 -32.3L24.3 -17.6A30 30 0 1 1 0 -30Z"/>
-  <path fill="#AEE773" d="M7 -6V-60A54 54 0 0 1 50.7 -37.7Z"/>
+  <g transform="translate(-2 4)">
+    <path fill="#F4F0D8" d="M0 -55A55 55 0 1 0 44.5 -32.3L24.3 -17.6A30 30 0 1 1 0 -30Z"/>
+    <path fill="#AEE773" d="M5.5 -10.8V-65.8A55 55 0 0 1 50 -43.1Z"/>
+  </g>
 </svg>

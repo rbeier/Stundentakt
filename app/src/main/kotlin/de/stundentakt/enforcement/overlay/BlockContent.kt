@@ -181,12 +181,12 @@ fun BlockScreen(planName: String, availability: AvailabilityText, onGoHome: () -
 @Composable
 private fun HourPiece(modifier: Modifier = Modifier) {
     val ring = remember { PathParser().parsePathString("M0,-55A55,55 0,1 0,44.5,-32.3L24.3,-17.6A30,30 0,1 1,0,-30Z").toPath() }
-    val piece = remember { PathParser().parsePathString("M7,-6V-60A54,54 0,0 1,50.7,-37.7Z").toPath() }
+    val piece = remember { PathParser().parsePathString("M5.5,-10.8V-65.8A55,55 0,0 1,50,-43.1Z").toPath() }
     val ringColor = MaterialTheme.colorScheme.onSurface
     val pieceColor = MaterialTheme.colorScheme.primary
     Canvas(modifier) {
-        scale(size.minDimension / 120f, pivot = Offset.Zero) {
-            translate(60f, 60f) {
+        scale(size.minDimension / 128f, pivot = Offset.Zero) {
+            translate(62f, 68f) {
                 drawPath(ring, ringColor)
                 drawPath(piece, pieceColor)
             }
