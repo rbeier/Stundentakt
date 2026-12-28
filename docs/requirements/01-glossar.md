@@ -20,7 +20,7 @@ Der englische Begriff in Klammern ist der im Code zu verwendende Bezeichner.
 | **Durchsetzung** (`enforcement`) | Erkennen des Vordergrunds, Zählen des Verbrauchs und Blockieren bei Erschöpfung. |
 | **Sperre / Overlay** (`BlockOverlay`) | Das Vollbildfenster, das über einer blockierten App liegt. |
 | **Vorwarnung** (`warning`) | Kurzer Hinweis kurz vor Erschöpfung des Kontingents. |
-| **Reibung** (`friction`) | Die absichtliche Hürde vor Planänderungen: feste Wartezeit von 60 Sekunden. |
+| **Reibung** (`friction`) | Die absichtliche Hürde vor Planänderungen: feste Wartezeit von 90 Sekunden. |
 | **Reibungstor** (`FrictionGate`) | Der UI-Ablauf, der die Reibung umsetzt. |
 | **Freigabefenster** (`unlockWindow`) | Kurzer Zeitraum nach bestandener Reibung, in dem weitere Änderungen am selben Plan ohne erneute Reibung möglich sind. |
 | **Geschützte App** (`protectedPackage`) | App, die nicht in einen Plan aufgenommen werden darf (Telefon, Einstellungen, Launcher, Stundentakt selbst). |

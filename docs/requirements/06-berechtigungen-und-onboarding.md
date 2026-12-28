@@ -36,9 +36,10 @@ rechtfertigen und dem Nutzer erklärt werden.
   Berechtigung angefragt wird.
 - **ONB-02** (MUSS) Jede Berechtigung wird einzeln erklärt, mit dem konkreten Satz, was
   ohne sie nicht funktioniert.
-- **ONB-03** (MUSS) Die Erklärung zur Bedienungshilfen-Berechtigung MUSS ausdrücklich
-  benennen, dass dieses Privileg Bildschirminhalte lesen *könnte*, und dass Stundentakt
-  diese Fähigkeit abgeschaltet hat und keinen Netzwerkzugriff besitzt.
+- **ONB-03** (MUSS) Vor der Einrichtung erklärt das Onboarding, dass Stundentakt kein
+  Konto benötigt und ohne Internetzugriff keine Daten senden kann. Die App erkennt,
+  welche App geöffnet ist, kann aber keine Bildschirminhalte lesen. Diese Hinweise
+  sind ohne Aufklappen der Berechtigungsdetails sichtbar.
 - **ONB-04** (MUSS) Berechtigungen, die nur über die Systemeinstellungen erteilbar sind,
   werden per Intent direkt angesteuert; die App erkennt die Rückkehr und aktualisiert
   ihren Status ohne Neustart.

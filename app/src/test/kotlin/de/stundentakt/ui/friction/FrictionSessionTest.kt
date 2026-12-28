@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** FRI-10 bis FRI-12: Countdown mit fester Wartezeit von 60 s und Testuhr, keine echte Wartezeit. */
+/** FRI-10 bis FRI-12: Countdown mit fester Wartezeit von 90 s und Testuhr, keine echte Wartezeit. */
 class FrictionSessionTest {
     private val clock = FakeClock()
     private val session = FrictionSession(clock)
@@ -16,42 +16,42 @@ class FrictionSessionTest {
     }
 
     @Test
-    fun `Standardwartezeit ist fest 60 Sekunden`() {
-        assertEquals(60, FrictionSession.FIXED_WAIT_SECONDS)
-        assertEquals(60, session.waitSeconds)
+    fun `Standardwartezeit ist fest 90 Sekunden`() {
+        assertEquals(90, FrictionSession.FIXED_WAIT_SECONDS)
+        assertEquals(90, session.waitSeconds)
     }
 
     @Test
-    fun `Countdown startet bei 60 Sekunden`() {
+    fun `Countdown startet bei 90 Sekunden`() {
         startWaiting()
-        assertEquals(60, session.remainingSeconds)
+        assertEquals(90, session.remainingSeconds)
         assertEquals(0f, session.progress, 0.001f)
     }
 
     @Test
-    fun `Countdown laeuft im Vordergrund und endet nach 60 Sekunden`() {
+    fun `Countdown laeuft im Vordergrund und endet nach 90 Sekunden`() {
         startWaiting()
         clock.advanceSeconds(40)
         session.tick()
-        assertEquals(20, session.remainingSeconds)
+        assertEquals(50, session.remainingSeconds)
         assertFalse(session.waitCompleted())
-        clock.advanceSeconds(20)
+        clock.advanceSeconds(50)
         assertTrue(session.waitCompleted())
         assertEquals(0, session.remainingSeconds)
         assertEquals(1f, session.progress, 0.001f)
     }
 
     @Test
-    fun `Wechsel in den Hintergrund und zurueck setzt auf 60 zurueck, nicht auf einen Zwischenwert`() {
+    fun `Wechsel in den Hintergrund und zurueck setzt auf 90 zurueck, nicht auf einen Zwischenwert`() {
         startWaiting()
         clock.advanceSeconds(35)
         session.setForeground(false)
         clock.advanceSeconds(20) // im Hintergrund vergeht keine Wartezeit
         session.setForeground(true)
-        assertEquals(60, session.remainingSeconds)
+        assertEquals(90, session.remainingSeconds)
         clock.advanceSeconds(10)
         session.tick()
-        assertEquals(50, session.remainingSeconds)
+        assertEquals(80, session.remainingSeconds)
     }
 
     @Test
@@ -61,7 +61,7 @@ class FrictionSessionTest {
         clock.advanceSeconds(500)
         session.setForeground(true)
         assertFalse(session.waitCompleted())
-        assertEquals(60, session.remainingSeconds)
+        assertEquals(90, session.remainingSeconds)
     }
 
     @Test
@@ -71,24 +71,24 @@ class FrictionSessionTest {
         session.setScreenOn(false)
         clock.advanceSeconds(5)
         session.setScreenOn(true)
-        assertEquals(60, session.remainingSeconds)
+        assertEquals(90, session.remainingSeconds)
     }
 
     @Test
     fun `Bildschirm aus im Vordergrund haelt den Countdown an, bis er wieder an ist`() {
         startWaiting()
         session.setScreenOn(false)
-        assertEquals(60, session.remainingSeconds)
+        assertEquals(90, session.remainingSeconds)
         clock.advanceSeconds(300)
         session.tick()
-        assertEquals(60, session.remainingSeconds)
+        assertEquals(90, session.remainingSeconds)
         assertFalse(session.waitCompleted())
     }
 
     @Test
     fun `nach Ablauf und Unterbrechung ist die Wartezeit wieder offen`() {
         startWaiting()
-        clock.advanceSeconds(60)
+        clock.advanceSeconds(90)
         assertTrue(session.waitCompleted())
         session.setForeground(false)
         session.setForeground(true)
@@ -100,7 +100,7 @@ class FrictionSessionTest {
         startWaiting()
         clock.jumpWall(3_600_000L)
         session.tick()
-        assertEquals(60, session.remainingSeconds)
+        assertEquals(90, session.remainingSeconds)
     }
 
     @Test
@@ -108,7 +108,7 @@ class FrictionSessionTest {
         clock.advanceSeconds(100)
         assertFalse(session.waitCompleted())
         session.setForeground(true)
-        clock.advanceSeconds(59)
+        clock.advanceSeconds(89)
         session.tick()
         assertFalse(session.waitCompleted())
         clock.advanceSeconds(1)

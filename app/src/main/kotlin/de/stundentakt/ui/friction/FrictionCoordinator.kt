@@ -8,10 +8,29 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
+ * Art der geschützten Aktion für kontextbezogene Texte und Schaltflächen im Reibungstor (UI-41).
+ */
+enum class FrictionAction {
+    PAUSE,
+    RESUME,
+    SAVE,
+    DELETE,
+    EDIT_OPEN,
+    GENERIC,
+}
+
+/**
  * Was der Reibungsbildschirm anzeigt. [description] ist die geplante Änderung im Klartext
  * (UI-41), von der aufrufenden Stelle formuliert - ein Planname, nie ein Begründungstext.
+ * [planName] und [action] ermöglichen die zweizeilige Darstellung mit aktionsspezifischer
+ * Erklärung und Bestätigungs-Schaltfläche.
  */
-data class FrictionRequest(val planId: PlanId?, val description: String)
+data class FrictionRequest(
+    val planId: PlanId?,
+    val description: String,
+    val planName: String? = null,
+    val action: FrictionAction = FrictionAction.GENERIC,
+)
 
 /**
  * Für ViewModels (Plan 08/09): führt einen Schreibzugriff aus und holt bei Bedarf das Tor.

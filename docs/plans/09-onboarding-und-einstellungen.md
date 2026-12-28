@@ -26,9 +26,11 @@ Plan 08. Die Statusquelle stammt aus Plan 05.
 ## Zu erstellende Artefakte
 
 - Onboarding in drei Schritten: (1) Zeitlimit am statischen Beispiel in höchstens drei
-  erklärenden Sätzen, (2) Datenschutz auf dem Gerät mit immer sichtbarem ehrlichem Hinweis
-  zu den Bedienungshilfen ([ONB-03](../requirements/06-berechtigungen-und-onboarding.md))
-  sowie zwei unabhängigen Aufklappbereichen („Was wird gespeichert?“ und „Informationen zu
+  erklärenden Sätzen, (2) „Datenschutz von Anfang an“: eine gemeinsame Box erklärt,
+  dass kein Konto nötig ist, Stundentakt ohne Internetzugriff keine Daten senden kann
+  und die offene App erkennt, aber keine Bildschirminhalte lesen kann
+  ([ONB-03](../requirements/06-berechtigungen-und-onboarding.md)).
+  Darunter zwei unabhängige Aufklappbereiche („Was wird gespeichert?“ und „Informationen zu
   Berechtigungen“ für Bedienungshilfen und Einblenden über anderen Apps), (3) geführte
   Einrichtung in den Android-Einstellungen mit realem Statusabgleich und direkter
   Rückmeldung zu ausstehendem, getrenntem, teilweisem und vollständig aktivem Zustand.

@@ -2,6 +2,44 @@
 <resources>
     <string name="friction_cancel">Cancel</string>
     <string name="friction_countdown_description">%1$d seconds left</string>
+    <string name="friction_countdown_done_description">Wait complete, you can confirm now</string>
     <string name="friction_confirm">Allow change</string>
     <string name="friction_unlock_remaining">Unlocked, %1$s left</string>
+
+    <!-- Heading: plan name and action (UI-41) -->
+    <string name="friction_plan_quoted">“%1$s”</string>
+    <string name="friction_action_pause">Pause plan</string>
+    <string name="friction_action_resume">Resume plan</string>
+    <string name="friction_action_save">Change plan</string>
+    <string name="friction_action_delete">Delete plan</string>
+    <string name="friction_action_edit_open">Edit plan</string>
+
+    <!-- Explanation while waiting -->
+    <string name="friction_explanation_waiting_pause">Pausing a plan is only possible after a short pause for thought. Take a moment to consider whether you really want to adjust your limits.</string>
+    <string name="friction_explanation_waiting_resume">Resuming a plan is only possible after a short pause for thought. Take a moment to consider whether you really want to adjust your limits.</string>
+    <string name="friction_explanation_waiting_save">Changing a plan is only possible after a short pause for thought. Take a moment to consider whether you really want to adjust your limits.</string>
+    <string name="friction_explanation_waiting_delete">Deleting a plan is only possible after a short pause for thought. Take a moment to consider whether you really want to adjust your limits.</string>
+    <string name="friction_explanation_waiting_edit_open">Editing a plan is only possible after a short pause for thought. Take a moment to consider whether you really want to adjust your limits.</string>
+    <string name="friction_explanation_waiting_generic">Changing a plan is only possible after a short pause for thought. Take a moment to consider whether you really want to adjust your limits.</string>
+
+    <!-- Explanation once the wait has elapsed -->
+    <string name="friction_explanation_ready_pause">The wait is over. Your plan stays active until you tap “Pause plan”.</string>
+    <string name="friction_explanation_ready_resume">The wait is over. Your plan stays paused until you tap “Resume plan”.</string>
+    <string name="friction_explanation_ready_save">The wait is over. Your plan stays unchanged until you tap “Save changes”.</string>
+    <string name="friction_explanation_ready_delete">The wait is over. Your plan stays intact until you tap “Delete plan”.</string>
+    <string name="friction_explanation_ready_edit_open">The wait is over. Tap “Edit plan” to open the plan.</string>
+    <string name="friction_explanation_ready_generic">The wait is over. Nothing changes until you confirm.</string>
+
+    <!-- Timer card & hint -->
+    <string name="friction_timer_status_waiting">Confirm in</string>
+    <string name="friction_timer_status_ready">You can confirm now</string>
+    <string name="friction_stay_title">Stay on this screen.</string>
+    <string name="friction_stay_body">If you leave the app or turn off the screen, the wait starts over.</string>
+
+    <!-- Confirm button label per action -->
+    <string name="friction_confirm_pause">Pause plan</string>
+    <string name="friction_confirm_resume">Resume plan</string>
+    <string name="friction_confirm_save">Save changes</string>
+    <string name="friction_confirm_delete">Delete plan</string>
+    <string name="friction_confirm_edit_open">Edit plan</string>
 </resources>

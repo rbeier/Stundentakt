@@ -53,12 +53,10 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
@@ -77,16 +75,17 @@ object OnboardingTags {
     const val STEP_PERMISSIONS = "onboarding_step_permissions"
     const val STEP_SETUP = "onboarding_step_setup"
     const val INTRO_BODY = "onboarding_intro_body"
+    const val INTRO_EXAMPLE_HEADING = "onboarding_intro_example_heading"
     const val INTRO_EXAMPLE_CARD = "onboarding_intro_example_card"
     const val INTRO_EXAMPLE_NOTE = "onboarding_intro_example_note"
-    const val INTRO_PERMISSIONS_NOTE = "onboarding_intro_permissions_note"
-    const val ACCESSIBILITY_HONEST_NOTE = "onboarding_accessibility_honest"
+    const val INTRO_TIMER_NOTE = "onboarding_intro_timer_note"
+    const val PRIVACY_BOX_TITLE = "onboarding_privacy_box_title"
+    const val PRIVACY_BOX_BODY = "onboarding_privacy_box_body"
     const val STORAGE_TOGGLE = "onboarding_storage_toggle"
     const val STORAGE_DETAILS = "onboarding_storage_details"
     const val PERMISSIONS_INFO_TOGGLE = "onboarding_permissions_info_toggle"
     const val PERMISSIONS_INFO_DETAILS = "onboarding_permissions_info_details"
     const val SETUP_TITLE = "onboarding_setup_title"
-    const val SETUP_NOTICE = "onboarding_setup_notice"
     const val NEXT = "onboarding_next"
     const val BACK = "onboarding_back"
     const val SKIP = "onboarding_skip"
@@ -100,8 +99,7 @@ object OnboardingTags {
 /**
  * Dreischrittiges Onboarding (ONB-01 bis ONB-06):
  * 1. Zeitlimit am Beispiel mit höchstens drei erklärenden Sätzen.
- * 2. Datenschutz auf dem Gerät, ehrlicher Hinweis zu den Bedienungshilfen und zwei unabhängige
- *    Aufklappbereiche (Speicherung und Berechtigungsübersicht).
+ * 2. Datenschutz auf einen Blick und zwei unabhängige Aufklappbereiche für Speicherung und Berechtigungen.
  * 3. Geführte Einrichtung in den Android-Einstellungen mit realem Statusabgleich.
  *
  * Erklärung erscheint zwingend **vor** jeder Berechtigungsabfrage.
@@ -398,6 +396,18 @@ private fun IntroStep(
 
         Spacer(Modifier.height(26.dp))
 
+        Text(
+            text = stringResource(R.string.onboarding_intro_example_heading),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = colorScheme.onSurface,
+            modifier = Modifier
+                .semantics { heading() }
+                .testTag(OnboardingTags.INTRO_EXAMPLE_HEADING),
+        )
+
+        Spacer(Modifier.height(10.dp))
+
         // Statische Beispielkarte: festes Stundenlimit, 12 gleich breite 5-Minuten-Abschnitte.
         Surface(
             modifier = Modifier
@@ -481,7 +491,7 @@ private fun IntroStep(
             }
         }
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(20.dp))
 
         Text(
             text = stringResource(R.string.onboarding_intro_example_note),
@@ -490,15 +500,13 @@ private fun IntroStep(
             modifier = Modifier.testTag(OnboardingTags.INTRO_EXAMPLE_NOTE),
         )
 
-        Spacer(Modifier.height(18.dp))
-        HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.65f))
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(12.dp))
 
         Text(
-            text = stringResource(R.string.onboarding_intro_permissions_note),
-            style = MaterialTheme.typography.bodyMedium,
+            text = stringResource(R.string.onboarding_intro_timer_note),
+            style = MaterialTheme.typography.bodyLarge,
             color = colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag(OnboardingTags.INTRO_PERMISSIONS_NOTE),
+            modifier = Modifier.testTag(OnboardingTags.INTRO_TIMER_NOTE),
         )
     }
 }
@@ -512,23 +520,6 @@ private fun PrivacyAndPermissionsStep(
     onTogglePermissions: () -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val expandedState = stringResource(R.string.onboarding_state_expanded)
-    val collapsedState = stringResource(R.string.onboarding_state_collapsed)
-    val expandAction = stringResource(R.string.onboarding_action_expand)
-    val collapseAction = stringResource(R.string.onboarding_action_collapse)
-
-    val honestNoteAnnotated = buildAnnotatedString {
-        append(stringResource(R.string.onboarding_perm_accessibility_honest_prefix))
-        withStyle(
-            SpanStyle(
-                color = colorScheme.onSecondaryContainer,
-                fontWeight = FontWeight.SemiBold,
-            ),
-        ) {
-            append(stringResource(R.string.onboarding_perm_accessibility_honest_bold))
-        }
-        append(stringResource(R.string.onboarding_perm_accessibility_honest_suffix))
-    }
 
     Column(
         modifier = Modifier
@@ -550,17 +541,8 @@ private fun PrivacyAndPermissionsStep(
                 .semantics { heading() },
         )
 
-        Spacer(Modifier.height(12.dp))
-
-        Text(
-            text = stringResource(R.string.onboarding_privacy_lead),
-            style = MaterialTheme.typography.bodyLarge,
-            color = colorScheme.onSurfaceVariant,
-        )
-
         Spacer(Modifier.height(22.dp))
 
-        // Hervorgehobene Datenschutzfläche: immer sichtbarer ehrlicher Hinweis + Aufklappbereich „Was wird gespeichert?“.
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(24.dp),
@@ -568,14 +550,15 @@ private fun PrivacyAndPermissionsStep(
             contentColor = colorScheme.onSecondaryContainer,
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = if (storageExpanded) 16.dp else 6.dp),
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.semantics(mergeDescendants = true) { heading() },
+                    modifier = Modifier
+                        .semantics(mergeDescendants = true) { heading() }
+                        .testTag(OnboardingTags.PRIVACY_BOX_TITLE),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_shield),
@@ -591,121 +574,50 @@ private fun PrivacyAndPermissionsStep(
                     )
                 }
 
-                Spacer(Modifier.height(10.dp))
-
                 Text(
-                    text = honestNoteAnnotated,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colorScheme.onSecondaryContainer.copy(alpha = 0.88f),
-                    modifier = Modifier.testTag(OnboardingTags.ACCESSIBILITY_HONEST_NOTE),
+                    text = stringResource(R.string.onboarding_privacy_box_body),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.testTag(OnboardingTags.PRIVACY_BOX_BODY),
                 )
-
-                Spacer(Modifier.height(4.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(
-                            role = Role.Button,
-                            onClickLabel = if (storageExpanded) collapseAction else expandAction,
-                            onClick = onToggleStorage,
-                        )
-                        .semantics {
-                            stateDescription = if (storageExpanded) expandedState else collapsedState
-                        }
-                        .padding(vertical = 8.dp)
-                        .testTag(OnboardingTags.STORAGE_TOGGLE),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.onboarding_storage_toggle),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colorScheme.onSecondaryContainer,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Icon(
-                        painter = painterResource(R.drawable.ic_expand_more),
-                        contentDescription = null,
-                        tint = colorScheme.onSecondaryContainer,
-                        modifier = Modifier
-                            .size(20.dp)
-                            .graphicsLayer { rotationZ = if (storageExpanded) 180f else 0f },
-                    )
-                }
-
-                if (storageExpanded) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 4.dp)
-                            .testTag(OnboardingTags.STORAGE_DETAILS),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.onboarding_storage_detail_1),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colorScheme.onSecondaryContainer.copy(alpha = 0.88f),
-                        )
-                        Text(
-                            text = stringResource(R.string.onboarding_storage_detail_2),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colorScheme.onSecondaryContainer.copy(alpha = 0.88f),
-                        )
-                        Text(
-                            text = stringResource(R.string.onboarding_storage_detail_3),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colorScheme.onSecondaryContainer.copy(alpha = 0.88f),
-                        )
-                    }
-                }
             }
         }
 
         Spacer(Modifier.height(22.dp))
 
-        // Zweiter, unabhängiger Aufklappbereich: „Informationen zu Berechtigungen“ (nur die 2 relevanten Freigaben).
-        HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.65f))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 54.dp)
-                .clickable(
-                    role = Role.Button,
-                    onClickLabel = if (permissionsExpanded) collapseAction else expandAction,
-                    onClick = onTogglePermissions,
-                )
-                .semantics {
-                    stateDescription = if (permissionsExpanded) expandedState else collapsedState
-                }
-                .padding(vertical = 10.dp)
-                .testTag(OnboardingTags.PERMISSIONS_INFO_TOGGLE),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.onboarding_permissions_info_toggle),
-                style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp),
-                fontWeight = FontWeight.SemiBold,
-                color = colorScheme.primary,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.width(8.dp))
-            Icon(
-                painter = painterResource(R.drawable.ic_expand_more),
-                contentDescription = null,
-                tint = colorScheme.primary,
+        PrivacyDetailsToggle(
+            label = stringResource(R.string.onboarding_storage_toggle),
+            expanded = storageExpanded,
+            onToggle = onToggleStorage,
+            modifier = Modifier.testTag(OnboardingTags.STORAGE_TOGGLE),
+        )
+        if (storageExpanded) {
+            Column(
                 modifier = Modifier
-                    .size(20.dp)
-                    .graphicsLayer { rotationZ = if (permissionsExpanded) 180f else 0f },
-            )
+                    .fillMaxWidth()
+                    .padding(top = 6.dp, bottom = 18.dp)
+                    .testTag(OnboardingTags.STORAGE_DETAILS),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (detail in listOf(
+                    R.string.onboarding_storage_detail_1,
+                    R.string.onboarding_storage_detail_2,
+                    R.string.onboarding_storage_detail_3,
+                )) {
+                    Text(
+                        text = stringResource(detail),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
 
+        PrivacyDetailsToggle(
+            label = stringResource(R.string.onboarding_permissions_info_toggle),
+            expanded = permissionsExpanded,
+            onToggle = onTogglePermissions,
+            modifier = Modifier.testTag(OnboardingTags.PERMISSIONS_INFO_TOGGLE),
+        )
         if (permissionsExpanded) {
             Column(
                 modifier = Modifier
@@ -728,6 +640,47 @@ private fun PrivacyAndPermissionsStep(
         }
 
         HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.65f))
+    }
+}
+
+@Composable
+private fun PrivacyDetailsToggle(
+    label: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state = stringResource(if (expanded) R.string.onboarding_state_expanded else R.string.onboarding_state_collapsed)
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 54.dp)
+            .clickable(
+                role = Role.Button,
+                onClickLabel = stringResource(if (expanded) R.string.onboarding_action_collapse else R.string.onboarding_action_expand),
+                onClick = onToggle,
+            )
+            .semantics { stateDescription = state }
+            .padding(vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            painter = painterResource(R.drawable.ic_expand_more),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .size(20.dp)
+                .graphicsLayer { rotationZ = if (expanded) 180f else 0f },
+        )
     }
 }
 
@@ -809,16 +762,6 @@ private fun SetupPermissionsStep(
         },
     )
 
-    val noticeText = stringResource(
-        when {
-            allReady && opensPlanEditorOnFinish -> R.string.onboarding_setup_notice_ready_create
-            allReady -> R.string.onboarding_setup_notice_ready_done
-            !accessibilityActive && opensPlanEditorOnFinish -> R.string.onboarding_setup_notice_missing_accessibility_create
-            !accessibilityActive -> R.string.onboarding_setup_notice_missing_accessibility_done
-            else -> R.string.onboarding_setup_notice_missing_overlay
-        },
-    )
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -890,65 +833,6 @@ private fun SetupPermissionsStep(
                 actionTag = OnboardingTags.REQUEST_OVERLAY,
                 onAction = onOpenOverlaySettings,
             )
-        }
-
-        Spacer(Modifier.height(20.dp))
-
-        if (allReady) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
-                    .testTag(OnboardingTags.SETUP_NOTICE),
-                shape = RoundedCornerShape(18.dp),
-                color = colorScheme.secondaryContainer,
-                contentColor = colorScheme.onSecondaryContainer,
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_check),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(top = 2.dp)
-                            .size(20.dp),
-                    )
-                    Text(
-                        text = noticeText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colorScheme.onSecondaryContainer,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp)
-                    .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
-                    .testTag(OnboardingTags.SETUP_NOTICE),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.Top,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_info),
-                    contentDescription = null,
-                    tint = colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .padding(top = 2.dp)
-                        .size(20.dp),
-                )
-                Text(
-                    text = noticeText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-            }
         }
     }
 }

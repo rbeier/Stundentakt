@@ -2,6 +2,44 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="de">
     <string name="friction_cancel">Abbrechen</string>
     <string name="friction_countdown_description">Noch %1$d Sekunden</string>
+    <string name="friction_countdown_done_description">Wartezeit abgelaufen, du kannst jetzt bestätigen</string>
     <string name="friction_confirm">Änderung freigeben</string>
     <string name="friction_unlock_remaining">Freigegeben, noch %1$s</string>
+
+    <!-- Überschrift: Planname und Vorhaben (UI-41) -->
+    <string name="friction_plan_quoted">„%1$s“</string>
+    <string name="friction_action_pause">pausieren</string>
+    <string name="friction_action_resume">fortsetzen</string>
+    <string name="friction_action_save">ändern</string>
+    <string name="friction_action_delete">löschen</string>
+    <string name="friction_action_edit_open">bearbeiten</string>
+
+    <!-- Erklärung während der Wartezeit -->
+    <string name="friction_explanation_waiting_pause">Das Pausieren eines Plans darf erst nach einer kleinen Denkpause durchgeführt werden. Nimm dir die Zeit und überlege, ob du wirklich deine Limits anpassen möchtest.</string>
+    <string name="friction_explanation_waiting_resume">Das Fortsetzen eines Plans darf erst nach einer kleinen Denkpause durchgeführt werden. Nimm dir die Zeit und überlege, ob du wirklich deine Limits anpassen möchtest.</string>
+    <string name="friction_explanation_waiting_save">Das Ändern eines Plans darf erst nach einer kleinen Denkpause durchgeführt werden. Nimm dir die Zeit und überlege, ob du wirklich deine Limits anpassen möchtest.</string>
+    <string name="friction_explanation_waiting_delete">Das Löschen eines Plans darf erst nach einer kleinen Denkpause durchgeführt werden. Nimm dir die Zeit und überlege, ob du wirklich deine Limits anpassen möchtest.</string>
+    <string name="friction_explanation_waiting_edit_open">Das Bearbeiten eines Plans darf erst nach einer kleinen Denkpause durchgeführt werden. Nimm dir die Zeit und überlege, ob du wirklich deine Limits anpassen möchtest.</string>
+    <string name="friction_explanation_waiting_generic">Das Ändern eines Plans darf erst nach einer kleinen Denkpause durchgeführt werden. Nimm dir die Zeit und überlege, ob du wirklich deine Limits anpassen möchtest.</string>
+
+    <!-- Erklärung nach Ablauf der Wartezeit -->
+    <string name="friction_explanation_ready_pause">Die Wartezeit ist vorbei. Dein Plan bleibt aktiv, bis du auf „Plan pausieren“ tippst.</string>
+    <string name="friction_explanation_ready_resume">Die Wartezeit ist vorbei. Dein Plan bleibt pausiert, bis du auf „Plan fortsetzen“ tippst.</string>
+    <string name="friction_explanation_ready_save">Die Wartezeit ist vorbei. Dein Plan bleibt unverändert, bis du auf „Änderungen speichern“ tippst.</string>
+    <string name="friction_explanation_ready_delete">Die Wartezeit ist vorbei. Dein Plan bleibt bestehen, bis du auf „Plan löschen“ tippst.</string>
+    <string name="friction_explanation_ready_edit_open">Die Wartezeit ist vorbei. Tippe auf „Plan bearbeiten“, um den Plan zu öffnen.</string>
+    <string name="friction_explanation_ready_generic">Die Wartezeit ist vorbei. Erst mit deiner Bestätigung wird die Änderung übernommen.</string>
+
+    <!-- Timer-Karte & Hinweis -->
+    <string name="friction_timer_status_waiting">Bestätigen in</string>
+    <string name="friction_timer_status_ready">Du kannst jetzt bestätigen</string>
+    <string name="friction_stay_title">Bleib auf diesem Bildschirm.</string>
+    <string name="friction_stay_body">Wenn du die App verlässt oder den Bildschirm ausschaltest, beginnt die Wartezeit von vorn.</string>
+
+    <!-- Bestätigungs-Schaltfläche je Aktion -->
+    <string name="friction_confirm_pause">Plan pausieren</string>
+    <string name="friction_confirm_resume">Plan fortsetzen</string>
+    <string name="friction_confirm_save">Änderungen speichern</string>
+    <string name="friction_confirm_delete">Plan löschen</string>
+    <string name="friction_confirm_edit_open">Plan bearbeiten</string>
 </resources>

@@ -4,12 +4,19 @@ import android.content.Context
 import android.content.Intent
 import android.os.Looper
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -33,9 +40,9 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** Compose-Oberflächentests unter Robolectric (ARC-52, FRI-10 bis FRI-14, UI-40 bis UI-45). */
+/** Compose-Oberflächentests unter Robolectric (ARC-52, FRI-10 bis FRI-14, UI-40 bis UI-45, ADR-0014). */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [35], qualifiers = "de")
+@Config(sdk = [35], qualifiers = "de-w412dp-h892dp")
 class FrictionScreenTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
@@ -46,12 +53,19 @@ class FrictionScreenTest {
     private var passed = 0
     private var cancelled = 0
 
-    private fun show() {
+    private fun show(
+        request: FrictionRequest = FrictionRequest(
+            planId = planId,
+            description = "Plan „Soziale Medien“ wird pausiert",
+            planName = "Soziale Medien",
+            action = FrictionAction.PAUSE,
+        ),
+    ) {
         rule.mainClock.autoAdvance = true
         rule.setContent {
             MaterialTheme {
                 FrictionScreen(
-                    request = FrictionRequest(planId, "Plan ‚Social Media' wird pausiert"),
+                    request = request,
                     clock = clock,
                     gate = gate,
                     onPassed = { passed++ },
@@ -76,15 +90,84 @@ class FrictionScreenTest {
         rule.mainClock.advanceTimeByFrame()
     }
 
-    // --- Aufbau ------------------------------------------------------------------------------
+    // --- Aufbau & beide Zustände je Aktion ---------------------------------------------------
 
     @Test
-    fun `zeigt die geplante Aenderung im Klartext und startet sofort den 60s-Countdown`() {
+    fun `Pausieren zeigt Warte- und Bereit-Zustand mit mm_ss und aktiviert Bestaetigung erst bei 00_00`() {
         show()
-        rule.onNodeWithTag(FrictionTags.DESCRIPTION).assertTextEquals("Plan ‚Social Media' wird pausiert")
-        countdown().assertIsDisplayed().assertTextEquals("60")
+        rule.onNodeWithTag(FrictionTags.DESCRIPTION).assertTextEquals("„Soziale Medien“\npausieren")
+        rule.onNodeWithTag(FrictionTags.EXPLANATION)
+            .assertIsDisplayed()
+            .assertTextEquals("Das Pausieren eines Plans darf erst nach einer kleinen Denkpause durchgeführt werden. Nimm dir die Zeit und überlege, ob du wirklich deine Limits anpassen möchtest.")
+        rule.onNodeWithTag(FrictionTags.TIMER_STATUS).assertTextEquals("Bestätigen in")
+        countdown()
+            .assertIsDisplayed()
+            .assertTextEquals("01:30")
+            .assertContentDescriptionEquals("Noch 90 Sekunden")
+        rule.onNodeWithTag(FrictionTags.PROGRESS).assertIsDisplayed()
+        rule.onNodeWithTag(FrictionTags.STAY_HINT)
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertTextContains("Bleib auf diesem Bildschirm.", substring = true)
+        rule.onNodeWithTag(FrictionTags.CONFIRM)
+            .assertIsNotEnabled()
+            .assertTextEquals("Plan pausieren")
+        rule.onNodeWithTag(FrictionTags.CANCEL).assertIsEnabled().assertTextEquals("Abbrechen")
+
+        pass(53)
+        countdown()
+            .assertTextEquals("00:37")
+            .assertContentDescriptionEquals("Noch 37 Sekunden")
         rule.onNodeWithTag(FrictionTags.CONFIRM).assertIsNotEnabled()
-        rule.onNodeWithTag(FrictionTags.CANCEL).assertIsEnabled()
+
+        pass(37)
+        rule.onNodeWithTag(FrictionTags.TIMER_STATUS).assertTextEquals("Du kannst jetzt bestätigen")
+        rule.onNodeWithTag(FrictionTags.EXPLANATION)
+            .assertTextContains("Die Wartezeit ist vorbei.", substring = true)
+            .assertTextContains("Plan pausieren", substring = true)
+        countdown()
+            .assertTextEquals("00:00")
+            .assertContentDescriptionEquals("Wartezeit abgelaufen, du kannst jetzt bestätigen")
+        rule.onNodeWithTag(FrictionTags.CONFIRM)
+            .assertIsEnabled()
+            .assertTextEquals("Plan pausieren")
+            .performClick()
+
+        assertEquals(1, passed)
+        assertTrue(gate.isUnlocked(planId))
+    }
+
+    @Test
+    fun `Aendern zeigt beide Zustaende und speichert erst nach Ablauf der 90 Sekunden`() {
+        show(
+            FrictionRequest(
+                planId = planId,
+                description = "Plan „Soziale Medien“ wird geändert",
+                planName = "Soziale Medien",
+                action = FrictionAction.SAVE,
+            ),
+        )
+        rule.onNodeWithTag(FrictionTags.DESCRIPTION).assertTextEquals("„Soziale Medien“\nändern")
+        rule.onNodeWithTag(FrictionTags.EXPLANATION)
+            .assertTextEquals("Das Ändern eines Plans darf erst nach einer kleinen Denkpause durchgeführt werden. Nimm dir die Zeit und überlege, ob du wirklich deine Limits anpassen möchtest.")
+        rule.onNodeWithTag(FrictionTags.TIMER_STATUS).assertTextEquals("Bestätigen in")
+        countdown().assertTextEquals("01:30")
+        rule.onNodeWithTag(FrictionTags.CONFIRM)
+            .assertIsNotEnabled()
+            .assertTextEquals("Änderungen speichern")
+
+        pass(90)
+        rule.onNodeWithTag(FrictionTags.TIMER_STATUS).assertTextEquals("Du kannst jetzt bestätigen")
+        rule.onNodeWithTag(FrictionTags.EXPLANATION)
+            .assertTextEquals("Die Wartezeit ist vorbei. Dein Plan bleibt unverändert, bis du auf „Änderungen speichern“ tippst.")
+        countdown().assertTextEquals("00:00")
+        rule.onNodeWithTag(FrictionTags.CONFIRM)
+            .assertIsEnabled()
+            .assertTextEquals("Änderungen speichern")
+            .performClick()
+
+        assertEquals(1, passed)
+        assertTrue(gate.isUnlocked(planId))
     }
 
     @Test
@@ -104,36 +187,19 @@ class FrictionScreenTest {
         assertEquals(1, cancelled)
     }
 
-    // --- Wartezeit ---------------------------------------------------------------------------
+    // --- Wartezeit & Unterbrechungen ---------------------------------------------------------
 
     @Test
-    fun `Countdown startet bei 60 Sekunden und bestaetigen ist erst nach Ablauf frei`() {
-        show()
-        countdown().assertTextEquals("60")
-        rule.onNodeWithTag(FrictionTags.CONFIRM).assertIsNotEnabled()
-
-        pass(40)
-        countdown().assertTextEquals("20")
-        rule.onNodeWithTag(FrictionTags.CONFIRM).assertIsNotEnabled()
-
-        pass(20)
-        countdown().assertTextEquals("0")
-        rule.onNodeWithTag(FrictionTags.CONFIRM).assertIsEnabled().performClick()
-        assertEquals(1, passed)
-        assertTrue(gate.isUnlocked(planId))
-    }
-
-    @Test
-    fun `nach Wechsel in den Hintergrund und zurueck steht der Countdown wieder bei 60`() {
+    fun `nach Wechsel in den Hintergrund und zurueck steht der Countdown wieder bei 01_30`() {
         show()
         pass(35)
-        countdown().assertTextEquals("25")
+        countdown().assertTextEquals("00:55")
 
         lifecycleTo(Lifecycle.State.CREATED) // Startbildschirm, Activity gestoppt
         clock.advanceSeconds(30)
         lifecycleTo(Lifecycle.State.RESUMED)
         rule.mainClock.advanceTimeBy(300)
-        countdown().assertTextEquals("60")
+        countdown().assertTextEquals("01:30")
         rule.onNodeWithTag(FrictionTags.CONFIRM).assertIsNotEnabled()
     }
 
@@ -152,7 +218,7 @@ class FrictionScreenTest {
     fun `Bildschirm aus waehrend des Countdowns setzt zurueck`() {
         show()
         pass(45)
-        countdown().assertTextEquals("15")
+        countdown().assertTextEquals("00:45")
 
         val app = ApplicationProvider.getApplicationContext<Context>()
         app.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF))
@@ -162,7 +228,7 @@ class FrictionScreenTest {
         shadowOf(Looper.getMainLooper()).idle()
         rule.mainClock.advanceTimeBy(300)
 
-        countdown().assertTextEquals("60")
+        countdown().assertTextEquals("01:30")
     }
 
     @Test
@@ -175,28 +241,62 @@ class FrictionScreenTest {
     private fun findKeepScreenOn(view: android.view.View): Boolean =
         view.keepScreenOn || (view is android.view.ViewGroup && (0 until view.childCount).any { findKeepScreenOn(view.getChildAt(it)) })
 
+    // --- Sprache, Dunkelmodus & 200 % Schrift ------------------------------------------------
+
     @Test
-    fun `200 Prozent Schriftgroesse laesst alle Schaltflaechen erreichbar`() {
+    @Config(sdk = [35], qualifiers = "en-w412dp-h892dp")
+    fun `Englische Lokalisierung bildet Warte- und Bereit-Zustand ab`() {
+        show(
+            FrictionRequest(
+                planId = planId,
+                description = "Changing plan \"Social Media\"",
+                planName = "Social Media",
+                action = FrictionAction.SAVE,
+            ),
+        )
+        rule.onNodeWithTag(FrictionTags.DESCRIPTION).assertTextEquals("“Social Media”\nChange plan")
+        rule.onNodeWithTag(FrictionTags.TIMER_STATUS).assertTextEquals("Confirm in")
+        countdown().assertTextEquals("01:30").assertContentDescriptionEquals("90 seconds left")
+        rule.onNodeWithTag(FrictionTags.CONFIRM).assertIsNotEnabled().assertTextEquals("Save changes")
+        rule.onNodeWithTag(FrictionTags.CANCEL).assertTextEquals("Cancel")
+
+        pass(90)
+        rule.onNodeWithTag(FrictionTags.TIMER_STATUS).assertTextEquals("You can confirm now")
+        countdown().assertTextEquals("00:00").assertContentDescriptionEquals("Wait complete, you can confirm now")
+        rule.onNodeWithTag(FrictionTags.CONFIRM).assertIsEnabled()
+    }
+
+    @Test
+    fun `200 Prozent Schriftgroesse im Dunkelmodus laesst alle Elemente erreichbar`() {
         rule.mainClock.autoAdvance = true
         rule.setContent {
             val base = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale = 2.0f)) {
-                MaterialTheme {
-                    FrictionScreen(
-                        request = FrictionRequest(planId, "Plan ‚Social Media' wird pausiert"),
-                        clock = clock,
-                        gate = gate,
-                        onPassed = { passed++ },
-                        onCancel = { cancelled++ },
-                    )
+                MaterialTheme(colorScheme = darkColorScheme()) {
+                    Box(Modifier.size(width = 360.dp, height = 600.dp)) {
+                        FrictionScreen(
+                            request = FrictionRequest(
+                                planId = planId,
+                                description = "Plan „Soziale Medien“ wird pausiert",
+                                planName = "Soziale Medien",
+                                action = FrictionAction.PAUSE,
+                            ),
+                            clock = clock,
+                            gate = gate,
+                            onPassed = { passed++ },
+                            onCancel = { cancelled++ },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
             }
         }
         rule.mainClock.advanceTimeByFrame()
 
         rule.onNodeWithTag(FrictionTags.COUNTDOWN).performScrollTo().assertIsDisplayed()
-        val confirmWait = rule.onNodeWithTag(FrictionTags.CONFIRM).performScrollTo().assertIsDisplayed()
-        val cancelWait = rule.onNodeWithTag(FrictionTags.CANCEL).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag(FrictionTags.STAY_HINT).performScrollTo().assertIsDisplayed()
+        val confirmWait = rule.onNodeWithTag(FrictionTags.CONFIRM).assertIsDisplayed()
+        val cancelWait = rule.onNodeWithTag(FrictionTags.CANCEL).assertIsDisplayed()
         assertTrue(confirmWait.getUnclippedBoundsInRoot().height >= 48.dp)
         assertTrue(cancelWait.getUnclippedBoundsInRoot().height >= 48.dp)
     }

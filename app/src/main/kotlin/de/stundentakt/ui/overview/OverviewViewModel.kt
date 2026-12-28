@@ -11,6 +11,7 @@ import de.stundentakt.domain.PlanStatus
 import de.stundentakt.domain.QuotaCalculator
 import de.stundentakt.ui.apps.AppCatalog
 import de.stundentakt.ui.apps.InstalledAppInfo
+import de.stundentakt.ui.friction.FrictionAction
 import de.stundentakt.ui.friction.FrictionCoordinator
 import de.stundentakt.ui.friction.FrictionRequest
 import kotlinx.coroutines.CoroutineScope
@@ -107,6 +108,7 @@ class OverviewViewModel(
 
     /** FRI-01/02: Pausieren/Fortsetzen durchläuft immer das Reibungstor. */
     fun toggleEnabled(plan: Plan) {
+        val action = if (plan.enabled) FrictionAction.PAUSE else FrictionAction.RESUME
         val description = if (plan.enabled) {
             resources.getString(R.string.friction_desc_pause, plan.name)
         } else {
@@ -114,7 +116,14 @@ class OverviewViewModel(
         }
         val updated = plan.copy(enabled = !plan.enabled)
         scope.launch {
-            frictionCoordinator.guarded(FrictionRequest(plan.id, description)) {
+            frictionCoordinator.guarded(
+                FrictionRequest(
+                    planId = plan.id,
+                    description = description,
+                    planName = plan.name,
+                    action = action,
+                ),
+            ) {
                 gatedPlanRepository.upsert(updated)
             }
         }
@@ -124,7 +133,14 @@ class OverviewViewModel(
     fun deletePlan(plan: Plan) {
         val description = resources.getString(R.string.friction_desc_delete, plan.name)
         scope.launch {
-            frictionCoordinator.guarded(FrictionRequest(plan.id, description)) {
+            frictionCoordinator.guarded(
+                FrictionRequest(
+                    planId = plan.id,
+                    description = description,
+                    planName = plan.name,
+                    action = FrictionAction.DELETE,
+                ),
+            ) {
                 gatedPlanRepository.delete(plan.id)
             }
         }

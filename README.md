@@ -15,7 +15,7 @@ das Abschalten einer Regel bewusst unbequem.
   verhindert das Aneinanderhängen zweier Kontingente an der Fenstergrenze.
 - **Geltungszeiten** nach Wochentag und Uhrzeit. Kontingent 0 ergibt eine Totalsperre,
   etwa für die Nacht.
-- **Reibung vor jeder Planänderung**: fest 60 Sekunden warten.
+- **Reibung vor jeder Planänderung**: fest 90 Sekunden warten.
 - **Sperre per Vollbild-Overlay**, ohne „noch 5 Minuten"-Knopf.
 
 ## Datenschutz ist Bauart, nicht Zusage

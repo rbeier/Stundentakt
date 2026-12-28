@@ -1,4 +1,4 @@
-# ADR-0014 — Reibung: ausschließlich feste Wartezeit von 60 Sekunden
+# ADR-0014 — Reibung: ausschließlich feste Wartezeit von 90 Sekunden
 
 Status: akzeptiert
 Datum: 2026-12-24
@@ -18,19 +18,19 @@ In der praktischen Nutzung haben sich zwei Teile des bisherigen Reibungstors aus
 
 - Der Weg „Begründen“ wird vollständig entfernt. Das Reibungstor nutzt ausschließlich die
   Wartezeit; der Countdown startet direkt beim Öffnen des Vollbild-Reibungstors.
-- Die Wartezeit ist fest auf **60 Sekunden** gesetzt und nicht einstellbar.
+- Die Wartezeit ist fest auf **90 Sekunden** gesetzt und nicht einstellbar.
 - Unverändert bleiben:
   - Reibung gilt bei jeder Änderung an einem bestehenden Plan sowie beim Ändern der Dauer
     des Freigabefensters ([FRI-01](../requirements/05-reibung.md), [FRI-04](../requirements/05-reibung.md)).
   - Der Countdown läuft nur im Vordergrund bei eingeschaltetem Bildschirm und wird bei
-    Verlassen auf die vollen 60 s zurückgesetzt ([FRI-11](../requirements/05-reibung.md), [FRI-12](../requirements/05-reibung.md)).
+    Verlassen auf die vollen 90 s zurückgesetzt ([FRI-11](../requirements/05-reibung.md), [FRI-12](../requirements/05-reibung.md)).
   - Das Freigabefenster (Standard 5 min, einstellbar 1–15 min) gilt je Plan und endet
     vorzeitig bei Hintergrund oder Bildschirm aus ([FRI-30](../requirements/05-reibung.md) bis [FRI-34](../requirements/05-reibung.md)).
 
 ## Konsequenzen
 
 - `FrictionScreen` zeigt keine Auswahl zwischen zwei Wegen mehr, sondern direkt die
-  geplante Änderung, den 60-Sekunden-Countdown, den Fortschrittsbalken, die
+  geplante Änderung, den 90-Sekunden-Countdown, den Fortschrittsbalken, die
   Bestätigungs-Schaltfläche und „Abbrechen“.
 - `Settings` enthält nur noch `unlockWindowSeconds` und `warningsEnabled`.
   Bestehende DataStore-Schlüssel für die entfernten Werte (`frictionWaitSeconds`,

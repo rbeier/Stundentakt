@@ -21,7 +21,7 @@ Entscheidungen, die im Nachhinein willkürlich wirken.
 | [0011](0011-plan-umfasst-mehrere-apps.md) | Ein Plan umfasst 1..n Apps mit geteiltem Kontingent | akzeptiert |
 | [0012](0012-plaene-nur-in-der-app-bearbeitbar.md) | Pläne sind nur in der App bearbeitbar | akzeptiert |
 | [0013](0013-teststrategie.md) | Testpyramide nach Android-Standard, Tests sind Teil der Definition of Done | akzeptiert |
-| [0014](0014-reibung-feste-wartezeit.md) | Reibung: ausschließlich feste Wartezeit von 60 Sekunden | akzeptiert |
+| [0014](0014-reibung-feste-wartezeit.md) | Reibung: ausschließlich feste Wartezeit von 90 Sekunden | akzeptiert |
 | [0015](0015-minimieren-beim-blockieren.md) | Blockierte App beim Anzeigen des Overlays minimieren | akzeptiert |
 
 ## Vorlage

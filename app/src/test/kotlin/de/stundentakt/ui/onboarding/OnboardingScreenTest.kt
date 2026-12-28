@@ -81,18 +81,27 @@ class OnboardingScreenTest {
             }
         }
 
-        // Schritt 1: Beispielkarte sichtbar, höchstens 3 erklärende Sätze, kein Datenschutzblock, keine Abfrage
+        // Schritt 1: Beispielüberschrift und -karte sichtbar, höchstens 3 erklärende Sätze, kein Berechtigungshinweis, keine Abfrage
         rule.onNodeWithTag(OnboardingTags.STEP_INTRO).assertIsDisplayed()
         rule.onNodeWithTag(OnboardingTags.BACK).assertDoesNotExist()
+        rule.onNodeWithTag(OnboardingTags.INTRO_EXAMPLE_HEADING)
+            .assertIsDisplayed()
+            .assertTextEquals("Beispiel")
         rule.onNodeWithTag(OnboardingTags.INTRO_EXAMPLE_CARD).assertIsDisplayed()
-        rule.onNodeWithTag(OnboardingTags.ACCESSIBILITY_HONEST_NOTE).assertDoesNotExist()
+        rule.onNodeWithTag(OnboardingTags.INTRO_EXAMPLE_NOTE)
+            .assertIsDisplayed()
+            .assertTextContains("Intervalle und Zeitrahmen", substring = true)
+        rule.onNodeWithTag(OnboardingTags.INTRO_TIMER_NOTE)
+            .assertIsDisplayed()
+            .assertTextContains("Timer", substring = true)
+        rule.onNodeWithTag(OnboardingTags.PRIVACY_BOX_BODY).assertDoesNotExist()
         rule.onNodeWithTag(OnboardingTags.REQUEST_ACCESSIBILITY).assertDoesNotExist()
         rule.onNodeWithTag(OnboardingTags.REQUEST_OVERLAY).assertDoesNotExist()
 
         val allIntroSentences = listOf(
             OnboardingTags.INTRO_BODY,
             OnboardingTags.INTRO_EXAMPLE_NOTE,
-            OnboardingTags.INTRO_PERMISSIONS_NOTE,
+            OnboardingTags.INTRO_TIMER_NOTE,
         ).joinToString(" ") { tag ->
             rule.onNodeWithTag(tag)
                 .fetchSemanticsNode()
@@ -102,22 +111,27 @@ class OnboardingScreenTest {
         val sentenceCount = allIntroSentences.split(Regex("[.!?]+")).count { it.isNotBlank() }
         assertTrue("Schritt 1 darf höchstens 3 Sätze haben, hat $sentenceCount: $allIntroSentences", sentenceCount <= 3)
         assertFalse("Kein Datenschutzblock auf Schritt 1", allIntroSentences.contains("Netzwerkzugriff", ignoreCase = true))
+        assertFalse("Kein Berechtigungshinweis auf Schritt 1", allIntroSentences.contains("Freigaben", ignoreCase = true))
 
-        // Schritt 2: Datenschutz + immer sichtbarer ehrlicher Hinweis (ONB-03), noch keine Abfrage
+        // Schritt 2: Datenschutz auch ohne Aufklappen der Details (ONB-03), noch keine Abfrage
         rule.onNodeWithTag(OnboardingTags.NEXT).performClick()
         rule.waitForIdle()
         rule.onNodeWithTag(OnboardingTags.STEP_PERMISSIONS).assertIsDisplayed()
         rule.onNodeWithTag(OnboardingTags.BACK).assertIsDisplayed()
-        val honestNode = rule.onNodeWithTag(OnboardingTags.ACCESSIBILITY_HONEST_NOTE)
-            .performScrollTo()
+        rule.onNodeWithTag(OnboardingTags.PRIVACY_BOX_TITLE)
             .assertIsDisplayed()
-            .assertTextContains("Bildschirminhalte", substring = true)
-            .assertTextContains("abgeschaltet", substring = true)
-            .assertTextContains("Netzwerkzugriff", substring = true)
-        val honestText = honestNode.fetchSemanticsNode()
-            .config[SemanticsProperties.Text]
-            .joinToString(" ") { it.text }
-        assertFalse("Onboarding darf keinen XML-Flag-Namen zeigen: $honestText", honestText.contains("canRetrieveWindowContent"))
+            .assertTextEquals("Datenschutz von Anfang an")
+        rule.onNodeWithTag(OnboardingTags.PRIVACY_BOX_BODY)
+            .assertIsDisplayed()
+            .assertTextContains("kein Konto", substring = true)
+            .assertTextContains("keinen Internetzugriff", substring = true)
+            .assertTextContains("keine Daten senden", substring = true)
+            .assertTextContains("keine Bildschirminhalte lesen", substring = true)
+        val combinedPrivacy = collectSubtreeText(rule.onNodeWithTag(OnboardingTags.STEP_PERMISSIONS).fetchSemanticsNode())
+        assertFalse(combinedPrivacy.contains("abgeschaltet"))
+        assertFalse("Onboarding darf keinen XML-Flag-Namen zeigen: $combinedPrivacy", combinedPrivacy.contains("canRetrieveWindowContent"))
+        rule.onNodeWithTag(OnboardingTags.STORAGE_TOGGLE)
+            .assertTextContains("Was wird gespeichert?")
         rule.onNodeWithTag(OnboardingTags.REQUEST_ACCESSIBILITY).assertDoesNotExist()
         rule.onNodeWithTag(OnboardingTags.REQUEST_OVERLAY).assertDoesNotExist()
         assertEquals(0, accRequests)
@@ -163,8 +177,8 @@ class OnboardingScreenTest {
         }
         rule.waitForIdle()
 
-        // Anfangs beide geschlossen, ehrlicher Hinweis dennoch sichtbar
-        rule.onNodeWithTag(OnboardingTags.ACCESSIBILITY_HONEST_NOTE).assertIsDisplayed()
+        // Anfangs beide geschlossen, Datenschutz-Hinweise dennoch sichtbar
+        rule.onNodeWithTag(OnboardingTags.PRIVACY_BOX_BODY).assertIsDisplayed()
         rule.onNodeWithTag(OnboardingTags.STORAGE_DETAILS).assertDoesNotExist()
         rule.onNodeWithTag(OnboardingTags.PERMISSIONS_INFO_DETAILS).assertDoesNotExist()
         assertEquals(
@@ -249,9 +263,6 @@ class OnboardingScreenTest {
         rule.onNodeWithTag(OnboardingTags.SETUP_TITLE).assertTextEquals("Stundentakt einrichten")
         rule.onNodeWithTag(OnboardingTags.ACCESSIBILITY_STATUS).assertTextEquals("Noch offen")
         rule.onNodeWithTag(OnboardingTags.OVERLAY_STATUS).assertTextEquals("Noch offen")
-        rule.onNodeWithTag(OnboardingTags.SETUP_NOTICE)
-            .performScrollTo()
-            .assertTextContains("Limits greifen erst", substring = true)
 
         // 2. Bedienungshilfen eingeschaltet, aber nicht verbunden → NICHT als aktiv markieren
         statusFlow.value = EnforcementStatus(serviceEnabled = true, serviceConnected = false, overlayPermissionGranted = false)
@@ -259,20 +270,14 @@ class OnboardingScreenTest {
         rule.onNodeWithTag(OnboardingTags.ACCESSIBILITY_STATUS).assertTextEquals("Eingeschaltet, aber nicht verbunden")
         rule.onNodeWithTag(OnboardingTags.REQUEST_ACCESSIBILITY)
             .assertContentDescriptionEquals("Bedienungshilfen: Einstellung prüfen")
-        rule.onNodeWithTag(OnboardingTags.SETUP_NOTICE)
-            .performScrollTo()
-            .assertTextContains("Limits greifen erst", substring = true)
 
         // 3. Bedienungshilfen verbunden, Pausenbildschirm fehlt
         statusFlow.value = EnforcementStatus(serviceEnabled = true, serviceConnected = true, overlayPermissionGranted = false)
         rule.waitForIdle()
         rule.onNodeWithTag(OnboardingTags.ACCESSIBILITY_STATUS).assertTextEquals("Aktiv")
         rule.onNodeWithTag(OnboardingTags.OVERLAY_STATUS).assertTextEquals("Noch offen")
-        rule.onNodeWithTag(OnboardingTags.SETUP_NOTICE)
-            .performScrollTo()
-            .assertTextContains("Startbildschirm", substring = true)
 
-        // 4. Beide aktiv → „Alles eingerichtet“, kein automatischer Sprung
+        // 4. Beide aktiv → „Alles eingerichtet“, kein automatischer Sprung, keine untere Hinweisbox
         statusFlow.value = EnforcementStatus(serviceEnabled = true, serviceConnected = true, overlayPermissionGranted = true)
         rule.waitForIdle()
         rule.onNodeWithTag(OnboardingTags.STEP_SETUP).assertIsDisplayed()
@@ -280,9 +285,6 @@ class OnboardingScreenTest {
         rule.onNodeWithTag(OnboardingTags.OVERLAY_STATUS).assertTextEquals("Aktiv")
         rule.onNodeWithTag(OnboardingTags.REQUEST_OVERLAY)
             .assertContentDescriptionEquals("Über anderen Apps einblenden: Einstellung prüfen")
-        rule.onNodeWithTag(OnboardingTags.SETUP_NOTICE)
-            .performScrollTo()
-            .assertTextContains("60 Sekunden", substring = true)
         rule.onNodeWithTag(OnboardingTags.SKIP).assertDoesNotExist()
         assertEquals(0, completed)
 
@@ -503,13 +505,21 @@ class OnboardingScreenTest {
         rule.waitForIdle()
 
         rule.onNodeWithTag(OnboardingTags.STEP_INDICATOR).assertTextEquals("Step 1 of 3")
-        rule.onNodeWithTag(OnboardingTags.INTRO_BODY).assertTextContains("share how much time", substring = true)
+        rule.onNodeWithTag(OnboardingTags.INTRO_BODY).assertTextContains("how much of your time apps can take", substring = true)
+        rule.onNodeWithTag(OnboardingTags.INTRO_EXAMPLE_HEADING).assertTextEquals("Example")
+        rule.onNodeWithTag(OnboardingTags.INTRO_TIMER_NOTE).assertTextContains("timer", substring = true, ignoreCase = true)
 
         rule.onNodeWithTag(OnboardingTags.NEXT).performClick()
         rule.waitForIdle()
-        rule.onNodeWithTag(OnboardingTags.ACCESSIBILITY_HONEST_NOTE)
-            .assertTextContains("turned this capability off", substring = true)
-            .assertTextContains("no network access", substring = true)
+        rule.onNodeWithTag(OnboardingTags.PRIVACY_BOX_TITLE)
+            .assertTextEquals("Privacy built in")
+        rule.onNodeWithTag(OnboardingTags.PRIVACY_BOX_BODY)
+            .assertTextContains("an account", substring = true)
+            .assertTextContains("no internet access", substring = true)
+            .assertTextContains("cannot send any data", substring = true)
+            .assertTextContains("cannot read your screen", substring = true)
+        rule.onNodeWithTag(OnboardingTags.STORAGE_TOGGLE)
+            .assertTextContains("What gets stored?")
 
         rule.onNodeWithTag(OnboardingTags.NEXT).assertTextContains("Continue to setup").performClick()
         rule.waitForIdle()

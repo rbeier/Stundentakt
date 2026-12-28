@@ -32,10 +32,10 @@ muss aber immer zum Ziel führen und darf nie täuschen oder bevormunden.
 
 ## Feste Wartezeit
 
-Das Reibungstor nutzt ausschließlich eine feste Wartezeit von **60 Sekunden**. Der
+Das Reibungstor nutzt ausschließlich eine feste Wartezeit von **90 Sekunden**. Der
 Countdown startet sofort beim Öffnen des Vollbild-Reibungstors.
 
-- **FRI-10** (MUSS) Ein Countdown von fest **60 Sekunden** läuft ab.
+- **FRI-10** (MUSS) Ein Countdown von fest **90 Sekunden** läuft ab.
 - **FRI-11** (MUSS) Der Countdown läuft **nur**, während der Reibungsbildschirm im
   Vordergrund und der Bildschirm an ist.
 - **FRI-12** (MUSS) Verlässt der Nutzer die App oder schaltet den Bildschirm aus, wird der
@@ -45,7 +45,7 @@ Countdown startet sofort beim Öffnen des Vollbild-Reibungstors.
   und keinen Abbrechen-Köder — nur den Fortschritt, die geplante Änderung im Klartext und
   einen unauffälligen Abbrechen-Eintrag.
 - **FRI-14** (SOLL) Der Bildschirm bleibt während des Countdowns an (`keepScreenOn`).
-- **FRI-15** *(entfallen durch ADR-0014)* — die Wartezeit ist fest auf 60 s gesetzt und
+- **FRI-15** *(entfallen durch ADR-0014)* — die Wartezeit ist fest auf 90 s gesetzt und
   nicht einstellbar.
 - **FRI-20** bis **FRI-24** *(entfallen durch ADR-0014)* — der Weg „Begründen“ wurde
   vollständig entfernt.
@@ -73,8 +73,8 @@ Durchhalten.
 
 ## Abnahmekriterien
 
-- Plan pausieren → Vollbild-Reibungstor mit sofort laufendem 60-s-Countdown erscheint.
+- Plan pausieren → Vollbild-Reibungstor mit sofort laufendem 90-s-Countdown erscheint.
 - Während des Countdowns zum Startbildschirm wechseln und zurückkehren → Countdown
-  beginnt bei 60 s, nicht dort, wo er war.
+  beginnt bei 90 s, nicht dort, wo er war.
 - Nach bestandener Reibung Kontingent und Name ändern → nur eine Reibung war nötig.
 - App schließen und wieder öffnen → Freigabefenster ist beendet, erneute Reibung nötig.

@@ -456,7 +456,7 @@ Erfasst alle **227 eindeutigen IDs** aus `docs/requirements/00-vision-und-scope.
 | PERM-06 | umgesetzt | Kein Foreground Service |
 | ONB-01 | umgesetzt | `OnboardingScreen` (3 Schritte, Erklärung vor Anfrage, `OnboardingScreenTest`) |
 | ONB-02 | umgesetzt | Einzelne Erklärung je Berechtigung in `OnboardingScreen` |
-| ONB-03 | umgesetzt | Expliziter Hinweis zu Bildschirminhalten, Abschaltung und fehlendem Netzwerk |
+| ONB-03 | umgesetzt | Datenschutzbox: kein Konto nötig, kein Internetzugriff oder Datenversand, kein Lesen von Bildschirminhalten (`OnboardingScreenTest`) |
 | ONB-04 | umgesetzt | `SystemSettingsIntents`, `MainActivity.onResume()` → `statusMonitor.refresh()`; Gerät: M06 |
 | ONB-05 | umgesetzt | Überspringbar und in `SettingsScreen` erneut aufrufbar |
 | ONB-06 | umgesetzt | Führt ohne Pläne direkt in den Plan-Editor |

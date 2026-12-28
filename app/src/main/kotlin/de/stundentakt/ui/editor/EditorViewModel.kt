@@ -13,6 +13,7 @@ import de.stundentakt.domain.WindowMode
 import de.stundentakt.ui.apps.AppCatalog
 import de.stundentakt.ui.apps.InstalledAppInfo
 import de.stundentakt.ui.format.ActivePeriodPreset
+import de.stundentakt.ui.friction.FrictionAction
 import de.stundentakt.ui.friction.FrictionCoordinator
 import de.stundentakt.ui.friction.FrictionGate
 import de.stundentakt.ui.friction.FrictionRequest
@@ -152,6 +153,8 @@ class EditorViewModel(
                 val request = FrictionRequest(
                     planId = plan.id,
                     description = resources.getString(R.string.friction_desc_edit_open, plan.name),
+                    planName = plan.name,
+                    action = FrictionAction.EDIT_OPEN,
                 )
                 val unlocked = frictionCoordinator.ensureUnlocked(request, frictionGate)
                 _uiState.value = _uiState.value.copy(isWaitingForEntryGate = false)
@@ -345,7 +348,14 @@ class EditorViewModel(
             } else {
                 val displayName = lastLoadedOriginalName.ifBlank { resolvedName }
                 val description = resources.getString(R.string.friction_desc_save, displayName)
-                frictionCoordinator.guarded(FrictionRequest(plan.id, description)) {
+                frictionCoordinator.guarded(
+                    FrictionRequest(
+                        planId = plan.id,
+                        description = description,
+                        planName = displayName,
+                        action = FrictionAction.SAVE,
+                    ),
+                ) {
                     gatedPlanRepository.upsert(plan)
                 }
             }
@@ -362,7 +372,14 @@ class EditorViewModel(
         val displayName = lastLoadedOriginalName.ifBlank { draft.name }
         val description = resources.getString(R.string.friction_desc_delete, displayName)
         scope.launch {
-            val result = frictionCoordinator.guarded(FrictionRequest(draft.id, description)) {
+            val result = frictionCoordinator.guarded(
+                FrictionRequest(
+                    planId = draft.id,
+                    description = description,
+                    planName = displayName,
+                    action = FrictionAction.DELETE,
+                ),
+            ) {
                 gatedPlanRepository.delete(draft.id)
                 true
             }

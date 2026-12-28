@@ -62,6 +62,6 @@ class FrictionSession(
     }
 
     companion object {
-        const val FIXED_WAIT_SECONDS = 60
+        const val FIXED_WAIT_SECONDS = 90
     }
 }
