@@ -52,14 +52,11 @@
         </li>
         <li>
           <svg class="fact-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="9" cy="8" r="3.5"/>
-            <path d="M3 19.5a6 6 0 0 1 12 0"/>
-            <path d="m17 10 4 4"/>
-            <path d="m21 10-4 4"/>
+            <path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/>
           </svg>
           <div class="fact-body">
-            <strong>No account</strong>
-            <p>No sign-up, no ads, and no tracking.</p>
+            <strong>Just the app</strong>
+            <p>No account, no ads, and no tracking.</p>
           </div>
         </li>
         <li>
@@ -84,21 +81,85 @@
         <a class="link" href="https://github.com/rbeier/Stundentakt">Source on GitHub</a>
       </div>
     </nav>
-    <p class="install-note">
-      <svg class="install-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="9"/>
-        <path d="M12 16v-4"/>
-        <path d="M12 8h.01"/>
-      </svg>
-      <span>Not on F-Droid yet. Install via Obtainium or sideload the APK.</span>
-    </p>
+
+    <details class="screenshots">
+      <summary>
+        <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+        <span>Screenshots</span>
+      </summary>
+      <div class="shot-grid">
+        <button type="button" class="shot-trigger" data-src="./screenshots/onboarding.png" data-caption="Hourly intervals">
+          <img src="./screenshots/onboarding.png" alt="Onboarding explaining hourly limits" width="1080" height="2410" loading="lazy">
+        </button>
+        <button type="button" class="shot-trigger" data-src="./screenshots/editor.png" data-caption="Plan editor">
+          <img src="./screenshots/editor.png" alt="Plan editor with fixed or sliding window and active periods" width="1080" height="2410" loading="lazy">
+        </button>
+        <button type="button" class="shot-trigger" data-src="./screenshots/wait.png" data-caption="90-second wait">
+          <img src="./screenshots/wait.png" alt="90-second waiting screen before changing an existing plan" width="1080" height="2410" loading="lazy">
+        </button>
+        <button type="button" class="shot-trigger" data-src="./screenshots/overview.png" data-caption="Plan overview">
+          <img src="./screenshots/overview.png" alt="Plan overview showing remaining hourly quota" width="1080" height="2410" loading="lazy">
+        </button>
+      </div>
+    </details>
 
     <footer>
       <p>
         Android 12+ ·
         <a href="https://github.com/rbeier/Stundentakt/blob/main/LICENSE">GPL-3.0</a>
       </p>
+      <p class="install-note">
+        <svg class="install-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 16v-4"/>
+          <path d="M12 8h.01"/>
+        </svg>
+        <span>Not on F-Droid yet. Install via Obtainium or sideload the APK.</span>
+      </p>
     </footer>
   </main>
+
+  <dialog id="lightbox" class="lightbox" closedby="any" aria-labelledby="lightbox-caption">
+    <div class="lightbox-bar">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+      <form method="dialog">
+        <button type="submit" class="lightbox-close" aria-label="Close screenshot" autofocus>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <img id="lightbox-img" class="lightbox-img" src="" alt="">
+  </dialog>
+
+  <script>
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+
+    for (const trigger of document.querySelectorAll(".shot-trigger")) {
+      trigger.addEventListener("click", () => {
+        const thumb = trigger.querySelector("img");
+        lightboxImg.src = trigger.dataset.src;
+        lightboxImg.alt = thumb.alt;
+        lightboxCaption.textContent = trigger.dataset.caption;
+        lightbox.showModal();
+      });
+    }
+
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = lightbox.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      lightbox.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+      lightbox.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) lightbox.close(); });
+    }
+  </script>
 </body>
 </html>
