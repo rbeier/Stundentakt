@@ -13,6 +13,14 @@ scrolling sessions without locking myself out for the rest of the day.
 No ads, accounts, analytics, or `INTERNET` permission.
 Usage records stay on the device and expire after 24 hours.
 
+## Installation
+
+Stundentakt is not on F-Droid or Google Play yet. Right now, you can install it
+via [Obtainium](https://obtainium.imranr.dev/) for automatic updates, or
+sideload the APK directly from the [latest GitHub release](https://github.com/rbeier/Stundentakt/releases/latest).
+
+[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60" />](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/rbeier/Stundentakt)
+
 ## Screenshots
 
 <p>
