@@ -134,22 +134,62 @@
       </form>
     </div>
     <img id="lightbox-img" class="lightbox-img" src="" alt="">
+    <div class="lightbox-nav">
+      <button type="button" id="lightbox-prev" class="lightbox-btn" aria-label="Previous screenshot">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+        <span>Previous</span>
+      </button>
+      <span id="lightbox-count" class="lightbox-count" aria-live="polite"></span>
+      <button type="button" id="lightbox-next" class="lightbox-btn" aria-label="Next screenshot">
+        <span>Next</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 18 6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
   </dialog>
 
   <script>
     const lightbox = document.getElementById("lightbox");
     const lightboxImg = document.getElementById("lightbox-img");
     const lightboxCaption = document.getElementById("lightbox-caption");
+    const lightboxCount = document.getElementById("lightbox-count");
+    const prevBtn = document.getElementById("lightbox-prev");
+    const nextBtn = document.getElementById("lightbox-next");
+    const triggers = Array.from(document.querySelectorAll(".shot-trigger"));
+    let currentIndex = 0;
 
-    for (const trigger of document.querySelectorAll(".shot-trigger")) {
+    function showShot(index) {
+      currentIndex = (index + triggers.length) % triggers.length;
+      const trigger = triggers[currentIndex];
+      const thumb = trigger.querySelector("img");
+      lightboxImg.src = trigger.dataset.src;
+      lightboxImg.alt = thumb.alt;
+      lightboxCaption.textContent = trigger.dataset.caption;
+      lightboxCount.textContent = `${currentIndex + 1} / ${triggers.length}`;
+    }
+
+    triggers.forEach((trigger, index) => {
       trigger.addEventListener("click", () => {
-        const thumb = trigger.querySelector("img");
-        lightboxImg.src = trigger.dataset.src;
-        lightboxImg.alt = thumb.alt;
-        lightboxCaption.textContent = trigger.dataset.caption;
+        showShot(index);
         lightbox.showModal();
       });
-    }
+    });
+
+    prevBtn.addEventListener("click", () => showShot(currentIndex - 1));
+    nextBtn.addEventListener("click", () => showShot(currentIndex + 1));
+
+    lightbox.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        showShot(currentIndex - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        showShot(currentIndex + 1);
+      }
+    });
 
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       const outside = (e) => {

@@ -365,9 +365,43 @@ p {
   display: block;
   width: 100%;
   height: auto;
-  max-block-size: calc(94svh - 5.25rem);
+  max-block-size: calc(94svh - 8.5rem);
   object-fit: contain;
   border-radius: 0.375rem;
+}
+
+.lightbox-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lightbox-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-block-size: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.375rem;
+  background-color: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.lightbox-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lightbox-count {
+  font-size: 0.8125rem;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 footer {
@@ -494,7 +528,8 @@ summary:focus-visible {
 
   .shot-trigger,
   .lightbox,
-  .lightbox-close {
+  .lightbox-close,
+  .lightbox-btn {
     border: 1px solid CanvasText;
   }
 }
