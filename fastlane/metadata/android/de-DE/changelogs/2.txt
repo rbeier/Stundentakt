@@ -1,0 +1,4 @@
+Fehlerbehebungen in Version 1.0.1:
+- Verhindert, dass blockierte Apps wie YouTube (Shorts) beim Ablauf des Kontingents in den Bild-in-Bild-Modus wechseln und weiterlaufen
+- Klickfläche von „Apps auswählen“ im Plan-Editor deckt nun den gesamten Bereich inkl. Hinweistext ab
+- Stundenstück-App-Icon sauber zentriert und ausgerichtet

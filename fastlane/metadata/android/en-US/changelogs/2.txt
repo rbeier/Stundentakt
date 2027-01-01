@@ -1,0 +1,4 @@
+Bug fixes in version 1.0.1:
+- Prevent blocked apps such as YouTube (Shorts) from entering Picture-in-Picture mode and continuing playback when a time limit expires
+- Expand the "Select apps" touch target in the plan editor to cover the entire section including the validation hint
+- Properly align and center the app icon
