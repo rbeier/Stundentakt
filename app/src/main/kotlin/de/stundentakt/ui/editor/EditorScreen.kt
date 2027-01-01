@@ -852,13 +852,8 @@ private fun ProfileCard(
                         onClickLabel = appsClickLabel,
                         onClick = onOpenAppPicker,
                     )
-                    .padding(
-                        start = 18.dp,
-                        end = 18.dp,
-                        top = 10.dp,
-                        bottom = if (showNoAppsError && selectedApps.isEmpty()) 4.dp else 10.dp,
-                    )
-                    .testTag(EditorTags.APPS_BUTTON),
+                    .testTag(EditorTags.APPS_BUTTON)
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -914,6 +909,14 @@ private fun ProfileCard(
                             fontWeight = FontWeight.SemiBold,
                             color = colorScheme.primary,
                         )
+                        if (showNoAppsError) {
+                            Text(
+                                text = stringResource(R.string.validation_no_apps),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colorScheme.error,
+                                modifier = Modifier.testTag(EditorTags.APPS_ERROR),
+                            )
+                        }
                     }
                 }
                 Icon(
@@ -921,17 +924,6 @@ private fun ProfileCard(
                     contentDescription = null,
                     tint = colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
-                )
-            }
-
-            if (showNoAppsError && selectedApps.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.validation_no_apps),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colorScheme.error,
-                    modifier = Modifier
-                        .padding(start = 18.dp, end = 18.dp, bottom = 10.dp)
-                        .testTag(EditorTags.APPS_ERROR),
                 )
             }
         }

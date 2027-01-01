@@ -11,6 +11,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -20,12 +21,14 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -157,10 +160,41 @@ class EditorScreenTest {
         vm.openNew()
         showEditor(vm)
 
-        rule.onNodeWithTag(EditorTags.APPS_ERROR).assertIsDisplayed()
+        rule.onNodeWithTag(EditorTags.APPS_ERROR, useUnmergedTree = true).assertIsDisplayed()
         rule.onNodeWithTag(EditorTags.SAVE).assertIsNotEnabled()
         rule.onNodeWithTag(EditorTags.DELETE).assertDoesNotExist()
         assertEquals(0, repo.writes)
+    }
+
+    @Test
+    fun `Klickflaeche von Apps auswaehlen deckt gesamte Breite und Fehlerzeile ab`() {
+        val (vm, _) = createViewModel()
+        vm.openNew()
+        var pickerOpened = 0
+        showEditor(vm, onOpenAppPicker = { pickerOpened++ })
+
+        val nameBounds = rule.onNodeWithTag(EditorTags.NAME_INPUT).getUnclippedBoundsInRoot()
+        val appsBounds = rule.onNodeWithTag(EditorTags.APPS_BUTTON).getUnclippedBoundsInRoot()
+        val errorBounds = rule.onNodeWithTag(EditorTags.APPS_ERROR, useUnmergedTree = true).getUnclippedBoundsInRoot()
+
+        assertEquals(
+            "Apps-Schaltfläche muss die gesamte Kartenbreite wie das Namensfeld ausfüllen",
+            nameBounds.width,
+            appsBounds.width,
+        )
+        assertTrue(
+            "Fehlerhinweis muss innerhalb der Klickfläche von Apps auswählen liegen",
+            errorBounds.bottom <= appsBounds.bottom,
+        )
+
+        // Tippen auf die Fehlerzeile sowie nahe linker/rechter Kante öffnet jeweils den Picker.
+        rule.onNodeWithTag(EditorTags.APPS_ERROR, useUnmergedTree = true).performClick()
+        rule.onNodeWithTag(EditorTags.APPS_BUTTON).performTouchInput {
+            click(Offset(4f, centerY))
+            click(Offset(width - 4f, centerY))
+        }
+        rule.waitForIdle()
+        assertEquals(3, pickerOpened)
     }
 
     @Test
