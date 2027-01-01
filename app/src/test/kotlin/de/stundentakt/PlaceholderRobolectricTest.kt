@@ -13,6 +13,6 @@ class PlaceholderRobolectricTest {
     @Test
     fun robolectricLayerRuns() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        assertEquals("de.stundentakt", context.packageName)
+        assertEquals("de.stundentakt.debug", context.packageName)
     }
 }

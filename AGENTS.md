@@ -35,6 +35,9 @@ behobene Fehler bekommt zuerst einen fehlschlagenden Test.
 - Widersprüchliches oder Unterbestimmtes wird zurückgemeldet, nicht erfunden. Was ein Plan
   unter „Offene Punkte" führt, entscheidest du selbst und dokumentierst es dort.
 - **Plan 00 (Gerätemessung) muss vor Plan 04 abgeschlossen sein.**
+- **Debug-Builds laufen parallel zur Produktions-APK (`de.stundentakt`):** `debug` nutzt
+  `applicationIdSuffix = ".debug"` („Stundentakt Dev“). Die Produktions-App auf dem Gerät
+  nie deinstallieren oder überschreiben, wenn ein Dev-Build installiert wird.
 
 ## Konventionen
 

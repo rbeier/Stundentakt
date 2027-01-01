@@ -12,6 +12,6 @@ class PlaceholderInstrumentedTest {
     @Test
     fun instrumentedLayerRuns() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("de.stundentakt", context.packageName)
+        assertEquals("de.stundentakt.debug", context.packageName)
     }
 }

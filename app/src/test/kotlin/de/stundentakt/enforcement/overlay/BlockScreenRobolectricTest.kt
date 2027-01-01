@@ -45,7 +45,8 @@ class BlockScreenRobolectricTest {
         }
 
         rule.onNodeWithTag(OverlayTags.APP_LOGO).assertIsDisplayed()
-        rule.onNodeWithTag(OverlayTags.APP_NAME).assertIsDisplayed().assertTextEquals("Stundentakt")
+        rule.onNodeWithTag(OverlayTags.APP_NAME).assertIsDisplayed()
+            .assertTextEquals(rule.activity.getString(de.stundentakt.R.string.app_name))
         rule.onNodeWithTag(OverlayTags.PLAN_NAME).assertIsDisplayed().assertTextEquals("Plan: Social Media")
         rule.onNodeWithTag(OverlayTags.AVAILABILITY).assertTextEquals("Wieder verfügbar in", "15 Minuten")
         rule.onNodeWithTag(OverlayTags.AVAILABILITY_VALUE, useUnmergedTree = true)

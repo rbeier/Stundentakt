@@ -27,6 +27,9 @@ android {
 
     buildTypes {
         debug {
+            // Parallel neben dem Produktions-Build (de.stundentakt) auf Testgeräten installierbar.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-dev"
             enableUnitTestCoverage = true
         }
         release {

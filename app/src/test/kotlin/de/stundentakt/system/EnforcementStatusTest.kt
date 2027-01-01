@@ -41,14 +41,18 @@ class EnforcementStatusTest {
 
     @Test
     fun serviceEnabledIsReadFromSecureSettings() {
-        val ours = "de.stundentakt/de.stundentakt.system.StundentaktAccessibilityService"
+        val ours = "${context.packageName}/${StundentaktAccessibilityService::class.java.name}"
         setEnabled(null)
         assertFalse(EnforcementStatusMonitor.isServiceEnabled(context))
         setEnabled("com.other/com.other.Service")
         assertFalse(EnforcementStatusMonitor.isServiceEnabled(context))
         setEnabled("com.other/com.other.Service:$ours")
         assertTrue(EnforcementStatusMonitor.isServiceEnabled(context))
+
+        val releaseContext = object : android.content.ContextWrapper(context) {
+            override fun getPackageName(): String = "de.stundentakt"
+        }
         setEnabled("de.stundentakt/.system.StundentaktAccessibilityService")
-        assertTrue("Kurzform", EnforcementStatusMonitor.isServiceEnabled(context))
+        assertTrue("Kurzform", EnforcementStatusMonitor.isServiceEnabled(releaseContext))
     }
 }
