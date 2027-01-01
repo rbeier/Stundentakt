@@ -1,6 +1,8 @@
 package de.stundentakt.system
 
+import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Looper
@@ -11,6 +13,7 @@ import de.stundentakt.domain.PackageName
 import de.stundentakt.enforcement.EnforcementEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -90,7 +93,7 @@ class StundentaktAccessibilityServiceTest {
 
     @Test
     fun ownActivityIsReportedAsNoMonitoredApp() {
-        windowEvent("de.stundentakt", "de.stundentakt.ui.MainActivity")
+        windowEvent(app.packageName, "de.stundentakt.ui.MainActivity")
         assertEquals(listOf(EnforcementEvent.ForegroundChanged(null)), events)
     }
 
@@ -133,11 +136,38 @@ class StundentaktAccessibilityServiceTest {
     }
 
     @Test
-    fun attachRegistersHomeAction() {
+    fun attachRegistersHomeIntentWithoutUserActionToPreventPip() {
         assertTrue(c.systemActions.goHome())
-        assertEquals(1, shadowOf(service).globalActionsPerformed.count { it == android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME })
+        val started = shadowOf(service).nextStartedActivity
+        assertNotNull("Home-Wechsel muss per Intent erfolgen, nicht direkt per GLOBAL_ACTION_HOME", started)
+        assertEquals(Intent.ACTION_MAIN, started.action)
+        assertTrue(started.hasCategory(Intent.CATEGORY_HOME))
+        assertTrue(started.flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+        assertTrue(
+            "FLAG_ACTIVITY_NO_USER_ACTION verhindert Bild-in-Bild (PiP) z. B. bei YouTube Shorts",
+            started.flags and Intent.FLAG_ACTIVITY_NO_USER_ACTION != 0,
+        )
+        assertEquals(
+            0,
+            shadowOf(service).globalActionsPerformed.count { it == AccessibilityService.GLOBAL_ACTION_HOME },
+        )
         service.detach()
         assertFalse(c.systemActions.goHome())
+    }
+
+    @Test
+    fun homeActionFallsBackToGlobalHomeWhenStartActivityFails() {
+        var capturedIntent: Intent? = null
+        val ok = service.navigateHome { intent ->
+            capturedIntent = intent
+            throw ActivityNotFoundException("kein Launcher")
+        }
+        assertTrue(ok)
+        assertNotNull(capturedIntent)
+        assertEquals(
+            1,
+            shadowOf(service).globalActionsPerformed.count { it == AccessibilityService.GLOBAL_ACTION_HOME },
+        )
     }
 
     @Test

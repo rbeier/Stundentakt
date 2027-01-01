@@ -49,7 +49,7 @@ class StundentaktAccessibilityService : AccessibilityService() {
                 SystemBroadcasts.register(this, it)
             }
         }
-        c.systemActions.attach { performGlobalAction(GLOBAL_ACTION_HOME) }
+        c.systemActions.attach { navigateHome() }
         c.statusMonitor.onServiceConnected(true)
         // Prozess war evtl. schon da (Dienst neu gebunden): aktuellen Bildschirmzustand nachreichen.
         lastScreenUnlocked = screenOnUnlocked()
@@ -90,6 +90,21 @@ class StundentaktAccessibilityService : AccessibilityService() {
         container.statusMonitor.onServiceConnected(false)
     }
 
+    /**
+     * Wechselt zum Startbildschirm ohne Nutzer-Verlassenssignal (`FLAG_ACTIVITY_NO_USER_ACTION`).
+     * `GLOBAL_ACTION_HOME` simuliert die Home-Taste und löst bei Medien-Apps wie YouTube (Shorts)
+     * Bild-in-Bild (PiP) statt `onStop()` aus; `FLAG_ACTIVITY_NO_USER_ACTION` unterdrückt sowohl
+     * `onUserLeaveHint()` als auch Auto-PiP ab Android 12 (ADR-0015). Schlägt der Intent-Start
+     * fehl, bleibt `GLOBAL_ACTION_HOME` die Rückfallebene.
+     */
+    internal fun navigateHome(launch: (Intent) -> Unit = ::startActivity): Boolean =
+        try {
+            launch(homeIntent())
+            true
+        } catch (_: RuntimeException) {
+            performGlobalAction(GLOBAL_ACTION_HOME)
+        }
+
     private fun screenOnUnlocked(): Boolean = isScreenUnlocked(this)
 
     /** Eingabemethoden ändern sich selten; ein Binder-Aufruf je Ereignis wäre Verschwendung. */
@@ -105,6 +120,11 @@ class StundentaktAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val IME_CACHE_MILLIS = 60_000L
+
+        internal fun homeIntent(): Intent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+        }
 
         /** Bildschirm interaktiv und keine Sperre aktiv (auch für Geräte ganz ohne Sperrbildschirm). */
         fun isScreenUnlocked(context: Context): Boolean {
